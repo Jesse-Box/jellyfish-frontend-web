@@ -1,13 +1,12 @@
 import type { ChangeEventHandler } from 'react';
-import Input from '../Input';
-import { IconButton } from '../Button';
-import {
-	ExclamationTriangleIcon,
-	XMarkIcon,
-} from '@heroicons/react/24/outline';
+import { TriangleAlert, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface InputGroupProps {
 	id: string;
+	label: string;
 	value: string;
 	onChange: ChangeEventHandler<HTMLInputElement>;
 	hasError?: boolean;
@@ -18,6 +17,7 @@ interface InputGroupProps {
 
 function InputGroup({
 	id,
+	label,
 	value,
 	onChange,
 	hasError = false,
@@ -26,32 +26,34 @@ function InputGroup({
 	onRemove,
 }: InputGroupProps) {
 	return (
-		<div className="flex gap-2">
-			<div className="flex flex-1 items-center gap-2">
-				<Input
-					id={id}
-					value={value}
-					onChange={onChange}
-					placeholder={placeholder}
+		<div className="flex flex-1 items-center gap-2">
+			<Label htmlFor={id} className="sr-only">
+				{label}
+			</Label>
+			<Input
+				id={id}
+				value={value}
+				onChange={onChange}
+				placeholder={placeholder}
+				aria-invalid={hasError}
+			/>
+			{hasError && (
+				<TriangleAlert
+					aria-hidden
+					className="size-5 shrink-0 text-destructive"
 				/>
-				{hasError && (
-					<div className="h-10 w-10 flex items-center justify-center">
-						<ExclamationTriangleIcon
-							className="w-5 h-5 text-red-500 flex-shrink-0"
-							strokeWidth={1.5}
-						/>
-					</div>
-				)}
-
-				{showRemoveButton && (
-					<IconButton
-						variant="secondary"
-						icon={XMarkIcon}
-						onClick={onRemove}
-						aria-label="Remove item"
-					/>
-				)}
-			</div>
+			)}
+			{showRemoveButton && (
+				<Button
+					type="button"
+					variant="secondary"
+					size="icon"
+					onClick={onRemove}
+					aria-label={`Remove ${label}`}
+				>
+					<X />
+				</Button>
+			)}
 		</div>
 	);
 }

@@ -8,8 +8,8 @@ interface SwatchPairProps {
 function SwatchPair({ original, rgba }: SwatchPairProps) {
 	return (
 		<div className="flex flex-col">
-			{/* Paired Swatches - No gap between original and transparent */}
-			<div className="flex flex-col border border-white/20 rounded-md overflow-hidden">
+			{/* Paired swatches sit flush, original above transparent */}
+			<div className="flex flex-col overflow-hidden rounded-md border border-border">
 				<Swatch color={original} label="Original" value={original} />
 				<Swatch color={rgba} label="Transparent" value={rgba} />
 			</div>

@@ -1,7 +1,15 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { Plus, TriangleAlert } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+	Card,
+	CardAction,
+	CardContent,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card';
 import InputGroup from '../InputGroup';
-import { Button } from '../Button';
-import Section from '../Section';
 import { errorMessage } from '../errorMessage';
 
 const COLOR_FORMAT_RE =
@@ -159,48 +167,78 @@ function Form({ onSubmit }: FormProps) {
 
 	return (
 		<form onSubmit={handleSubmit} className="flex flex-col gap-2">
-			{/* Background Color Section */}
-			<Section
-				title="Background Color"
-				validationError={errors.background}
-			>
-				<InputGroup
-					id="backgroundInput"
-					value={backgroundColor}
-					onChange={handleBackgroundChange}
-					hasError={!!errors.background}
-					placeholder="e.g., #FFFFFF, rgb(255,255,255)"
-				/>
-			</Section>
-
-			{/* Foreground Colors Section */}
-			<Section
-				title="Foreground Colors"
-				showButton={true}
-				onButtonClick={addForegroundColor}
-				validationError={
-					errors.foreground.some(error => error)
-						? 'Please enter a valid hex color!'
-						: ''
-				}
-			>
-				{foregroundColors.map((color, index) => (
+			<Card>
+				<CardHeader>
+					<CardTitle role="heading" aria-level={2}>
+						Background Color
+					</CardTitle>
+				</CardHeader>
+				<CardContent className="flex flex-col gap-2">
+					{errors.background && (
+						<Alert variant="destructive">
+							<TriangleAlert />
+							<AlertTitle>{errors.background}</AlertTitle>
+						</Alert>
+					)}
 					<InputGroup
-						key={index}
-						id={`foregroundInput-${index}`}
-						value={color}
-						onChange={e => handleForegroundChange(index, e)}
-						hasError={!!errors.foreground[index]}
-						placeholder="e.g., #000000, rgb(0,0,0)"
-						showRemoveButton={foregroundColors.length > 1}
-						onRemove={() => removeForegroundColor(index)}
+						id="backgroundInput"
+						label="Background color"
+						value={backgroundColor}
+						onChange={handleBackgroundChange}
+						hasError={!!errors.background}
+						placeholder="e.g., #FFFFFF, rgb(255,255,255)"
 					/>
-				))}
-			</Section>
+				</CardContent>
+			</Card>
 
-			{/* Submit Button */}
+			<Card>
+				<CardHeader>
+					<CardTitle role="heading" aria-level={2}>
+						Foreground Colors
+					</CardTitle>
+					<CardAction>
+						<Button
+							type="button"
+							variant="secondary"
+							size="icon"
+							onClick={addForegroundColor}
+							aria-label="Add foreground color"
+						>
+							<Plus />
+						</Button>
+					</CardAction>
+				</CardHeader>
+				<CardContent className="flex flex-col gap-2">
+					{errors.foreground.some(error => error) && (
+						<Alert variant="destructive">
+							<TriangleAlert />
+							<AlertTitle>
+								Please enter a valid hex color!
+							</AlertTitle>
+						</Alert>
+					)}
+					{foregroundColors.map((color, index) => (
+						<InputGroup
+							key={index}
+							id={`foregroundInput-${index}`}
+							label={`Foreground color ${index + 1}`}
+							value={color}
+							onChange={e => handleForegroundChange(index, e)}
+							hasError={!!errors.foreground[index]}
+							placeholder="e.g., #000000, rgb(0,0,0)"
+							showRemoveButton={foregroundColors.length > 1}
+							onRemove={() => removeForegroundColor(index)}
+						/>
+					))}
+				</CardContent>
+			</Card>
+
 			<div className="flex">
-				<Button type="submit" disabled={isSubmitting} fullWidth>
+				<Button
+					type="submit"
+					disabled={isSubmitting}
+					className="w-full"
+				>
 					{isSubmitting ? 'Sending...' : 'Create Transparent Colors'}
 				</Button>
 			</div>

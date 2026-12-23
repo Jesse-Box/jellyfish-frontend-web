@@ -5,15 +5,19 @@ interface SwatchProps {
 }
 
 function Swatch({ color, label, value }: SwatchProps) {
+	const description = `${label}: ${value}`;
+
 	return (
 		<div
-			className="w-full h-16 lg:h-20 relative flex items-end justify-start"
+			role="img"
+			aria-label={description}
+			title={description}
+			className="relative flex h-16 w-full items-end justify-start lg:h-20"
 			style={{
 				backgroundColor: color,
 			}}
-			title={`${label}: ${value}`}
 		>
-			<span className="text-xs font-bold text-white drop-shadow-lg px-2 py-1 text-center leading-tight bg-black/60 rounded">
+			<span className="rounded bg-black/60 px-2 py-1 text-center text-xs leading-tight font-bold text-white drop-shadow-lg">
 				{value}
 			</span>
 		</div>
