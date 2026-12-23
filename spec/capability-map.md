@@ -64,3 +64,11 @@ deferred, so the deferral there and the module here are traceably the same work.
 - **React 19.**
 - **A backend-driven format list.** The enum is duplicated as a frontend constant rather
   than fetched, since the backend exposes no endpoint describing it.
+- **Backend warm-up and retry.** Lives only on `origin/seer/fix/backend-cold-start` @
+  `6021e7b`, whose pull request (frontend #5, opened by the Sentry app) was closed
+  deliberately rather than merged. It adds a mount-time ping to trigger Render's cold start,
+  a "Connecting to server..." banner, and a single 3-second retry on network error — none of
+  which any module spec here covers. It edits `src/App.jsx`, which no longer exists under
+  that name, so it cannot be merged as-is and would need respecifying against the current
+  TypeScript code. Recorded because the branch is the sole remaining copy and nothing else in
+  this repository mentions it exists.

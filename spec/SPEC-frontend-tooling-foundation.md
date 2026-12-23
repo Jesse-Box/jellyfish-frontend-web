@@ -122,9 +122,11 @@ module's job.
 
 ### Repository hygiene
 
-`dist/` and `src/.DS_Store` are tracked despite `.gitignore:9`. Untrack them with
-`git rm --cached` — do not delete `dist/` from disk and do not touch anything else that is
-already tracked.
+**Corrected after this spec was written:** an earlier audit reported `dist/` and
+`src/.DS_Store` as tracked despite `.gitignore:9`. They are not, and never have been at any
+commit — they exist on disk, untracked, which is what that audit actually observed. No
+untracking is required. Do not change the tracking state of anything, and never
+`git add -A` from the repository root.
 
 ## Testing Strategy
 
@@ -181,7 +183,7 @@ Write the code without comments; let naming carry the meaning.
 7. The API base URL comes from `import.meta.env.VITE_API_BASE_URL`, with `.env` and
    `.env.example` present.
 8. Sentry sampling keys off `import.meta.env`, verified in the built bundle.
-9. `dist/` and `src/.DS_Store` are untracked; nothing else changed tracking state.
+9. Nothing changed tracking state. (`dist/` and `src/.DS_Store` were already untracked; see Repository hygiene.)
 10. The app still builds and runs with no user-visible change.
 11. Committed and pushed on a branch off `fix/original-color-field`. No PR opened.
 
