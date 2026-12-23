@@ -17,20 +17,37 @@ it('names its input from the label', () => {
 	).toHaveValue('#FFFFFF');
 });
 
-it('marks the input invalid when it has an error', () => {
+it('associates its error with the input it describes', () => {
 	render(
 		<InputGroup
 			id="backgroundInput"
 			label="Background color"
 			value="nope"
 			onChange={() => {}}
-			hasError
+			error="Please enter a color value!"
 		/>
 	);
 
-	expect(
-		screen.getByRole('textbox', { name: 'Background color' })
-	).toBeInvalid();
+	const input = screen.getByRole('textbox', { name: 'Background color' });
+
+	expect(input).toBeInvalid();
+	expect(input).toHaveAccessibleDescription('Please enter a color value!');
+});
+
+it('is valid and undescribed without an error', () => {
+	render(
+		<InputGroup
+			id="backgroundInput"
+			label="Background color"
+			value="#FFFFFF"
+			onChange={() => {}}
+		/>
+	);
+
+	const input = screen.getByRole('textbox', { name: 'Background color' });
+
+	expect(input).toBeValid();
+	expect(input).toHaveAccessibleDescription('');
 });
 
 it('offers a named remove control only when asked to', () => {
