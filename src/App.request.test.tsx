@@ -1,0 +1,157 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { UserEvent } from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import App from './App';
+
+const fetchMock = vi.fn<typeof fetch>();
+
+beforeEach(() => {
+	fetchMock.mockReset();
+	vi.stubGlobal('fetch', fetchMock);
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
+
+function jsonResponse(body: unknown, status: number) {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'Content-Type': 'application/json' },
+	});
+}
+
+async function chooseFormat(user: UserEvent, label: string) {
+	await user.click(screen.getByRole('combobox'));
+	await user.click(await screen.findByRole('option', { name: label }));
+}
+
+async function submitColors(user: UserEvent, format: string, value: string) {
+	await chooseFormat(user, format);
+	await user.type(
+		screen.getByRole('textbox', { name: 'Background color' }),
+		'#ffffff'
+	);
+	await user.type(
+		screen.getByRole('textbox', { name: 'Foreground color 1' }),
+		value
+	);
+	await user.click(
+		screen.getByRole('button', { name: 'Create Transparent Colors' })
+	);
+}
+
+function requestBody() {
+	const call = fetchMock.mock.calls[0];
+	const init = call?.[1];
+	const body = init?.body;
+
+	if (typeof body !== 'string') {
+		throw new Error('fetch was not called with a string body');
+	}
+
+	return JSON.parse(body) as Record<string, unknown>;
+}
+
+it('sends the selected colorFormat in the request body', async () => {
+	fetchMock.mockResolvedValue(
+		jsonResponse(
+			{
+				backgroundColor: '#ffffff',
+				status: 'success',
+				results: [
+					{
+						original: '#ff0000',
+						rgba: 'rgba(255, 0, 0, 0.5)',
+						rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
+					},
+				],
+			},
+			200
+		)
+	);
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await submitColors(user, 'Hex', '#ff0000');
+
+	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+	expect(requestBody()).toEqual({
+		colorFormat: 'hex',
+		backgroundColor: '#ffffff',
+		foregroundColor: '#ff0000',
+	});
+});
+
+it('sends the value exactly as typed, without prepending a hash', async () => {
+	fetchMock.mockResolvedValue(
+		jsonResponse(
+			{ backgroundColor: 'red', status: 'success', results: [] },
+			200
+		)
+	);
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await chooseFormat(user, 'Named');
+	await user.type(
+		screen.getByRole('textbox', { name: 'Background color' }),
+		'red'
+	);
+	await user.type(
+		screen.getByRole('textbox', { name: 'Foreground color 1' }),
+		'blue'
+	);
+	await user.click(
+		screen.getByRole('button', { name: 'Create Transparent Colors' })
+	);
+
+	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+	expect(requestBody()).toEqual({
+		colorFormat: 'named',
+		backgroundColor: 'red',
+		foregroundColor: 'blue',
+	});
+});
+
+it('renders a backend 400 at form level, not as a field validation error', async () => {
+	fetchMock.mockResolvedValue(
+		jsonResponse(
+			{
+				error: "backgroundColor does not match colorFormat 'hex': red",
+				status: 'error',
+			},
+			400
+		)
+	);
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await submitColors(user, 'Hex', '#ff0000');
+
+	const formLevelAlert = await screen.findByRole('alert', {
+		name: 'Submission error',
+	});
+	expect(formLevelAlert).toHaveTextContent(
+		"backgroundColor does not match colorFormat 'hex': red"
+	);
+
+	const backgroundInput = screen.getByRole('textbox', {
+		name: 'Background color',
+	});
+	const foregroundInput = screen.getByRole('textbox', {
+		name: 'Foreground color 1',
+	});
+
+	expect(backgroundInput).toBeValid();
+	expect(foregroundInput).toBeValid();
+	expect(backgroundInput).toHaveAccessibleDescription('');
+	expect(foregroundInput).toHaveAccessibleDescription('');
+	expect(formLevelAlert).not.toContainElement(backgroundInput);
+});
