@@ -4,13 +4,15 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 
-const isTestRun = Boolean(process.env.VITEST);
+const skipSentryPlugin = Boolean(
+	process.env.VITEST || process.env.GITHUB_ACTIONS
+);
 
 export default defineConfig({
 	plugins: [
 		react(),
 		tailwindcss(),
-		...(isTestRun
+		...(skipSentryPlugin
 			? []
 			: [
 					sentryVitePlugin({
