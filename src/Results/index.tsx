@@ -1,5 +1,6 @@
-import Section from '../Section';
-import Alert from '../Alert';
+import { CircleCheck } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SwatchPair from '../SwatchPair';
 import EmptyState from '../EmptyState';
 import type { ColorsResponse } from '../api/types';
@@ -10,49 +11,59 @@ interface ResultsProps {
 }
 
 function Results({ response, backgroundColor }: ResultsProps) {
+	const hasResults = Boolean(
+		response && response.status === 'success' && response.results
+	);
+
 	return (
 		<div className="lg:h-full">
-			<Section title="Color Results">
-				{response &&
-					response.status === 'success' &&
-					response.results && (
-						<Alert variant="success">
-							Colors generated successfully!
+			<Card className="lg:h-full">
+				<CardHeader>
+					<CardTitle role="heading" aria-level={2}>
+						Color Results
+					</CardTitle>
+				</CardHeader>
+				<CardContent className="flex flex-col gap-2 lg:h-full">
+					{hasResults && (
+						<Alert>
+							<CircleCheck />
+							<AlertTitle>
+								Colors generated successfully!
+							</AlertTitle>
 						</Alert>
 					)}
 
-				{/* Visual Color Preview */}
-				<div
-					className="rounded-lg border-1 border-gray-300 lg:h-full lg:flex lg:items-center p-3"
-					style={{
-						backgroundColor:
-							response &&
-							response.status === 'success' &&
-							response.results
-								? response.backgroundColor || backgroundColor
-								: 'white',
-					}}
-				>
-					{response &&
-					response.status === 'success' &&
-					response.results ? (
-						<div className="w-full">
-							{/* Color Grid - Original vs Transparent */}
-							<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-4">
-								{response.results.map((result, index) => (
-									<SwatchPair
-										key={index}
-										original={result.original}
-										rgba={result.rgba}
-									/>
-								))}
+					{/* Preview paints the response background behind the swatch grid */}
+					<div
+						role="region"
+						aria-label="Color preview"
+						className="rounded-lg border border-border p-3 lg:flex lg:h-full lg:items-center"
+						style={{
+							backgroundColor:
+								hasResults && response
+									? response.backgroundColor ||
+										backgroundColor
+									: 'white',
+						}}
+					>
+						{hasResults && response ? (
+							<div className="w-full">
+								<div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+									{response.results.map((result, index) => (
+										<SwatchPair
+											key={index}
+											original={result.original}
+											rgba={result.rgba}
+										/>
+									))}
+								</div>
 							</div>
-						</div>
-					) : (
-						<EmptyState />
-					)}
-				</div>
-			</Section>
+						) : (
+							<EmptyState />
+						)}
+					</div>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }
