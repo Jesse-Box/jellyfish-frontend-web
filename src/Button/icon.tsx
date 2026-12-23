@@ -1,9 +1,24 @@
-import React from 'react';
+import { forwardRef } from 'react';
+import type {
+	ComponentPropsWithoutRef,
+	ComponentType,
+	MouseEvent,
+	SVGProps,
+} from 'react';
 import clsx from 'clsx';
-import { buttonIconVariants, iconSizeVariants } from './variants.jsx';
+import type { VariantProps } from 'class-variance-authority';
+import { buttonIconVariants, iconSizeVariants } from './variants';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
 
-const ButtonIcon = React.forwardRef(
+interface ButtonIconProps
+	extends ComponentPropsWithoutRef<'button'>,
+		VariantProps<typeof buttonIconVariants> {
+	loading?: boolean;
+	icon?: ComponentType<SVGProps<SVGSVGElement>>;
+	strokeWidth?: number;
+}
+
+const ButtonIcon = forwardRef<HTMLButtonElement, ButtonIconProps>(
 	(
 		{
 			className,
@@ -22,7 +37,7 @@ const ButtonIcon = React.forwardRef(
 		},
 		ref
 	) => {
-		const handleClick = e => {
+		const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
 			if (loading || disabled) {
 				e.preventDefault();
 				return;

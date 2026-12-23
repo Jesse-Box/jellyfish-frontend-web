@@ -1,15 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import * as Sentry from '@sentry/react';
-import Form from './Form/index.jsx';
-import Results from './Results/index.jsx';
+import Form from './Form';
+import type { ColorFormValues, SubmitResult } from './Form';
+import Results from './Results';
+import type { ColorsResponse } from './api/types';
+import { errorMessage } from './errorMessage';
 
 function App() {
-	const [response, setResponse] = useState(null);
+	const [response, setResponse] = useState<ColorsResponse | null>(null);
 	const [backgroundColor, setBackgroundColor] = useState('');
 
-	const handleFormSubmit = async formData => {
+	const handleFormSubmit = async (
+		formData: ColorFormValues
+	): Promise<SubmitResult> => {
 		try {
-			const normalizeColor = color => {
+			const normalizeColor = (color: string) => {
 				if (/^(rgb|hsl|hwb|oklch|lch|lab)\(/i.test(color)) {
 					return color;
 				}
@@ -24,28 +29,28 @@ function App() {
 				.filter(color => color.trim())
 				.map(normalizeColor);
 
-			const apiResponse = await fetch(
-				'https://jellyfish-backend.onrender.com/api/colors/',
-				{
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({
-						backgroundColor: normalizedBackground,
-						foregroundColor:
-							normalizedForegroundColors.length === 1
-								? normalizedForegroundColors[0]
-								: normalizedForegroundColors,
-					}),
-				}
-			);
+			const [singleForegroundColor] = normalizedForegroundColors;
+
+			const apiResponse = await fetch(import.meta.env.VITE_API_BASE_URL, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					backgroundColor: normalizedBackground,
+					foregroundColor:
+						normalizedForegroundColors.length === 1 &&
+						singleForegroundColor !== undefined
+							? singleForegroundColor
+							: normalizedForegroundColors,
+				}),
+			});
 
 			if (!apiResponse.ok) {
 				throw new Error(`HTTP error! status: ${apiResponse.status}`);
 			}
 
-			const data = await apiResponse.json();
+			const data: ColorsResponse = await apiResponse.json();
 			setResponse(data);
 			setBackgroundColor(normalizedBackground);
 
@@ -55,7 +60,7 @@ function App() {
 			Sentry.captureException(error);
 			return {
 				success: false,
-				error: `Failed to send colors to backend: ${error.message}`,
+				error: `Failed to send colors to backend: ${errorMessage(error)}`,
 			};
 		}
 	};
@@ -91,7 +96,7 @@ export default Sentry.withErrorBoundary(App, {
 	fallback: ({ error, resetError }) => (
 		<div style={{ padding: '20px', textAlign: 'center' }}>
 			<h2>Something went wrong</h2>
-			<p>{error.message}</p>
+			<p>{errorMessage(error)}</p>
 			<button onClick={resetError}>Try again</button>
 		</div>
 	),

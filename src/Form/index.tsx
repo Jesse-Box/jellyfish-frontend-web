@@ -1,22 +1,44 @@
-import React, { useState } from 'react';
-import InputGroup from '../InputGroup/index.jsx';
-import { Button } from '../Button/index.jsx';
-import Section from '../Section/index.jsx';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import InputGroup from '../InputGroup';
+import { Button } from '../Button';
+import Section from '../Section';
+import { errorMessage } from '../errorMessage';
 
 const COLOR_FORMAT_RE =
 	/^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})|([0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(rgb|hsl|hwb|oklch|lch|lab)\(.+\))$/i;
 
-function isValidColorFormat(value) {
+function isValidColorFormat(value: string) {
 	return COLOR_FORMAT_RE.test(value.trim());
 }
 
-function Form({ onSubmit }) {
+export interface ColorFormValues {
+	backgroundColor: string;
+	foregroundColors: string[];
+}
+
+export type SubmitResult =
+	| { success: true }
+	| { success: false; error: string };
+
+interface FormErrors {
+	background: string;
+	foreground: string[];
+}
+
+interface FormProps {
+	onSubmit: (values: ColorFormValues) => Promise<SubmitResult>;
+}
+
+function Form({ onSubmit }: FormProps) {
 	const [backgroundColor, setBackgroundColor] = useState('');
-	const [foregroundColors, setForegroundColors] = useState(['']);
-	const [errors, setErrors] = useState({ background: '', foreground: [] });
+	const [foregroundColors, setForegroundColors] = useState<string[]>(['']);
+	const [errors, setErrors] = useState<FormErrors>({
+		background: '',
+		foreground: [],
+	});
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
-	const handleBackgroundChange = e => {
+	const handleBackgroundChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value;
 		setBackgroundColor(value);
 
@@ -28,7 +50,10 @@ function Form({ onSubmit }) {
 		// Response is now handled by parent App component
 	};
 
-	const handleForegroundChange = (index, e) => {
+	const handleForegroundChange = (
+		index: number,
+		e: ChangeEvent<HTMLInputElement>
+	) => {
 		const value = e.target.value;
 		const newForegroundColors = [...foregroundColors];
 		newForegroundColors[index] = value;
@@ -48,7 +73,7 @@ function Form({ onSubmit }) {
 		setErrors(prev => ({ ...prev, foreground: [...prev.foreground, ''] }));
 	};
 
-	const removeForegroundColor = index => {
+	const removeForegroundColor = (index: number) => {
 		if (foregroundColors.length > 1) {
 			const newForegroundColors = foregroundColors.filter(
 				(_, i) => i !== index
@@ -59,11 +84,11 @@ function Form({ onSubmit }) {
 		}
 	};
 
-	const handleSubmit = async e => {
+	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 
 		// Reset errors
-		const newErrors = { background: '', foreground: [] };
+		const newErrors: FormErrors = { background: '', foreground: [] };
 
 		// Validate background color
 		if (!backgroundColor.trim()) {
@@ -74,7 +99,7 @@ function Form({ onSubmit }) {
 		}
 
 		// Validate foreground colors
-		const foregroundErrors = [];
+		const foregroundErrors: string[] = [];
 		let hasValidForeground = false;
 
 		foregroundColors.forEach((color, index) => {
@@ -111,7 +136,9 @@ function Form({ onSubmit }) {
 		try {
 			const result = await onSubmit({
 				backgroundColor: backgroundColor.trim(),
-				foregroundColors: foregroundColors.filter(color => color.trim()),
+				foregroundColors: foregroundColors.filter(color =>
+					color.trim()
+				),
 			});
 
 			if (!result.success) {
@@ -123,7 +150,7 @@ function Form({ onSubmit }) {
 		} catch (error) {
 			setErrors({
 				background: '',
-				foreground: [`Submission failed: ${error.message}`],
+				foreground: [`Submission failed: ${errorMessage(error)}`],
 			});
 		} finally {
 			setIsSubmitting(false);

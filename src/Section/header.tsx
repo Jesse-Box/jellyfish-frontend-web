@@ -1,8 +1,17 @@
-import React from 'react';
-import { IconButton } from '../Button/index.jsx';
+import { IconButton } from '../Button';
 import { PlusIcon } from '@heroicons/react/24/outline';
 
-function SectionHeader({ title, showButton = false, onButtonClick }) {
+interface SectionHeaderProps {
+	title: string;
+	showButton?: boolean;
+	onButtonClick?: () => void;
+}
+
+function SectionHeader({
+	title,
+	showButton = false,
+	onButtonClick,
+}: SectionHeaderProps) {
 	return (
 		<div className="flex items-center justify-between">
 			<h2 className="text-sm font-semibold">{title}</h2>
