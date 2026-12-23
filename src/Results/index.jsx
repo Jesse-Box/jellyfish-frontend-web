@@ -37,7 +37,7 @@ function Results({ response, backgroundColor }) {
 								{response.results.map((result, index) => (
 									<SwatchPair
 										key={index}
-										originalHex={result.originalHex}
+										original={result.original}
 										rgba={result.rgba}
 									/>
 								))}
