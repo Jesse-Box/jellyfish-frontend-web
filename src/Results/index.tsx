@@ -1,10 +1,15 @@
-import React from 'react';
-import Section from '../Section/index.jsx';
-import Alert from '../Alert/index.jsx';
-import SwatchPair from '../SwatchPair/index.jsx';
-import EmptyState from '../EmptyState/index.jsx';
+import Section from '../Section';
+import Alert from '../Alert';
+import SwatchPair from '../SwatchPair';
+import EmptyState from '../EmptyState';
+import type { ColorsResponse } from '../api/types';
 
-function Results({ response, backgroundColor }) {
+interface ResultsProps {
+	response: ColorsResponse | null;
+	backgroundColor: string;
+}
+
+function Results({ response, backgroundColor }: ResultsProps) {
 	return (
 		<div className="lg:h-full">
 			<Section title="Color Results">

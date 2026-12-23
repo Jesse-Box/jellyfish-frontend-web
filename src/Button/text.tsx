@@ -1,8 +1,18 @@
-import React from 'react';
+import { forwardRef } from 'react';
+import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from 'react';
 import clsx from 'clsx';
-import { buttonVariants } from './variants.jsx';
+import type { VariantProps } from 'class-variance-authority';
+import { buttonVariants } from './variants';
 
-const ButtonText = React.forwardRef(
+interface ButtonTextProps
+	extends ComponentPropsWithoutRef<'button'>,
+		VariantProps<typeof buttonVariants> {
+	loading?: boolean;
+	leftIcon?: ReactNode;
+	rightIcon?: ReactNode;
+}
+
+const ButtonText = forwardRef<HTMLButtonElement, ButtonTextProps>(
 	(
 		{
 			className,
@@ -21,7 +31,7 @@ const ButtonText = React.forwardRef(
 		},
 		ref
 	) => {
-		const handleClick = e => {
+		const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
 			if (loading || disabled) {
 				e.preventDefault();
 				return;

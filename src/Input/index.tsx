@@ -1,8 +1,14 @@
-import React from 'react';
+import { forwardRef } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 import clsx from 'clsx';
-import { inputVariants } from './variants.jsx';
+import type { VariantProps } from 'class-variance-authority';
+import { inputVariants } from './variants';
 
-const Input = React.forwardRef(
+interface InputProps
+	extends Omit<ComponentPropsWithoutRef<'input'>, 'size'>,
+		VariantProps<typeof inputVariants> {}
+
+const Input = forwardRef<HTMLInputElement, InputProps>(
 	(
 		{
 			className,
