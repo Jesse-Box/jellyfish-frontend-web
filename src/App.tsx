@@ -6,6 +6,26 @@ import Results from './Results';
 import type { ColorsResponse } from './api/types';
 import { errorMessage } from './errorMessage';
 
+async function backendErrorMessage(response: Response) {
+	try {
+		const body: unknown = await response.json();
+
+		if (
+			typeof body === 'object' &&
+			body !== null &&
+			'error' in body &&
+			typeof body.error === 'string' &&
+			body.error
+		) {
+			return body.error;
+		}
+	} catch {
+		return `HTTP error! status: ${response.status}`;
+	}
+
+	return `HTTP error! status: ${response.status}`;
+}
+
 function App() {
 	const [response, setResponse] = useState<ColorsResponse | null>(null);
 	const [backgroundColor, setBackgroundColor] = useState('');
@@ -14,22 +34,11 @@ function App() {
 		formData: ColorFormValues
 	): Promise<SubmitResult> => {
 		try {
-			const normalizeColor = (color: string) => {
-				if (/^(rgb|hsl|hwb|oklch|lch|lab)\(/i.test(color)) {
-					return color;
-				}
-				return color.startsWith('#') ? color : `#${color}`;
-			};
-
-			const normalizedBackground = normalizeColor(
-				formData.backgroundColor
+			const foregroundColors = formData.foregroundColors.filter(color =>
+				color.trim()
 			);
 
-			const normalizedForegroundColors = formData.foregroundColors
-				.filter(color => color.trim())
-				.map(normalizeColor);
-
-			const [singleForegroundColor] = normalizedForegroundColors;
+			const [singleForegroundColor] = foregroundColors;
 
 			const apiResponse = await fetch(import.meta.env.VITE_API_BASE_URL, {
 				method: 'POST',
@@ -37,22 +46,23 @@ function App() {
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({
-					backgroundColor: normalizedBackground,
+					colorFormat: formData.colorFormat,
+					backgroundColor: formData.backgroundColor,
 					foregroundColor:
-						normalizedForegroundColors.length === 1 &&
+						foregroundColors.length === 1 &&
 						singleForegroundColor !== undefined
 							? singleForegroundColor
-							: normalizedForegroundColors,
+							: foregroundColors,
 				}),
 			});
 
 			if (!apiResponse.ok) {
-				throw new Error(`HTTP error! status: ${apiResponse.status}`);
+				throw new Error(await backendErrorMessage(apiResponse));
 			}
 
 			const data: ColorsResponse = await apiResponse.json();
 			setResponse(data);
-			setBackgroundColor(normalizedBackground);
+			setBackgroundColor(formData.backgroundColor);
 
 			return { success: true };
 		} catch (error) {
