@@ -1,6 +1,14 @@
-import React from 'react';
-import SectionHeader from './header.jsx';
-import SectionBody from './body.jsx';
+import type { ReactNode } from 'react';
+import SectionHeader from './header';
+import SectionBody from './body';
+
+interface SectionProps {
+	title: string;
+	showButton?: boolean;
+	onButtonClick?: () => void;
+	validationError?: string;
+	children?: ReactNode;
+}
 
 function Section({
 	title,
@@ -8,7 +16,7 @@ function Section({
 	onButtonClick,
 	validationError,
 	children,
-}) {
+}: SectionProps) {
 	return (
 		<section className="flex flex-col gap-2">
 			<SectionHeader

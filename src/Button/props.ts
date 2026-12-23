@@ -63,7 +63,15 @@ export const buttonProps = {
 };
 
 // Prop validation helpers
-export const validateSharedProps = (componentName, props) => {
+interface SharedProps {
+	variant?: string | null | undefined;
+	size?: string | null | undefined;
+}
+
+export const validateSharedProps = (
+	componentName: string,
+	props: SharedProps
+) => {
 	const { variant, size } = props;
 
 	if (variant && !ButtonProps.variants.includes(variant)) {

@@ -1,7 +1,11 @@
-import React from 'react';
-import Swatch from './swatch.jsx';
+import Swatch from './swatch';
 
-function SwatchPair({ original, rgba }) {
+interface SwatchPairProps {
+	original: string;
+	rgba: string;
+}
+
+function SwatchPair({ original, rgba }: SwatchPairProps) {
 	return (
 		<div className="flex flex-col">
 			{/* Paired Swatches - No gap between original and transparent */}

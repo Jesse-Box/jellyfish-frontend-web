@@ -1,6 +1,10 @@
-import React from 'react';
+interface SwatchProps {
+	color: string;
+	label: string;
+	value: string;
+}
 
-function Swatch({ color, label, value }) {
+function Swatch({ color, label, value }: SwatchProps) {
 	return (
 		<div
 			className="w-full h-16 lg:h-20 relative flex items-end justify-start"

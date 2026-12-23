@@ -1,10 +1,20 @@
-import React from 'react';
-import Input from '../Input/index.jsx';
-import { IconButton } from '../Button/index.jsx';
+import type { ChangeEventHandler } from 'react';
+import Input from '../Input';
+import { IconButton } from '../Button';
 import {
 	ExclamationTriangleIcon,
 	XMarkIcon,
 } from '@heroicons/react/24/outline';
+
+interface InputGroupProps {
+	id: string;
+	value: string;
+	onChange: ChangeEventHandler<HTMLInputElement>;
+	hasError?: boolean;
+	placeholder?: string;
+	showRemoveButton?: boolean;
+	onRemove?: () => void;
+}
 
 function InputGroup({
 	id,
@@ -14,7 +24,7 @@ function InputGroup({
 	placeholder,
 	showRemoveButton = false,
 	onRemove,
-}) {
+}: InputGroupProps) {
 	return (
 		<div className="flex gap-2">
 			<div className="flex flex-1 items-center gap-2">
