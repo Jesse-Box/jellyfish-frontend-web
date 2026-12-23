@@ -9,7 +9,7 @@ interface InputGroupProps {
 	label: string;
 	value: string;
 	onChange: ChangeEventHandler<HTMLInputElement>;
-	hasError?: boolean;
+	error?: string | undefined;
 	placeholder?: string;
 	showRemoveButton?: boolean;
 	onRemove?: () => void;
@@ -20,39 +20,49 @@ function InputGroup({
 	label,
 	value,
 	onChange,
-	hasError = false,
+	error,
 	placeholder,
 	showRemoveButton = false,
 	onRemove,
 }: InputGroupProps) {
+	const errorId = `${id}-error`;
+
 	return (
-		<div className="flex flex-1 items-center gap-2">
-			<Label htmlFor={id} className="sr-only">
-				{label}
-			</Label>
-			<Input
-				id={id}
-				value={value}
-				onChange={onChange}
-				placeholder={placeholder}
-				aria-invalid={hasError}
-			/>
-			{hasError && (
-				<TriangleAlert
-					aria-hidden
-					className="size-5 shrink-0 text-destructive"
+		<div className="flex flex-col gap-1">
+			<div className="flex flex-1 items-center gap-2">
+				<Label htmlFor={id} className="sr-only">
+					{label}
+				</Label>
+				<Input
+					id={id}
+					value={value}
+					onChange={onChange}
+					placeholder={placeholder}
+					aria-invalid={Boolean(error)}
+					aria-describedby={error ? errorId : undefined}
 				/>
-			)}
-			{showRemoveButton && (
-				<Button
-					type="button"
-					variant="secondary"
-					size="icon"
-					onClick={onRemove}
-					aria-label={`Remove ${label}`}
-				>
-					<X />
-				</Button>
+				{error && (
+					<TriangleAlert
+						aria-hidden
+						className="size-5 shrink-0 text-destructive"
+					/>
+				)}
+				{showRemoveButton && (
+					<Button
+						type="button"
+						variant="secondary"
+						size="icon"
+						onClick={onRemove}
+						aria-label={`Remove ${label}`}
+					>
+						<X />
+					</Button>
+				)}
+			</div>
+			{error && (
+				<p id={errorId} className="text-sm text-destructive">
+					{error}
+				</p>
 			)}
 		</div>
 	);
