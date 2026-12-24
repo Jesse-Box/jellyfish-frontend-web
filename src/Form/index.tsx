@@ -3,13 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-	Card,
-	CardAction,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
 	Select,
@@ -198,6 +192,16 @@ function Form({ onSubmit }: FormProps) {
 			}
 		},
 	});
+
+	const clearForm = () => {
+		setSubmissionError(null);
+		setBackendErrors([]);
+		form.reset({
+			colorFormat: null,
+			backgroundColor: '',
+			foregroundColors: [createEntry()],
+		});
+	};
 
 	const clearBackgroundBackendErrors = () => {
 		setBackendErrors(current =>
@@ -442,21 +446,6 @@ function Form({ onSubmit }: FormProps) {
 												>
 													Foreground Colors
 												</CardTitle>
-												<CardAction>
-													<Button
-														type="button"
-														variant="secondary"
-														size="icon"
-														onClick={() =>
-															foregroundList.pushValue(
-																createEntry()
-															)
-														}
-														aria-label="Add foreground color"
-													>
-														<Plus />
-													</Button>
-												</CardAction>
 											</CardHeader>
 											<CardContent className="flex flex-col gap-2">
 												{targets.length > 0 && (
@@ -568,7 +557,19 @@ function Form({ onSubmit }: FormProps) {
 				}}
 			</form.Subscribe>
 
-			<div className="flex">
+			<div className="flex flex-col gap-2">
+				<Button
+					type="button"
+					variant="secondary"
+					className="w-full"
+					onClick={() =>
+						form.pushFieldValue('foregroundColors', createEntry())
+					}
+				>
+					<Plus aria-hidden="true" />
+					Add foreground color
+				</Button>
+
 				<form.Subscribe selector={state => state.isSubmitting}>
 					{isSubmitting => (
 						<Button
@@ -582,6 +583,16 @@ function Form({ onSubmit }: FormProps) {
 						</Button>
 					)}
 				</form.Subscribe>
+
+				<Button
+					type="button"
+					variant="ghost"
+					size="sm"
+					className="w-full text-muted-foreground"
+					onClick={clearForm}
+				>
+					Clear the form
+				</Button>
 			</div>
 		</form>
 	);
