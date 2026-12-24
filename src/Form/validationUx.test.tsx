@@ -418,3 +418,35 @@ it('sends a stable id per foreground entry', async () => {
 		expect(id).toBeTruthy();
 	}
 });
+
+it('renders the number visibly, leading each foreground input', async () => {
+	const { user } = renderForm();
+
+	await addForegrounds(user, 3);
+
+	for (const position of [1, 2, 3]) {
+		const marker = screen.getByText(String(position));
+
+		expect(marker).toBeVisible();
+		expect(marker).toHaveAttribute('aria-hidden', 'true');
+	}
+});
+
+it('announces each foreground number exactly once', async () => {
+	const { user } = renderForm();
+
+	await addForegrounds(user, 2);
+
+	expect(foreground(1)).toHaveAccessibleName('Foreground color 1');
+	expect(foreground(2)).toHaveAccessibleName('Foreground color 2');
+	expect(background()).toHaveAccessibleName('Background color');
+});
+
+it('focuses the input when its number is clicked', async () => {
+	const { user } = renderForm();
+
+	await addForegrounds(user, 2);
+	await user.click(screen.getByText('2'));
+
+	expect(foreground(2)).toHaveFocus();
+});

@@ -512,6 +512,9 @@ function Form({ onSubmit }: FormProps) {
 																label={foregroundLabel(
 																	index + 1
 																)}
+																marker={
+																	index + 1
+																}
 																value={
 																	field.state
 																		.value

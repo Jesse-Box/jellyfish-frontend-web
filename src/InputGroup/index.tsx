@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 interface InputGroupProps {
 	id: string;
 	label: string;
+	marker?: number;
 	value: string;
 	onChange: ChangeEventHandler<HTMLInputElement>;
 	error?: string | undefined;
@@ -19,6 +20,7 @@ interface InputGroupProps {
 function InputGroup({
 	id,
 	label,
+	marker,
 	value,
 	onChange,
 	error,
@@ -33,8 +35,19 @@ function InputGroup({
 	return (
 		<div className="flex flex-col gap-1">
 			<div className="flex flex-1 items-center gap-2">
-				<Label htmlFor={id} className="sr-only">
-					{label}
+				<Label
+					htmlFor={id}
+					className={marker === undefined ? 'sr-only' : 'shrink-0'}
+				>
+					<span className="sr-only">{label}</span>
+					{marker !== undefined && (
+						<span
+							aria-hidden="true"
+							className="w-4 text-right text-sm tabular-nums text-muted-foreground"
+						>
+							{marker}
+						</span>
+					)}
 				</Label>
 				<Input
 					id={id}
