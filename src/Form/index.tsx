@@ -12,7 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
-import InputGroup from '../InputGroup';
+import ColorFields from './ColorFields';
 import { errorMessage } from '../errorMessage';
 import {
 	COLOR_FORMAT_EXAMPLES,
@@ -21,6 +21,11 @@ import {
 	type ColorFormat,
 } from '../api/colorFormat';
 import { useColorFormats } from '../api/useColorFormats';
+import {
+	assembleColor,
+	emptyChannelValues,
+	type ColorChannelValues,
+} from '../api/channels';
 import type { ColorError } from '../api/types';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
@@ -30,6 +35,10 @@ const MISSING_FORMAT_MESSAGE = 'Please choose a color format!';
 export interface ForegroundColorEntry {
 	id: string;
 	value: string;
+}
+
+interface ForegroundChannelEntry extends ColorChannelValues {
+	id: string;
 }
 
 export interface ColorFormValues {
@@ -48,8 +57,8 @@ interface FormProps {
 
 interface ColorFormState {
 	colorFormat: ColorFormat | null;
-	backgroundColor: string;
-	foregroundColors: ForegroundColorEntry[];
+	backgroundColor: ColorChannelValues;
+	foregroundColors: ForegroundChannelEntry[];
 }
 
 interface ForegroundErrorTarget {
@@ -63,8 +72,8 @@ interface ResolvedForegroundErrors {
 	unresolved: ColorError[];
 }
 
-function createEntry(): ForegroundColorEntry {
-	return { id: crypto.randomUUID(), value: '' };
+function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
+	return { id: crypto.randomUUID(), ...emptyChannelValues(format) };
 }
 
 function foregroundLabel(position: number) {
@@ -97,7 +106,7 @@ function firstErrorMessage(errors: readonly unknown[]) {
 
 function resolveForegroundErrors(
 	errors: readonly ColorError[],
-	entries: readonly ForegroundColorEntry[]
+	entries: readonly { id: string }[]
 ): ResolvedForegroundErrors {
 	const targets: ForegroundErrorTarget[] = [];
 	const unresolved: ColorError[] = [];
@@ -144,8 +153,8 @@ function Form({ onSubmit }: FormProps) {
 
 	const [defaultValues] = useState<ColorFormState>(() => ({
 		colorFormat: null,
-		backgroundColor: '',
-		foregroundColors: [createEntry()],
+		backgroundColor: emptyChannelValues(null),
+		foregroundColors: [createEntry(null)],
 	}));
 
 	const form = useForm({
@@ -158,10 +167,16 @@ function Form({ onSubmit }: FormProps) {
 			try {
 				const result = await onSubmit({
 					colorFormat: value.colorFormat,
-					backgroundColor: value.backgroundColor.trim(),
-					foregroundColors: value.foregroundColors.filter(entry =>
-						entry.value.trim()
+					backgroundColor: assembleColor(
+						value.colorFormat,
+						value.backgroundColor
 					),
+					foregroundColors: value.foregroundColors
+						.map(entry => ({
+							id: entry.id,
+							value: assembleColor(value.colorFormat, entry),
+						}))
+						.filter(entry => entry.value.trim()),
 				});
 
 				if (result.success) {
@@ -198,9 +213,20 @@ function Form({ onSubmit }: FormProps) {
 		setBackendErrors([]);
 		form.reset({
 			colorFormat: null,
-			backgroundColor: '',
-			foregroundColors: [createEntry()],
+			backgroundColor: emptyChannelValues(null),
+			foregroundColors: [createEntry(null)],
 		});
+	};
+
+	const clearChannelsForFormat = (next: ColorFormat | null) => {
+		form.setFieldValue('backgroundColor', emptyChannelValues(next));
+		form.setFieldValue(
+			'foregroundColors',
+			form.state.values.foregroundColors.map(entry => ({
+				id: entry.id,
+				...emptyChannelValues(next),
+			}))
+		);
 	};
 
 	const clearBackgroundBackendErrors = () => {
@@ -224,28 +250,6 @@ function Form({ onSubmit }: FormProps) {
 				return targets[0]?.entryId !== entryId;
 			})
 		);
-	};
-
-	const revalidateEnteredColors = () => {
-		const { backgroundColor, foregroundColors } = form.state.values;
-
-		const entries = [
-			{ name: 'backgroundColor' as const, value: backgroundColor },
-			...foregroundColors.map((entry, index) => ({
-				name: `foregroundColors[${index}].value` as const,
-				value: entry.value,
-			})),
-		];
-
-		for (const entry of entries) {
-			const alreadyInvalid = Boolean(
-				firstErrorMessage(form.getFieldMeta(entry.name)?.errors ?? [])
-			);
-
-			if (entry.value.trim() || alreadyInvalid) {
-				void form.validateField(entry.name, 'submit');
-			}
-		}
 	};
 
 	const backgroundBackendErrors = backendErrors.filter(
@@ -304,7 +308,7 @@ function Form({ onSubmit }: FormProps) {
 										value={field.state.value}
 										onValueChange={value => {
 											field.handleChange(value);
-											revalidateEnteredColors();
+											clearChannelsForFormat(value);
 										}}
 										items={formatOptions.map(option => ({
 											value: option.name,
@@ -351,9 +355,6 @@ function Form({ onSubmit }: FormProps) {
 			<form.Subscribe selector={state => state.values.colorFormat}>
 				{colorFormat => {
 					const example = exampleFor(colorFormat);
-					const placeholder = example
-						? `e.g., ${example}`
-						: 'Choose a color format first';
 
 					return (
 						<>
@@ -395,21 +396,25 @@ function Form({ onSubmit }: FormProps) {
 										validators={{
 											onSubmit: ({ value, fieldApi }) =>
 												validateColor(
-													value,
+													assembleColor(
+														fieldApi.form.state
+															.values.colorFormat,
+														value
+													),
 													fieldApi.form.state.values
 														.colorFormat
 												),
 										}}
 									>
 										{field => (
-											<InputGroup
-												id="backgroundInput"
-												label="Background color"
+											<ColorFields
+												idPrefix="backgroundInput"
+												colorName="Background color"
+												format={colorFormat}
+												example={example}
 												value={field.state.value}
-												onChange={event => {
-													field.handleChange(
-														event.target.value
-													);
+												onValueChange={next => {
+													field.handleChange(next);
 													clearBackgroundBackendErrors();
 												}}
 												error={firstErrorMessage(
@@ -419,7 +424,6 @@ function Form({ onSubmit }: FormProps) {
 													backgroundBackendErrors.length >
 													0
 												}
-												placeholder={placeholder}
 											/>
 										)}
 									</form.Field>
@@ -479,14 +483,21 @@ function Form({ onSubmit }: FormProps) {
 												{entries.map((entry, index) => (
 													<form.Field
 														key={entry.id}
-														name={`foregroundColors[${index}].value`}
+														name={`foregroundColors[${index}]`}
 														validators={{
 															onSubmit: ({
 																value,
 																fieldApi,
 															}) =>
 																validateColor(
-																	value,
+																	assembleColor(
+																		fieldApi
+																			.form
+																			.state
+																			.values
+																			.colorFormat,
+																		value
+																	),
 																	fieldApi
 																		.form
 																		.state
@@ -496,11 +507,17 @@ function Form({ onSubmit }: FormProps) {
 														}}
 													>
 														{field => (
-															<InputGroup
-																id={`foregroundInput-${entry.id}`}
-																label={foregroundLabel(
+															<ColorFields
+																idPrefix={`foregroundInput-${entry.id}`}
+																colorName={foregroundLabel(
 																	index + 1
 																)}
+																format={
+																	colorFormat
+																}
+																example={
+																	example
+																}
 																marker={
 																	index + 1
 																}
@@ -508,11 +525,12 @@ function Form({ onSubmit }: FormProps) {
 																	field.state
 																		.value
 																}
-																onChange={event => {
+																onValueChange={next => {
 																	field.handleChange(
-																		event
-																			.target
-																			.value
+																		{
+																			id: entry.id,
+																			...next,
+																		}
 																	);
 																	clearForegroundBackendErrors(
 																		entry.id
@@ -526,9 +544,6 @@ function Form({ onSubmit }: FormProps) {
 																invalid={failingIds.has(
 																	entry.id
 																)}
-																placeholder={
-																	placeholder
-																}
 																showRemoveButton={
 																	entries.length >
 																	1
@@ -563,7 +578,10 @@ function Form({ onSubmit }: FormProps) {
 					variant="secondary"
 					className="w-full"
 					onClick={() =>
-						form.pushFieldValue('foregroundColors', createEntry())
+						form.pushFieldValue(
+							'foregroundColors',
+							createEntry(form.state.values.colorFormat)
+						)
 					}
 				>
 					<Plus aria-hidden="true" />
