@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { UserEvent } from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { SubmitResult } from './index';
 import { COLOR_FORMAT_LABELS } from '../api/colorFormat';
@@ -15,6 +15,16 @@ const onSubmit = vi.fn<(values: unknown) => Promise<SubmitResult>>();
 beforeEach(() => {
 	onSubmit.mockReset();
 	onSubmit.mockResolvedValue({ success: true });
+	vi.stubGlobal(
+		'fetch',
+		vi
+			.fn<typeof fetch>()
+			.mockRejectedValue(new Error('metadata unavailable'))
+	);
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
 });
 
 function renderForm() {
