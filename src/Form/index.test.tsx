@@ -109,7 +109,9 @@ it('passes the chosen format to onSubmit with the entered colors', async () => {
 	expect(onSubmit).toHaveBeenCalledWith({
 		colorFormat: 'rgb',
 		backgroundColor: 'rgb(255, 255, 255)',
-		foregroundColors: ['rgba(255, 0, 0, 0.5)'],
+		foregroundColors: [
+			{ id: expect.any(String), value: 'rgba(255, 0, 0, 0.5)' },
+		],
 	});
 });
 
@@ -169,7 +171,7 @@ it('accepts red under named and rejects it under hex', async () => {
 	expect(onSubmit).toHaveBeenCalledWith({
 		colorFormat: 'named',
 		backgroundColor: 'red',
-		foregroundColors: ['blue'],
+		foregroundColors: [{ id: expect.any(String), value: 'blue' }],
 	});
 
 	unmount();
