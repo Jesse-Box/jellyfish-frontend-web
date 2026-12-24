@@ -1,34 +1,38 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+    push:
+        branches: [main]
+    pull_request:
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out the repository
+              uses: actions/checkout@v7
 
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-          cache: npm
+            - name: Set up Node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '26'
+                  cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
+            - name: Typecheck
+              run: npm run typecheck
 
-      - name: Test
-        run: npm run test
+            - name: Test
+              run: npm run test
 
-      - name: Build
-        run: npm run build
+            - name: Build
+              run: npm run build
+
+            - name: Lint
+              if: always()
+              run: npm run lint
