@@ -10,6 +10,7 @@ interface InputGroupProps {
 	value: string;
 	onChange: ChangeEventHandler<HTMLInputElement>;
 	error?: string | undefined;
+	invalid?: boolean;
 	placeholder?: string;
 	showRemoveButton?: boolean;
 	onRemove?: () => void;
@@ -21,11 +22,13 @@ function InputGroup({
 	value,
 	onChange,
 	error,
+	invalid = false,
 	placeholder,
 	showRemoveButton = false,
 	onRemove,
 }: InputGroupProps) {
 	const errorId = `${id}-error`;
+	const isInvalid = Boolean(error) || invalid;
 
 	return (
 		<div className="flex flex-col gap-1">
@@ -38,10 +41,10 @@ function InputGroup({
 					value={value}
 					onChange={onChange}
 					placeholder={placeholder}
-					aria-invalid={Boolean(error)}
+					aria-invalid={isInvalid}
 					aria-describedby={error ? errorId : undefined}
 				/>
-				{error && (
+				{isInvalid && (
 					<TriangleAlert
 						aria-hidden
 						className="size-5 shrink-0 text-destructive"

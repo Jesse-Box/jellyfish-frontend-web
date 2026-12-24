@@ -3,12 +3,21 @@ import * as Sentry from '@sentry/react';
 import Form from './Form';
 import type { ColorFormValues, SubmitResult } from './Form';
 import Results from './Results';
-import type { ColorsResponse } from './api/types';
+import type { ColorError, ColorsResponse } from './api/types';
+import { readColorErrors } from './api/types';
 import { errorMessage } from './errorMessage';
 
-async function backendErrorMessage(response: Response) {
+interface BackendFailure {
+	message: string;
+	errors: ColorError[];
+}
+
+async function readBackendFailure(response: Response): Promise<BackendFailure> {
+	const fallback = `HTTP error! status: ${response.status}`;
+
 	try {
 		const body: unknown = await response.json();
+		const errors = readColorErrors(body);
 
 		if (
 			typeof body === 'object' &&
@@ -17,13 +26,13 @@ async function backendErrorMessage(response: Response) {
 			typeof body.error === 'string' &&
 			body.error
 		) {
-			return body.error;
+			return { message: body.error, errors };
 		}
-	} catch {
-		return `HTTP error! status: ${response.status}`;
-	}
 
-	return `HTTP error! status: ${response.status}`;
+		return { message: fallback, errors };
+	} catch {
+		return { message: fallback, errors: [] };
+	}
 }
 
 function App() {
@@ -34,11 +43,9 @@ function App() {
 		formData: ColorFormValues
 	): Promise<SubmitResult> => {
 		try {
-			const foregroundColors = formData.foregroundColors.filter(color =>
-				color.trim()
-			);
-
-			const [singleForegroundColor] = foregroundColors;
+			const foregroundColor = formData.foregroundColors
+				.filter(entry => entry.value.trim())
+				.map(entry => ({ id: entry.id, value: entry.value }));
 
 			const apiResponse = await fetch(import.meta.env.VITE_API_BASE_URL, {
 				method: 'POST',
@@ -48,16 +55,18 @@ function App() {
 				body: JSON.stringify({
 					colorFormat: formData.colorFormat,
 					backgroundColor: formData.backgroundColor,
-					foregroundColor:
-						foregroundColors.length === 1 &&
-						singleForegroundColor !== undefined
-							? singleForegroundColor
-							: foregroundColors,
+					foregroundColor,
 				}),
 			});
 
 			if (!apiResponse.ok) {
-				throw new Error(await backendErrorMessage(apiResponse));
+				const failure = await readBackendFailure(apiResponse);
+
+				return {
+					success: false,
+					error: `Failed to send colors to backend: ${failure.message}`,
+					errors: failure.errors,
+				};
 			}
 
 			const data: ColorsResponse = await apiResponse.json();

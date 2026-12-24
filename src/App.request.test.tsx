@@ -44,10 +44,12 @@ async function submitColors(user: UserEvent, format: string, value: string) {
 	);
 }
 
+function postCalls() {
+	return fetchMock.mock.calls.filter(call => call[1]?.method === 'POST');
+}
+
 function requestBody() {
-	const call = fetchMock.mock.calls[0];
-	const init = call?.[1];
-	const body = init?.body;
+	const body = postCalls()[0]?.[1]?.body;
 
 	if (typeof body !== 'string') {
 		throw new Error('fetch was not called with a string body');
@@ -79,11 +81,11 @@ it('sends the selected colorFormat in the request body', async () => {
 
 	await submitColors(user, 'Hex', '#ff0000');
 
-	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+	await waitFor(() => expect(postCalls()).toHaveLength(1));
 	expect(requestBody()).toEqual({
 		colorFormat: 'hex',
 		backgroundColor: '#ffffff',
-		foregroundColor: '#ff0000',
+		foregroundColor: [{ id: expect.any(String), value: '#ff0000' }],
 	});
 });
 
@@ -111,11 +113,11 @@ it('sends the value exactly as typed, without prepending a hash', async () => {
 		screen.getByRole('button', { name: 'Create Transparent Colors' })
 	);
 
-	await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+	await waitFor(() => expect(postCalls()).toHaveLength(1));
 	expect(requestBody()).toEqual({
 		colorFormat: 'named',
 		backgroundColor: 'red',
-		foregroundColor: 'blue',
+		foregroundColor: [{ id: expect.any(String), value: 'blue' }],
 	});
 });
 
