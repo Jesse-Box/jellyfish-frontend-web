@@ -14,10 +14,8 @@ import {
 	channelPlaceholder,
 	parseColorPaste,
 	channelMarker,
-	type ChannelUnit,
 	type ColorChannelValues,
 } from '../api/channels';
-import ChannelUnitMenu from './ChannelUnitMenu';
 import type { ColorFormat } from '../api/colorFormat';
 
 interface ColorFieldsProps {
@@ -58,13 +56,7 @@ function ColorFields({
 	const setChannel = (index: number, next: string) => {
 		const channels = [...value.channels];
 		channels[index] = next;
-		onValueChange({ channels, units: value.units });
-	};
-
-	const setUnit = (index: number, next: ChannelUnit) => {
-		const units = [...value.units];
-		units[index] = next;
-		onValueChange({ channels: value.channels, units });
+		onValueChange({ channels });
 	};
 
 	const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -172,8 +164,6 @@ function ColorFields({
 				<div className="flex flex-1 items-center gap-1">
 					{shape.channels.map((definition, index) => {
 						const channelId = `${idPrefix}-${definition.key}`;
-						const unit =
-							value.units[index] ?? definition.defaultUnit;
 						const channelInvalid = hasChannelFaults
 							? invalidChannels.includes(definition.key)
 							: isInvalid;
@@ -199,8 +189,7 @@ function ColorFields({
 										}
 										onPaste={handlePaste}
 										placeholder={channelPlaceholder(
-											definition,
-											unit
+											definition
 										)}
 										aria-invalid={channelInvalid}
 										aria-describedby={
@@ -214,12 +203,6 @@ function ColorFields({
 						);
 					})}
 				</div>
-				<ChannelUnitMenu
-					colorName={colorName}
-					channels={shape.channels}
-					units={value.units}
-					onUnitChange={setUnit}
-				/>
 				{warningIcon}
 				{removeButton}
 			</div>
