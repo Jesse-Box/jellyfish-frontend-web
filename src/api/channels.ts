@@ -389,3 +389,78 @@ export function parseColorPaste(
 
 	return { channels, units };
 }
+
+export function channelIndex(
+	format: ColorFormat | null,
+	channel: string | undefined
+): number {
+	if (!format || channel === undefined) {
+		return -1;
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	if (shape.kind !== 'channels') {
+		return -1;
+	}
+
+	return shape.channels.findIndex(definition => definition.key === channel);
+}
+
+export function knownChannelKeys(
+	format: ColorFormat | null,
+	channels: readonly (string | undefined)[]
+): string[] {
+	const keys: string[] = [];
+
+	for (const channel of channels) {
+		if (channel !== undefined && channelIndex(format, channel) !== -1) {
+			keys.push(channel);
+		}
+	}
+
+	return keys;
+}
+
+export interface BlankChannelFault {
+	keys: string[];
+	message: string;
+}
+
+function listNames(names: readonly string[]): string {
+	if (names.length <= 1) {
+		return names[0] ?? '';
+	}
+
+	return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+export function findBlankChannels(
+	format: ColorFormat | null,
+	value: ColorChannelValues
+): BlankChannelFault | null {
+	if (!format) {
+		return null;
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	if (shape.kind !== 'channels') {
+		return null;
+	}
+
+	const blank = shape.channels.filter(
+		(_definition, index) => !(value.channels[index] ?? '').trim()
+	);
+
+	if (blank.length === 0 || blank.length === shape.channels.length) {
+		return null;
+	}
+
+	const names = blank.map(definition => `'${definition.label}'`);
+
+	return {
+		keys: blank.map(definition => definition.key),
+		message: `${listNames(names)} ${blank.length === 1 ? 'is' : 'are'} required`,
+	};
+}

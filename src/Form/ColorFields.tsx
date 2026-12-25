@@ -30,6 +30,7 @@ interface ColorFieldsProps {
 	example?: string | undefined;
 	error?: string | undefined;
 	invalid?: boolean;
+	invalidChannels?: readonly string[];
 	showRemoveButton?: boolean;
 	onRemove?: () => void;
 }
@@ -44,11 +45,13 @@ function ColorFields({
 	example,
 	error,
 	invalid = false,
+	invalidChannels = [],
 	showRemoveButton = false,
 	onRemove,
 }: ColorFieldsProps) {
 	const errorId = `${idPrefix}-error`;
 	const isInvalid = Boolean(error) || invalid;
+	const hasChannelFaults = invalidChannels.length > 0;
 	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
 	const describedBy = error ? errorId : undefined;
 
@@ -171,6 +174,9 @@ function ColorFields({
 						const channelId = `${idPrefix}-${definition.key}`;
 						const unit =
 							value.units[index] ?? definition.defaultUnit;
+						const channelInvalid = hasChannelFaults
+							? invalidChannels.includes(definition.key)
+							: isInvalid;
 
 						return (
 							<div key={definition.key} className="flex-1">
@@ -196,8 +202,12 @@ function ColorFields({
 											definition,
 											unit
 										)}
-										aria-invalid={isInvalid}
-										aria-describedby={describedBy}
+										aria-invalid={channelInvalid}
+										aria-describedby={
+											channelInvalid
+												? describedBy
+												: undefined
+										}
 									/>
 								</InputGroup>
 							</div>
