@@ -427,10 +427,6 @@ export interface BlankChannelFault {
 	message: string;
 }
 
-function capitalise(label: string): string {
-	return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
 function listNames(names: readonly string[]): string {
 	if (names.length <= 1) {
 		return names[0] ?? '';
@@ -461,7 +457,7 @@ export function findBlankChannels(
 		return null;
 	}
 
-	const names = blank.map(definition => capitalise(definition.label));
+	const names = blank.map(definition => `'${definition.label}'`);
 
 	return {
 		keys: blank.map(definition => definition.key),

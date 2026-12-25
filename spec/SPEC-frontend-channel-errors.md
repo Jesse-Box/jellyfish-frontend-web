@@ -96,22 +96,36 @@ client-side override.
 
 Two consequences worth stating, because each removes something a reviewer might expect:
 
-- There is no `reason`→sentence table here, no capitalisation of channel labels, and no
-  fallback for an unrecognised code. An unknown `reason` needs no handling at all, since the
-  message is already readable.
+- There is no `reason`→sentence table here and no fallback for an unrecognised code. An
+  unknown `reason` needs no handling at all, since the message is already readable. Channel
+  names appear as the lowercase label in single quotes, so there is no sentence-case decision
+  to make and none to get wrong.
 - A new reason code added to the backend reaches the UI with **no frontend change**.
 
 The channel `label` values in `COLOR_FORMAT_SHAPES` must keep matching the names the backend
 puts in its messages. They are not duplicated *for* this feature — the labels exist anyway as
 the inputs' accessible names — but they are now two copies of one vocabulary, and a message
-reading `Hue` beside a field labelled something else is the failure to watch for.
+naming a channel the adjacent field labels differently is the failure to watch for. The
+backend quotes its channel names in the same lowercase form, so the two read consistently.
 
 ### Blank-channel copy is the one exception
 
 The local blank check never reaches the server, so its wording has no backend to come from
-and is owned here: `Chroma is required`, naming each empty channel. This is the only
-user-facing error string this client writes, and it exists only because the request that
-would have produced one is deliberately not sent.
+and is owned here. Each empty channel is named by its lowercase `label` in single quotes:
+
+```
+'chroma' is required
+'chroma' and 'hue' are required
+```
+
+Quoting rather than capitalising is deliberate. The `lab` and `oklab` opponent axes are
+labelled `a axis` and `b axis`, so sentence case produced `A axis is required`, which fought
+the notation the rest of the field already uses — the addon reads `a:` and the accessible
+name reads `a axis`. Quoting removes the sentence-case decision instead of special-casing two
+channels.
+
+This is the only user-facing error string this client writes, and it exists only because the
+request that would have produced one is deliberately not sent.
 
 ### What does not change
 
@@ -170,7 +184,8 @@ boxes too.**
 - An unrecognised `reason` still renders its `message`, since nothing branches on the code.
 - A response with no `channel` or `reason` keys renders exactly as it does today.
 - Blank-channel copy, the only string this client owns, is asserted per channel so that
-  `Chroma is required` cannot be a hardcoded `Lightness is required`.
+  `'chroma' is required` cannot be a hardcoded `'lightness' is required`, and the lowercase
+  quoted form is asserted for an opponent axis as well as a named channel.
 - A `hex` or `named` finding renders its message and marks its single field, confirming the
   single-input path is untouched by the channel work.
 - `fetch` is stubbed in every new test file. A previous test file reached the live network
@@ -193,7 +208,8 @@ boxes too.**
 - [ ] Typing `50%` into oklch's hue and submitting rings the hue box alone and reads
       `Hue can't be a percentage, got "50%"`, rendered from the response rather than built
       here.
-- [ ] A blank chroma rings chroma alone, with no request sent.
+- [ ] A blank chroma rings chroma alone and reads `'chroma' is required`, with no request
+      sent.
 - [ ] A response without `channel` behaves exactly as today.
 - [ ] All 231 existing tests pass unchanged.
 - [ ] Verified in the browser against the deployed backend, not only in jsdom — jsdom

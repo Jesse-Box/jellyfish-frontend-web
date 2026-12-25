@@ -340,7 +340,7 @@ it('marks a blank chroma alone and never calls onSubmit', async () => {
 	expect(channel('Background color', 'lightness')).toBeValid();
 	expect(channel('Background color', 'hue')).toBeValid();
 	expect(channel('Background color', 'chroma')).toHaveAccessibleDescription(
-		'Chroma is required'
+		"'chroma' is required"
 	);
 	expect(onSubmit).not.toHaveBeenCalled();
 });
@@ -359,7 +359,7 @@ it('names whichever channel is blank', async () => {
 	await waitFor(() =>
 		expect(
 			channel('Background color', 'lightness')
-		).toHaveAccessibleDescription('Lightness is required')
+		).toHaveAccessibleDescription("'lightness' is required")
 	);
 	expect(channel('Background color', 'chroma')).toBeValid();
 	expect(channel('Background color', 'hue')).toBeValid();

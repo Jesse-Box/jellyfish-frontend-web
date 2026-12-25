@@ -521,7 +521,7 @@ describe('blank channels', () => {
 		});
 
 		expect(fault?.keys).toEqual(['c']);
-		expect(fault?.message).toBe('Chroma is required');
+		expect(fault?.message).toBe("'chroma' is required");
 	});
 
 	it('names the blank channel rather than a fixed one', () => {
@@ -531,7 +531,7 @@ describe('blank channels', () => {
 		});
 
 		expect(lightness?.keys).toEqual(['l']);
-		expect(lightness?.message).toBe('Lightness is required');
+		expect(lightness?.message).toBe("'lightness' is required");
 
 		const hue = findBlankChannels('hsl', {
 			channels: ['', '100', '50'],
@@ -539,7 +539,7 @@ describe('blank channels', () => {
 		});
 
 		expect(hue?.keys).toEqual(['h']);
-		expect(hue?.message).toBe('Hue is required');
+		expect(hue?.message).toBe("'hue' is required");
 	});
 
 	it('names two blank channels together', () => {
@@ -549,7 +549,18 @@ describe('blank channels', () => {
 		});
 
 		expect(fault?.keys).toEqual(['c', 'h']);
-		expect(fault?.message).toBe('Chroma and Hue are required');
+		expect(fault?.message).toBe("'chroma' and 'hue' are required");
+	});
+
+	it('names an opponent axis in its own lowercase form', () => {
+		const fault = findBlankChannels('oklab', {
+			channels: ['0.6', '', '0.1'],
+			units: defaultUnits('oklab'),
+		});
+
+		expect(fault?.keys).toEqual(['a']);
+		expect(fault?.message).toBe("'a axis' is required");
+		expect(fault?.message).not.toContain('A axis');
 	});
 
 	it('reports nothing when every channel is blank', () => {
