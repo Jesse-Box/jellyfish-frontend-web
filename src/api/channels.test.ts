@@ -9,7 +9,7 @@ import {
 	emptyChannelValues,
 	isHueChannel,
 	parseColorPaste,
-	unitMarker,
+	channelMarker,
 	unitsForChannel,
 	type ChannelUnit,
 } from './channels';
@@ -117,12 +117,54 @@ describe('units offered per channel', () => {
 		}
 	});
 
-	it('marks number, percentage and every angle unit', () => {
-		expect(unitMarker('number')).toBe('№');
-		expect(unitMarker('percentage')).toBe('%');
+	it('labels each channel with its MDN notation, casing included', () => {
+		const notation = Object.fromEntries(
+			CHANNEL_FORMATS.map(format => [
+				format,
+				COLOR_FORMAT_SHAPES[format].channels.map(
+					definition => definition.shortLabel
+				),
+			])
+		);
 
-		for (const unit of ANGLE_UNITS) {
-			expect(unitMarker(unit)).toBe('∠');
+		expect(notation).toEqual({
+			rgb: ['R', 'G', 'B'],
+			hsl: ['H', 'S', 'L'],
+			hwb: ['H', 'W', 'B'],
+			lab: ['L', 'a', 'b'],
+			lch: ['L', 'C', 'H'],
+			oklab: ['L', 'a', 'b'],
+			oklch: ['L', 'C', 'H'],
+		});
+	});
+
+	it('keeps the lab and oklab opponent axes lowercase', () => {
+		for (const format of ['lab', 'oklab'] as const) {
+			const [lightness, a, b] = COLOR_FORMAT_SHAPES[format].channels;
+
+			expect(lightness?.shortLabel).toBe('L');
+			expect(a?.shortLabel).toBe('a');
+			expect(b?.shortLabel).toBe('b');
+		}
+	});
+
+	it('marks a field with the channel rather than the unit', () => {
+		expect(channelMarker(definitionFor('oklch', 'l'))).toBe('L:');
+		expect(channelMarker(definitionFor('oklch', 'c'))).toBe('C:');
+		expect(channelMarker(definitionFor('oklch', 'h'))).toBe('H:');
+		expect(channelMarker(definitionFor('lab', 'a'))).toBe('a:');
+		expect(channelMarker(definitionFor('rgb', 'g'))).toBe('G:');
+	});
+
+	it('never puts a unit glyph on a field', () => {
+		for (const format of CHANNEL_FORMATS) {
+			for (const definition of COLOR_FORMAT_SHAPES[format].channels) {
+				const marker = channelMarker(definition);
+
+				expect(marker).not.toContain('№');
+				expect(marker).not.toContain('%');
+				expect(marker).not.toContain('∠');
+			}
 		}
 	});
 });

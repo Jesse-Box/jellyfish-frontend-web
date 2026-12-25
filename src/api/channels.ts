@@ -17,6 +17,7 @@ const FULL_CIRCLE: Record<AngleUnit, number> = {
 
 export interface ChannelDefinition {
 	key: string;
+	shortLabel: string;
 	label: string;
 	fullScale: number | null;
 	signed: boolean;
@@ -31,9 +32,14 @@ export interface ColorFormatShape {
 	channels: readonly ChannelDefinition[];
 }
 
-function hue(key: string, label: string): ChannelDefinition {
+function hue(
+	key: string,
+	shortLabel: string,
+	label: string
+): ChannelDefinition {
 	return {
 		key,
+		shortLabel,
 		label,
 		fullScale: null,
 		signed: false,
@@ -44,6 +50,7 @@ function hue(key: string, label: string): ChannelDefinition {
 
 function valueChannel(
 	key: string,
+	shortLabel: string,
 	label: string,
 	fullScale: number,
 	defaultUnit: ChannelUnit = 'number',
@@ -51,6 +58,7 @@ function valueChannel(
 ): ChannelDefinition {
 	return {
 		key,
+		shortLabel,
 		label,
 		fullScale,
 		signed: options.signed ?? false,
@@ -65,57 +73,61 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 	rgb: {
 		kind: 'channels',
 		channels: [
-			valueChannel('r', 'red', 255),
-			valueChannel('g', 'green', 255),
-			valueChannel('b', 'blue', 255),
+			valueChannel('r', 'R', 'red', 255),
+			valueChannel('g', 'G', 'green', 255),
+			valueChannel('b', 'B', 'blue', 255),
 		],
 	},
 	hsl: {
 		kind: 'channels',
 		channels: [
-			hue('h', 'hue'),
-			valueChannel('s', 'saturation', 100, 'percentage'),
-			valueChannel('l', 'lightness', 100, 'percentage'),
+			hue('h', 'H', 'hue'),
+			valueChannel('s', 'S', 'saturation', 100, 'percentage'),
+			valueChannel('l', 'L', 'lightness', 100, 'percentage'),
 		],
 	},
 	hwb: {
 		kind: 'channels',
 		channels: [
-			hue('h', 'hue'),
-			valueChannel('w', 'whiteness', 100, 'percentage'),
-			valueChannel('b', 'blackness', 100, 'percentage'),
+			hue('h', 'H', 'hue'),
+			valueChannel('w', 'W', 'whiteness', 100, 'percentage'),
+			valueChannel('b', 'B', 'blackness', 100, 'percentage'),
 		],
 	},
 	lab: {
 		kind: 'channels',
 		channels: [
-			valueChannel('l', 'lightness', 100),
-			valueChannel('a', 'a axis', 125, 'number', { signed: true }),
-			valueChannel('b', 'b axis', 125, 'number', { signed: true }),
+			valueChannel('l', 'L', 'lightness', 100),
+			valueChannel('a', 'a', 'a axis', 125, 'number', { signed: true }),
+			valueChannel('b', 'b', 'b axis', 125, 'number', { signed: true }),
 		],
 	},
 	lch: {
 		kind: 'channels',
 		channels: [
-			valueChannel('l', 'lightness', 100),
-			valueChannel('c', 'chroma', 150, 'number', { openEnded: true }),
-			hue('h', 'hue'),
+			valueChannel('l', 'L', 'lightness', 100),
+			valueChannel('c', 'C', 'chroma', 150, 'number', {
+				openEnded: true,
+			}),
+			hue('h', 'H', 'hue'),
 		],
 	},
 	oklab: {
 		kind: 'channels',
 		channels: [
-			valueChannel('l', 'lightness', 1),
-			valueChannel('a', 'a axis', 0.4, 'number', { signed: true }),
-			valueChannel('b', 'b axis', 0.4, 'number', { signed: true }),
+			valueChannel('l', 'L', 'lightness', 1),
+			valueChannel('a', 'a', 'a axis', 0.4, 'number', { signed: true }),
+			valueChannel('b', 'b', 'b axis', 0.4, 'number', { signed: true }),
 		],
 	},
 	oklch: {
 		kind: 'channels',
 		channels: [
-			valueChannel('l', 'lightness', 1),
-			valueChannel('c', 'chroma', 0.4, 'number', { openEnded: true }),
-			hue('h', 'hue'),
+			valueChannel('l', 'L', 'lightness', 1),
+			valueChannel('c', 'C', 'chroma', 0.4, 'number', {
+				openEnded: true,
+			}),
+			hue('h', 'H', 'hue'),
 		],
 	},
 };
@@ -144,16 +156,8 @@ export function unitsForChannel(
 	return isHueChannel(definition) ? ANGLE_UNITS : VALUE_UNITS;
 }
 
-export function unitMarker(unit: ChannelUnit): string {
-	if (unit === 'number') {
-		return '№';
-	}
-
-	if (unit === 'percentage') {
-		return '%';
-	}
-
-	return '∠';
+export function channelMarker(definition: ChannelDefinition): string {
+	return `${definition.shortLabel}:`;
 }
 
 export function unitName(unit: ChannelUnit): string {

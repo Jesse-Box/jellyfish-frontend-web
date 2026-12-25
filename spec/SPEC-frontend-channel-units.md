@@ -49,8 +49,8 @@ rgb(none 0 0)          400   none keyword REJECTED
 So the work needs **no backend change**. The two things MDN allows that we cannot send are
 angle units and `none`, both pre-existing API limits.
 
-**A bare hue number already means degrees in CSS.** So a `°` marker is accurate on a plain
-number, and `deg` is never emitted. That is the only reason the degrees marker is safe.
+**A bare hue number already means degrees in CSS**, which is why a pasted bare hue is read as
+`deg` rather than rejected.
 
 ## Behaviour
 
@@ -74,20 +74,36 @@ choice, so every channel gets a section — including hue, which chooses between
 
 `hex` and `named` have no channels, so the trigger is not rendered for them.
 
-### Markers
+### Channel labels
 
-Each channel field carries a leading marker showing its unit:
+Each channel field carries a leading addon naming **which channel it is**, as the channel's
+short label followed by a colon — `L:`, `C:`, `H:`. The field identifies what it corresponds
+to, not what value type it accepts.
 
-- `№` for number
-- `%` for percentage
-- `∠` for **every** angle unit
+Casing follows MDN's notation for each function and is **not uniform**:
 
-One glyph covers all four angle units, so the marker alone does not distinguish `deg` from
-`turn`. The placeholder does, by stating that unit's full-circle range.
+| Format | Labels |
+|---|---|
+| `rgb` | `R:` `G:` `B:` |
+| `hsl` | `H:` `S:` `L:` |
+| `hwb` | `H:` `W:` `B:` |
+| `lab` | `L:` `a:` `b:` |
+| `lch` | `L:` `C:` `H:` |
+| `oklab` | `L:` `a:` `b:` |
+| `oklch` | `L:` `C:` `H:` |
 
-`№` and `%` are **presentational** — neither reaches the assembled string, where percentage is
-spelled `%`. `∠` is also presentational: the assembled string carries the real unit, `deg`,
-`turn`, `rad` or `grad`.
+MDN writes `lab(L a b)` and `oklab(L a b)` — capital `L` for lightness, lowercase `a` and `b`
+for the colour-opponent axes. Rendering those as `A:` and `B:` would misrepresent the notation
+of the very functions the format selector names, so the labels are recorded per channel rather
+than derived by uppercasing a key.
+
+**No unit marker appears on the field.** The selected unit is discoverable from the menu and
+from the placeholder of an empty field. Accepted consequence: a field that has been filled does
+not show which unit it is in.
+
+The label is **presentational** and never reaches the assembled string, nor the field's
+accessible name — which continues to identify the colour and the channel in words, such as
+`Foreground color 2 lightness`, because a screen reader reading `L` alone is useless.
 
 ### Default
 
@@ -141,7 +157,8 @@ Hue has its own set, one per angle unit:
 | `rad` | `0-6.2832rad` |
 | `grad` | `0-400grad` |
 
-The placeholder is the only thing distinguishing the four, since `∠` covers them all.
+The placeholder is the only thing distinguishing the four on the field itself, since the
+leading label names the channel rather than its unit.
 
 `a` and `b` are **signed** — the range runs negative. `ChannelDefinition` does not record
 signedness today and will need to.
@@ -196,7 +213,7 @@ src/api/channels.ts        ChannelDefinition gains accepted units and signedness
                            percentInOutput and the fixed placeholder are replaced
 src/api/channels.test.ts   extended: units, ranges, assembly per unit
 src/Form/ChannelUnitMenu.tsx   NEW
-src/Form/ColorFields.tsx   markers, computed placeholders, menu wiring
+src/Form/ColorFields.tsx   channel labels, computed placeholders, menu wiring
 src/components/ui/dropdown-menu.tsx   NEW, from the shadcn CLI
 ```
 
@@ -215,7 +232,10 @@ Required coverage:
   unit is deliberately altered.
 - Selecting percentage for one channel appends `%` to **that channel only**, leaving its
   neighbours untouched. This is the test that proves units are per channel rather than global.
-- Hue renders `∠` for every angle unit, and the assembled string carries the chosen unit.
+- Hue carries the chosen angle unit into the assembled string, and its placeholder states
+  that unit's range.
+- Each field is labelled with its channel in MDN's casing, `lab` and `oklab` keeping lowercase
+  `a` and `b`.
 - Placeholders match the table above per unit, derived rather than hardcoded — including the
   signed ranges and chroma's `+`.
 - The alpha field is absent for every format.
@@ -244,7 +264,7 @@ Required coverage:
 **Never**
 - Push `main`, or force-push a branch with an open PR.
 - Open, merge, or close a pull request.
-- Emit `deg`, `№`, or any marker glyph into the assembled string.
+- Emit a channel label, or any marker glyph, into the assembled string.
 - Offer a percentage option on a hue channel.
 - Convert or strip a pasted angle unit instead of selecting that unit.
 - Use `any`, `@ts-ignore` or `@ts-expect-error`.
@@ -257,7 +277,8 @@ Required coverage:
 2. Sections appear only for channels with a real choice; hue never has one.
 3. Defaults match each format's current output, so nothing changes until a unit is altered.
 4. A unit chosen for one channel affects only that channel's output.
-5. Markers `№`, `%` and `∠` render correctly; `№` and `%` never reach the assembled string, and `∠` is replaced by the real angle unit.
+5. Each field is labelled with its channel in MDN's casing; the label never reaches the
+   assembled string or the accessible name, and no unit glyph appears on the field.
 6. Placeholders match the specified ranges per unit, derived from the channel scales, with
    signed ranges and chroma's open-ended `+`.
 7. No alpha field exists; a pasted alpha is dropped.

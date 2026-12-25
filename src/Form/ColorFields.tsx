@@ -13,7 +13,7 @@ import {
 	channelLabel,
 	channelPlaceholder,
 	parseColorPaste,
-	unitMarker,
+	channelMarker,
 	type ChannelUnit,
 	type ColorChannelValues,
 } from '../api/channels';
@@ -179,7 +179,7 @@ function ColorFields({
 								</Label>
 								<InputGroup>
 									<InputGroupAddon aria-hidden="true">
-										{unitMarker(unit)}
+										{channelMarker(definition)}
 									</InputGroupAddon>
 									<InputGroupInput
 										id={channelId}

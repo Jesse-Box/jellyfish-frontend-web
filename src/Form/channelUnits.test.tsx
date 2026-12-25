@@ -179,41 +179,92 @@ it('keeps each row independent of the others', async () => {
 	expect(submitted?.foregroundColors[0]?.value).toBe('rgb(255 0 0)');
 });
 
-it('shows a number marker per channel and swaps only the chosen one', async () => {
+it('labels each rgb field with its channel, not its unit', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 
-	expect(screen.getAllByText('№')).toHaveLength(6);
+	for (const label of ['R:', 'G:', 'B:']) {
+		expect(screen.getAllByText(label)).toHaveLength(2);
+	}
+
+	expect(screen.queryAllByText('\u2116')).toHaveLength(0);
 	expect(screen.queryAllByText('%')).toHaveLength(0);
-
-	await chooseUnit(user, 'Background color', 'Percentage', 'green');
-
-	await waitFor(() => expect(screen.getAllByText('%')).toHaveLength(1));
-	expect(screen.getAllByText('№')).toHaveLength(5);
+	expect(screen.queryAllByText('\u2220')).toHaveLength(0);
 });
 
-it.each(ANGLE_UNITS)('marks hue with the angle glyph for %s', async unit => {
-	const labels = {
-		deg: 'Degrees',
-		turn: 'Turns',
-		rad: 'Radians',
-		grad: 'Gradians',
-	};
-
+it('keeps the channel label when the unit changes', async () => {
 	const { user } = renderForm();
 
-	await chooseFormat(user, 'HSL');
-	await chooseUnit(user, 'Background color', labels[unit], 'hue');
+	await chooseFormat(user, 'RGB');
+	await chooseUnit(user, 'Background color', 'Percentage', 'green');
 
 	await waitFor(() =>
-		expect(screen.getAllByText('∠').length).toBeGreaterThan(0)
+		expect(channel('Background color', 'green')).toHaveAttribute(
+			'placeholder',
+			'0-100%'
+		)
 	);
-	expect(channel('Background color', 'hue')).toHaveAttribute(
-		'placeholder',
-		expect.stringContaining(unit)
-	);
+	expect(screen.getAllByText('G:')).toHaveLength(2);
+	expect(screen.queryAllByText('%')).toHaveLength(0);
 });
+
+it.each([
+	['Lab', ['L:', 'a:', 'b:']],
+	['OKLab', ['L:', 'a:', 'b:']],
+])('renders %s with lowercase opponent axes', async (format, labels) => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, format);
+
+	for (const label of labels) {
+		expect(screen.getAllByText(label)).toHaveLength(2);
+	}
+
+	expect(screen.queryAllByText('A:')).toHaveLength(0);
+	expect(screen.queryAllByText('B:')).toHaveLength(0);
+});
+
+it.each([
+	['HSL', ['H:', 'S:', 'L:']],
+	['HWB', ['H:', 'W:', 'B:']],
+	['LCH', ['L:', 'C:', 'H:']],
+	['OKLCH', ['L:', 'C:', 'H:']],
+])('renders %s with its MDN channel letters', async (format, labels) => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, format);
+
+	for (const label of labels) {
+		expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+	}
+});
+
+it.each(ANGLE_UNITS)(
+	'states the hue range for %s in its placeholder',
+	async unit => {
+		const labels = {
+			deg: 'Degrees',
+			turn: 'Turns',
+			rad: 'Radians',
+			grad: 'Gradians',
+		};
+
+		const { user } = renderForm();
+
+		await chooseFormat(user, 'HSL');
+		await chooseUnit(user, 'Background color', labels[unit], 'hue');
+
+		await waitFor(() =>
+			expect(channel('Background color', 'hue')).toHaveAttribute(
+				'placeholder',
+				expect.stringContaining(unit)
+			)
+		);
+		expect(screen.getAllByText('H:').length).toBeGreaterThan(0);
+		expect(screen.queryAllByText('\u2220')).toHaveLength(0);
+	}
+);
 
 it('sends the chosen angle unit in the assembled string', async () => {
 	const { user } = renderForm();
