@@ -4,10 +4,13 @@ import {
 	COLOR_FORMAT_SHAPES,
 	assembleColor,
 	channelCount,
+	channelIndex,
 	channelPlaceholder,
 	defaultUnits,
 	emptyChannelValues,
+	findBlankChannels,
 	isHueChannel,
+	knownChannelKeys,
 	parseColorPaste,
 	channelMarker,
 	unitsForChannel,
@@ -473,5 +476,118 @@ describe('what the live contract accepts', () => {
 				values(['255', '0', '0'], ['number', 'percentage', 'number'])
 			)
 		).toBe('rgb(255 0% 0)');
+	});
+});
+
+describe('resolving a finding to a channel', () => {
+	it('resolves the same key to different fields in different formats', () => {
+		expect(channelIndex('lch', 'l')).toBe(0);
+		expect(channelIndex('hsl', 'l')).toBe(2);
+		expect(channelIndex('rgb', 'b')).toBe(2);
+		expect(channelIndex('lab', 'b')).toBe(2);
+		expect(channelIndex('lab', 'a')).toBe(1);
+	});
+
+	it('returns -1 for a key the current shape does not have', () => {
+		expect(channelIndex('rgb', 'h')).toBe(-1);
+		expect(channelIndex('oklch', 's')).toBe(-1);
+		expect(channelIndex('rgb', 'nonsense')).toBe(-1);
+	});
+
+	it('returns -1 for formats that have no channels at all', () => {
+		expect(channelIndex('hex', 'l')).toBe(-1);
+		expect(channelIndex('named', 'l')).toBe(-1);
+		expect(channelIndex(null, 'l')).toBe(-1);
+	});
+
+	it('returns -1 when no channel was reported', () => {
+		expect(channelIndex('oklch', undefined)).toBe(-1);
+	});
+
+	it('keeps only the keys the current shape knows', () => {
+		expect(
+			knownChannelKeys('oklch', ['l', 's', undefined, 'h', 'nonsense'])
+		).toEqual(['l', 'h']);
+		expect(knownChannelKeys('hex', ['l'])).toEqual([]);
+		expect(knownChannelKeys(null, ['l'])).toEqual([]);
+	});
+});
+
+describe('blank channels', () => {
+	it('names a single blank channel', () => {
+		const fault = findBlankChannels('oklch', {
+			channels: ['0.7', '', '29'],
+			units: defaultUnits('oklch'),
+		});
+
+		expect(fault?.keys).toEqual(['c']);
+		expect(fault?.message).toBe('Chroma is required');
+	});
+
+	it('names the blank channel rather than a fixed one', () => {
+		const lightness = findBlankChannels('oklch', {
+			channels: ['', '0.2', '29'],
+			units: defaultUnits('oklch'),
+		});
+
+		expect(lightness?.keys).toEqual(['l']);
+		expect(lightness?.message).toBe('Lightness is required');
+
+		const hue = findBlankChannels('hsl', {
+			channels: ['', '100', '50'],
+			units: defaultUnits('hsl'),
+		});
+
+		expect(hue?.keys).toEqual(['h']);
+		expect(hue?.message).toBe('Hue is required');
+	});
+
+	it('names two blank channels together', () => {
+		const fault = findBlankChannels('oklch', {
+			channels: ['0.7', '', ''],
+			units: defaultUnits('oklch'),
+		});
+
+		expect(fault?.keys).toEqual(['c', 'h']);
+		expect(fault?.message).toBe('Chroma and Hue are required');
+	});
+
+	it('reports nothing when every channel is blank', () => {
+		expect(
+			findBlankChannels('oklch', emptyChannelValues('oklch'))
+		).toBeNull();
+	});
+
+	it('reports nothing when every channel is filled', () => {
+		expect(
+			findBlankChannels('oklch', {
+				channels: ['0.7', '0.2', '29'],
+				units: defaultUnits('oklch'),
+			})
+		).toBeNull();
+	});
+
+	it('treats whitespace as blank', () => {
+		expect(
+			findBlankChannels('oklch', {
+				channels: ['0.7', '   ', '29'],
+				units: defaultUnits('oklch'),
+			})?.keys
+		).toEqual(['c']);
+	});
+
+	it('reports nothing for formats without channels', () => {
+		expect(
+			findBlankChannels('hex', {
+				channels: ['ff0000'],
+				units: ['number'],
+			})
+		).toBeNull();
+		expect(
+			findBlankChannels('named', { channels: ['red'], units: ['number'] })
+		).toBeNull();
+		expect(
+			findBlankChannels(null, { channels: [''], units: ['number'] })
+		).toBeNull();
 	});
 });

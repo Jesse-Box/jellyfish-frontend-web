@@ -24,6 +24,8 @@ import { useColorFormats } from '../api/useColorFormats';
 import {
 	assembleColor,
 	emptyChannelValues,
+	findBlankChannels,
+	knownChannelKeys,
 	type ColorChannelValues,
 } from '../api/channels';
 import type { ColorError } from '../api/types';
@@ -65,6 +67,7 @@ interface ForegroundErrorTarget {
 	entryId: string;
 	position: number;
 	message: string;
+	channel?: string | undefined;
 }
 
 interface ResolvedForegroundErrors {
@@ -92,6 +95,16 @@ function validateColor(value: string, format: ColorFormat | null) {
 	}
 
 	return undefined;
+}
+
+function colorFieldError(
+	value: ColorChannelValues,
+	format: ColorFormat | null
+) {
+	return (
+		findBlankChannels(format, value)?.message ??
+		validateColor(assembleColor(format, value), format)
+	);
 }
 
 function firstErrorMessage(errors: readonly unknown[]) {
@@ -135,6 +148,7 @@ function resolveForegroundErrors(
 				entryId: entry.id,
 				position: position + 1,
 				message: error.message,
+				channel: error.channel,
 			});
 		} else {
 			unresolved.push(error);
@@ -216,6 +230,22 @@ function Form({ onSubmit }: FormProps) {
 			backgroundColor: emptyChannelValues(null),
 			foregroundColors: [createEntry(null)],
 		});
+	};
+
+	const faultingChannels = (
+		clientError: string | undefined,
+		value: ColorChannelValues,
+		reported: readonly (string | undefined)[]
+	) => {
+		const blank = clientError
+			? (findBlankChannels(form.state.values.colorFormat, value)?.keys ??
+				[])
+			: [];
+
+		return [
+			...blank,
+			...knownChannelKeys(form.state.values.colorFormat, reported),
+		];
 	};
 
 	const clearChannelsForFormat = (next: ColorFormat | null) => {
@@ -395,37 +425,48 @@ function Form({ onSubmit }: FormProps) {
 										name="backgroundColor"
 										validators={{
 											onSubmit: ({ value, fieldApi }) =>
-												validateColor(
-													assembleColor(
-														fieldApi.form.state
-															.values.colorFormat,
-														value
-													),
+												colorFieldError(
+													value,
 													fieldApi.form.state.values
 														.colorFormat
 												),
 										}}
 									>
-										{field => (
-											<ColorFields
-												idPrefix="backgroundInput"
-												colorName="Background color"
-												format={colorFormat}
-												example={example}
-												value={field.state.value}
-												onValueChange={next => {
-													field.handleChange(next);
-													clearBackgroundBackendErrors();
-												}}
-												error={firstErrorMessage(
+										{field => {
+											const clientError =
+												firstErrorMessage(
 													field.state.meta.errors
-												)}
-												invalid={
-													backgroundBackendErrors.length >
-													0
-												}
-											/>
-										)}
+												);
+
+											return (
+												<ColorFields
+													idPrefix="backgroundInput"
+													colorName="Background color"
+													format={colorFormat}
+													example={example}
+													value={field.state.value}
+													onValueChange={next => {
+														field.handleChange(
+															next
+														);
+														clearBackgroundBackendErrors();
+													}}
+													error={clientError}
+													invalid={
+														backgroundBackendErrors.length >
+														0
+													}
+													invalidChannels={faultingChannels(
+														clientError,
+														field.state.value,
+														backgroundBackendErrors.map(
+															entry =>
+																entry.channel
+														)
+													)}
+												/>
+											);
+										}}
 									</form.Field>
 								</CardContent>
 							</Card>
@@ -489,15 +530,8 @@ function Form({ onSubmit }: FormProps) {
 																value,
 																fieldApi,
 															}) =>
-																validateColor(
-																	assembleColor(
-																		fieldApi
-																			.form
-																			.state
-																			.values
-																			.colorFormat,
-																		value
-																	),
+																colorFieldError(
+																	value,
 																	fieldApi
 																		.form
 																		.state
@@ -506,60 +540,86 @@ function Form({ onSubmit }: FormProps) {
 																),
 														}}
 													>
-														{field => (
-															<ColorFields
-																idPrefix={`foregroundInput-${entry.id}`}
-																colorName={foregroundLabel(
-																	index + 1
-																)}
-																format={
-																	colorFormat
-																}
-																example={
-																	example
-																}
-																marker={
-																	index + 1
-																}
-																value={
-																	field.state
-																		.value
-																}
-																onValueChange={next => {
-																	field.handleChange(
-																		{
-																			id: entry.id,
-																			...next,
-																		}
-																	);
-																	clearForegroundBackendErrors(
-																		entry.id
-																	);
-																}}
-																error={firstErrorMessage(
+														{field => {
+															const clientError =
+																firstErrorMessage(
 																	field.state
 																		.meta
 																		.errors
-																)}
-																invalid={failingIds.has(
-																	entry.id
-																)}
-																showRemoveButton={
-																	entries.length >
-																	1
-																}
-																onRemove={() => {
-																	if (
+																);
+
+															return (
+																<ColorFields
+																	idPrefix={`foregroundInput-${entry.id}`}
+																	colorName={foregroundLabel(
+																		index +
+																			1
+																	)}
+																	format={
+																		colorFormat
+																	}
+																	example={
+																		example
+																	}
+																	marker={
+																		index +
+																		1
+																	}
+																	value={
+																		field
+																			.state
+																			.value
+																	}
+																	onValueChange={next => {
+																		field.handleChange(
+																			{
+																				id: entry.id,
+																				...next,
+																			}
+																		);
+																		clearForegroundBackendErrors(
+																			entry.id
+																		);
+																	}}
+																	error={
+																		clientError
+																	}
+																	invalid={failingIds.has(
+																		entry.id
+																	)}
+																	invalidChannels={faultingChannels(
+																		clientError,
+																		field
+																			.state
+																			.value,
+																		targets
+																			.filter(
+																				target =>
+																					target.entryId ===
+																					entry.id
+																			)
+																			.map(
+																				target =>
+																					target.channel
+																			)
+																	)}
+																	showRemoveButton={
 																		entries.length >
 																		1
-																	) {
-																		foregroundList.removeValue(
-																			index
-																		);
 																	}
-																}}
-															/>
-														)}
+																	onRemove={() => {
+																		if (
+																			entries.length >
+																			1
+																		) {
+																			foregroundList.removeValue(
+																				index
+																			);
+																		}
+																	}}
+																/>
+															);
+														}}
 													</form.Field>
 												))}
 											</CardContent>

@@ -19,6 +19,8 @@ export interface ColorError {
 	value?: string;
 	id?: string;
 	index?: number;
+	channel?: string;
+	reason?: string;
 }
 
 export function isColorError(candidate: unknown): candidate is ColorError {
