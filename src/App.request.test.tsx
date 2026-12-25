@@ -157,3 +157,45 @@ it('renders a backend 400 at form level, not as a field validation error', async
 	expect(foregroundInput).toHaveAccessibleDescription('');
 	expect(formLevelAlert).not.toContainElement(backgroundInput);
 });
+
+it('sends the assembled channel string and the declared format', async () => {
+	fetchMock.mockImplementation((_input, init) => {
+		if (init?.method === 'POST') {
+			return Promise.resolve(
+				jsonResponse(
+					{ backgroundColor: 'x', status: 'success', results: [] },
+					200
+				)
+			);
+		}
+
+		return Promise.reject(new Error('metadata unavailable'));
+	});
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await chooseFormat(user, 'OKLCH');
+
+	const channel = (colorName: string, label: string) =>
+		screen.getByRole('textbox', { name: `${colorName} ${label}` });
+
+	await user.type(channel('Background color', 'lightness'), '1');
+	await user.type(channel('Background color', 'chroma'), '0');
+	await user.type(channel('Background color', 'hue'), '0');
+	await user.type(channel('Foreground color 1', 'lightness'), '0.628');
+	await user.type(channel('Foreground color 1', 'chroma'), '0.2577');
+	await user.type(channel('Foreground color 1', 'hue'), '29.23');
+	await user.click(
+		screen.getByRole('button', { name: 'Create Transparent Colors' })
+	);
+
+	await waitFor(() => expect(postCalls()).toHaveLength(1));
+
+	const body = requestBody();
+	expect(body.colorFormat).toBe('oklch');
+	expect(body.backgroundColor).toBe('oklch(1 0 0deg)');
+	expect(body.foregroundColor).toEqual([
+		{ id: expect.any(String), value: 'oklch(0.628 0.2577 29.23deg)' },
+	]);
+});

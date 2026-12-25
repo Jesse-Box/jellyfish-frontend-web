@@ -39,6 +39,9 @@ const formatControl = () => screen.getByRole('combobox');
 const background = () =>
 	screen.getByRole('textbox', { name: 'Background color' });
 
+const channel = (colorName: string, label: string) =>
+	screen.getByRole('textbox', { name: `${colorName} ${label}` });
+
 const foreground = (position: number) =>
 	screen.getByRole('textbox', { name: `Foreground color ${position}` });
 
@@ -107,47 +110,56 @@ it('blocks an empty submission on every field', async () => {
 	expect(onSubmit).toHaveBeenCalledTimes(0);
 });
 
-it('passes the chosen format to onSubmit with the entered colors', async () => {
+it('passes the chosen format to onSubmit with the assembled colors', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.type(background(), '  rgb(255, 255, 255)  ');
-	await user.type(foreground(1), 'rgba(255, 0, 0, 0.5)');
+	await user.type(channel('Background color', 'red'), '255');
+	await user.type(channel('Background color', 'green'), '255');
+	await user.type(channel('Background color', 'blue'), '255');
+	await user.type(channel('Foreground color 1', 'red'), '255');
+	await user.type(channel('Foreground color 1', 'green'), '0');
+	await user.type(channel('Foreground color 1', 'blue'), '0');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 	expect(onSubmit).toHaveBeenCalledWith({
 		colorFormat: 'rgb',
-		backgroundColor: 'rgb(255, 255, 255)',
-		foregroundColors: [
-			{ id: expect.any(String), value: 'rgba(255, 0, 0, 0.5)' },
-		],
+		backgroundColor: 'rgb(255 255 255)',
+		foregroundColors: [{ id: expect.any(String), value: 'rgb(255 0 0)' }],
 	});
 });
 
-it('accepts rgba under rgb', async () => {
+it('accepts a pasted rgba value under rgb, dropping its alpha', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.type(background(), 'rgba(255, 0, 0, 0.5)');
-	await user.type(foreground(1), 'rgb(0, 0, 0)');
+	await user.click(channel('Background color', 'red'));
+	await user.paste('rgba(255, 0, 0, 0.5)');
+	await user.type(channel('Foreground color 1', 'red'), '0');
+	await user.type(channel('Foreground color 1', 'green'), '0');
+	await user.type(channel('Foreground color 1', 'blue'), '0');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-	expect(background()).toBeValid();
+	expect(onSubmit).toHaveBeenCalledWith(
+		expect.objectContaining({
+			backgroundColor: 'rgb(255 0 0)',
+		})
+	);
+	expect(channel('Background color', 'red')).toBeValid();
 });
 
-it('rejects a hex value declared as rgb, naming the declared format', async () => {
+it('rejects a named value declared as hex, naming the declared format', async () => {
 	const { user } = renderForm();
 
-	await chooseFormat(user, 'RGB');
-	await user.type(background(), '#ff0000');
-	await user.type(foreground(1), 'rgb(0, 0, 0)');
+	await chooseFormat(user, 'Hex');
+	await user.type(background(), 'red');
 	await user.click(submitButton());
 
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(
-			'Please enter a RGB value, for example rgb(255, 0, 0)'
+			'Please enter a Hex value, for example #ff0000'
 		)
 	);
 	expect(onSubmit).not.toHaveBeenCalled();
@@ -216,12 +228,11 @@ it.each(['#abc', '#abcd', '#aabbcc', '#aabbccdd'])(
 	}
 );
 
-it('revalidates entered colors when the format changes', async () => {
+it('clears the entered colors and their errors when the format changes', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'Hex');
 	await user.type(background(), 'red');
-	await user.type(foreground(1), '#000000');
 	await user.click(submitButton());
 
 	await waitFor(() =>
@@ -232,23 +243,29 @@ it('revalidates entered colors when the format changes', async () => {
 
 	await chooseFormat(user, 'Named');
 
-	await waitFor(() => expect(background()).toHaveAccessibleDescription(''));
+	await waitFor(() => expect(background()).toHaveValue(''));
+	expect(background()).toHaveAccessibleDescription('');
 	expect(background()).toBeValid();
-	expect(foreground(1)).toHaveAccessibleDescription(
-		'Please enter a Named value, for example red'
-	);
 });
 
-it('updates the placeholder to match the chosen format', async () => {
+it('states each oklch channel range in its own unit', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
 
 	await waitFor(() =>
-		expect(background()).toHaveAttribute(
+		expect(channel('Background color', 'lightness')).toHaveAttribute(
 			'placeholder',
-			`e.g., ${'oklch(0.63 0.26 29)'}`
+			'0-1'
 		)
+	);
+	expect(channel('Background color', 'chroma')).toHaveAttribute(
+		'placeholder',
+		'0-0.4+'
+	);
+	expect(channel('Background color', 'hue')).toHaveAttribute(
+		'placeholder',
+		'0-360deg'
 	);
 	expect(COLOR_FORMAT_LABELS.oklch).toBe('OKLCH');
 });
