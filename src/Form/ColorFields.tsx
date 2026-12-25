@@ -11,9 +11,13 @@ import { Label } from '@/components/ui/label';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
+	channelPlaceholder,
 	parseColorPaste,
+	unitMarker,
+	type ChannelUnit,
 	type ColorChannelValues,
 } from '../api/channels';
+import ChannelUnitMenu from './ChannelUnitMenu';
 import type { ColorFormat } from '../api/colorFormat';
 
 interface ColorFieldsProps {
@@ -51,7 +55,13 @@ function ColorFields({
 	const setChannel = (index: number, next: string) => {
 		const channels = [...value.channels];
 		channels[index] = next;
-		onValueChange({ channels, alpha: value.alpha });
+		onValueChange({ channels, units: value.units });
+	};
+
+	const setUnit = (index: number, next: ChannelUnit) => {
+		const units = [...value.units];
+		units[index] = next;
+		onValueChange({ channels: value.channels, units });
 	};
 
 	const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -159,53 +169,47 @@ function ColorFields({
 				<div className="flex flex-1 items-center gap-1">
 					{shape.channels.map((definition, index) => {
 						const channelId = `${idPrefix}-${definition.key}`;
+						const unit =
+							value.units[index] ?? definition.defaultUnit;
 
 						return (
 							<div key={definition.key} className="flex-1">
 								<Label htmlFor={channelId} className="sr-only">
 									{channelLabel(colorName, definition.label)}
 								</Label>
-								<Input
-									id={channelId}
-									inputMode="decimal"
-									value={value.channels[index] ?? ''}
-									onChange={event =>
-										setChannel(index, event.target.value)
-									}
-									onPaste={handlePaste}
-									placeholder={definition.placeholder}
-									aria-invalid={isInvalid}
-									aria-describedby={describedBy}
-								/>
+								<InputGroup>
+									<InputGroupAddon aria-hidden="true">
+										{unitMarker(unit)}
+									</InputGroupAddon>
+									<InputGroupInput
+										id={channelId}
+										inputMode="decimal"
+										value={value.channels[index] ?? ''}
+										onChange={event =>
+											setChannel(
+												index,
+												event.target.value
+											)
+										}
+										onPaste={handlePaste}
+										placeholder={channelPlaceholder(
+											definition,
+											unit
+										)}
+										aria-invalid={isInvalid}
+										aria-describedby={describedBy}
+									/>
+								</InputGroup>
 							</div>
 						);
 					})}
-					{shape.supportsAlpha && (
-						<div className="w-16 shrink-0">
-							<Label
-								htmlFor={`${idPrefix}-alpha`}
-								className="sr-only"
-							>
-								{channelLabel(colorName, 'alpha')}
-							</Label>
-							<Input
-								id={`${idPrefix}-alpha`}
-								inputMode="decimal"
-								value={value.alpha}
-								onChange={event =>
-									onValueChange({
-										channels: value.channels,
-										alpha: event.target.value,
-									})
-								}
-								onPaste={handlePaste}
-								placeholder="alpha"
-								aria-invalid={isInvalid}
-								aria-describedby={describedBy}
-							/>
-						</div>
-					)}
 				</div>
+				<ChannelUnitMenu
+					colorName={colorName}
+					channels={shape.channels}
+					units={value.units}
+					onUnitChange={setUnit}
+				/>
 				{warningIcon}
 				{removeButton}
 			</div>

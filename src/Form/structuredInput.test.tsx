@@ -127,7 +127,7 @@ it('submits oklch lightness on the 0-1 scale, not 0-100', async () => {
 
 	const submitted = onSubmit.mock.calls[0]?.[0];
 	expect(submitted?.foregroundColors[0]?.value).toBe(
-		'oklch(0.628 0.2577 29.23)'
+		'oklch(0.628 0.2577 29.23deg)'
 	);
 	expect(submitted?.foregroundColors[0]?.value).not.toContain('62.8');
 });
@@ -166,7 +166,7 @@ it('adds the percent sign for hsl without the user typing it', async () => {
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 	expect(onSubmit.mock.calls[0]?.[0].foregroundColors[0]?.value).toBe(
-		'hsl(0 100% 50%)'
+		'hsl(0deg 100% 50%)'
 	);
 });
 
@@ -186,14 +186,14 @@ it.each([
 	expect(channel('Foreground color 1', 'blue')).toHaveValue(b);
 });
 
-it('distributes a pasted oklch value and rescales its percentage', async () => {
+it('distributes a pasted oklch value and keeps its percentage as written', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
 	await user.click(channel('Foreground color 1', 'lightness'));
 	await user.paste('oklch(62.8% 0.2577 29.23)');
 
-	expect(channel('Foreground color 1', 'lightness')).toHaveValue('0.628');
+	expect(channel('Foreground color 1', 'lightness')).toHaveValue('62.8');
 	expect(channel('Foreground color 1', 'chroma')).toHaveValue('0.2577');
 	expect(channel('Foreground color 1', 'hue')).toHaveValue('29.23');
 });

@@ -120,20 +120,17 @@ it('passes the chosen format to onSubmit with the assembled colors', async () =>
 	await user.type(channel('Foreground color 1', 'red'), '255');
 	await user.type(channel('Foreground color 1', 'green'), '0');
 	await user.type(channel('Foreground color 1', 'blue'), '0');
-	await user.type(channel('Foreground color 1', 'alpha'), '0.5');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 	expect(onSubmit).toHaveBeenCalledWith({
 		colorFormat: 'rgb',
 		backgroundColor: 'rgb(255 255 255)',
-		foregroundColors: [
-			{ id: expect.any(String), value: 'rgb(255 0 0 / 0.5)' },
-		],
+		foregroundColors: [{ id: expect.any(String), value: 'rgb(255 0 0)' }],
 	});
 });
 
-it('accepts a pasted rgba value under rgb', async () => {
+it('accepts a pasted rgba value under rgb, dropping its alpha', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
@@ -147,7 +144,7 @@ it('accepts a pasted rgba value under rgb', async () => {
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 	expect(onSubmit).toHaveBeenCalledWith(
 		expect.objectContaining({
-			backgroundColor: 'rgb(255 0 0 / 0.5)',
+			backgroundColor: 'rgb(255 0 0)',
 		})
 	);
 	expect(channel('Background color', 'red')).toBeValid();
@@ -251,7 +248,7 @@ it('clears the entered colors and their errors when the format changes', async (
 	expect(background()).toBeValid();
 });
 
-it('gives each oklch channel its own placeholder', async () => {
+it('states each oklch channel range in its own unit', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
@@ -259,16 +256,16 @@ it('gives each oklch channel its own placeholder', async () => {
 	await waitFor(() =>
 		expect(channel('Background color', 'lightness')).toHaveAttribute(
 			'placeholder',
-			'0.628'
+			'0-1'
 		)
 	);
 	expect(channel('Background color', 'chroma')).toHaveAttribute(
 		'placeholder',
-		'0.2577'
+		'0-0.4+'
 	);
 	expect(channel('Background color', 'hue')).toHaveAttribute(
 		'placeholder',
-		'29.23'
+		'0-360deg'
 	);
 	expect(COLOR_FORMAT_LABELS.oklch).toBe('OKLCH');
 });

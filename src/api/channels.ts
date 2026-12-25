@@ -1,11 +1,27 @@
 import type { ColorFormat } from './colorFormat';
 
+export const ANGLE_UNITS = ['deg', 'turn', 'rad', 'grad'] as const;
+
+export type AngleUnit = (typeof ANGLE_UNITS)[number];
+
+export type ChannelUnit = 'number' | 'percentage' | AngleUnit;
+
+const VALUE_UNITS: readonly ChannelUnit[] = ['number', 'percentage'];
+
+const FULL_CIRCLE: Record<AngleUnit, number> = {
+	deg: 360,
+	turn: 1,
+	rad: 2 * Math.PI,
+	grad: 400,
+};
+
 export interface ChannelDefinition {
 	key: string;
 	label: string;
 	fullScale: number | null;
-	percentInOutput: boolean;
-	placeholder: string;
+	signed: boolean;
+	openEnded: boolean;
+	defaultUnit: ChannelUnit;
 }
 
 export type ColorInputKind = 'text' | 'hex' | 'channels';
@@ -13,83 +29,93 @@ export type ColorInputKind = 'text' | 'hex' | 'channels';
 export interface ColorFormatShape {
 	kind: ColorInputKind;
 	channels: readonly ChannelDefinition[];
-	supportsAlpha: boolean;
 }
 
-function channel(
+function hue(key: string, label: string): ChannelDefinition {
+	return {
+		key,
+		label,
+		fullScale: null,
+		signed: false,
+		openEnded: false,
+		defaultUnit: 'deg',
+	};
+}
+
+function valueChannel(
 	key: string,
 	label: string,
-	fullScale: number | null,
-	placeholder: string,
-	percentInOutput = false
+	fullScale: number,
+	defaultUnit: ChannelUnit = 'number',
+	options: { signed?: boolean; openEnded?: boolean } = {}
 ): ChannelDefinition {
-	return { key, label, fullScale, percentInOutput, placeholder };
+	return {
+		key,
+		label,
+		fullScale,
+		signed: options.signed ?? false,
+		openEnded: options.openEnded ?? false,
+		defaultUnit,
+	};
 }
 
 export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
-	named: { kind: 'text', channels: [], supportsAlpha: false },
-	hex: { kind: 'hex', channels: [], supportsAlpha: false },
+	named: { kind: 'text', channels: [] },
+	hex: { kind: 'hex', channels: [] },
 	rgb: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('r', 'red', 255, '255'),
-			channel('g', 'green', 255, '0'),
-			channel('b', 'blue', 255, '0'),
+			valueChannel('r', 'red', 255),
+			valueChannel('g', 'green', 255),
+			valueChannel('b', 'blue', 255),
 		],
 	},
 	hsl: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('h', 'hue', null, '0'),
-			channel('s', 'saturation', 100, '100', true),
-			channel('l', 'lightness', 100, '50', true),
+			hue('h', 'hue'),
+			valueChannel('s', 'saturation', 100, 'percentage'),
+			valueChannel('l', 'lightness', 100, 'percentage'),
 		],
 	},
 	hwb: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('h', 'hue', null, '0'),
-			channel('w', 'whiteness', 100, '0', true),
-			channel('b', 'blackness', 100, '0', true),
+			hue('h', 'hue'),
+			valueChannel('w', 'whiteness', 100, 'percentage'),
+			valueChannel('b', 'blackness', 100, 'percentage'),
 		],
 	},
 	lab: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('l', 'lightness', 100, '53.241'),
-			channel('a', 'a axis', 125, '80.092'),
-			channel('b', 'b axis', 125, '67.203'),
+			valueChannel('l', 'lightness', 100),
+			valueChannel('a', 'a axis', 125, 'number', { signed: true }),
+			valueChannel('b', 'b axis', 125, 'number', { signed: true }),
 		],
 	},
 	lch: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('l', 'lightness', 100, '53.241'),
-			channel('c', 'chroma', 150, '104.552'),
-			channel('h', 'hue', null, '40'),
+			valueChannel('l', 'lightness', 100),
+			valueChannel('c', 'chroma', 150, 'number', { openEnded: true }),
+			hue('h', 'hue'),
 		],
 	},
 	oklab: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('l', 'lightness', 1, '0.628'),
-			channel('a', 'a axis', 0.4, '0.2248'),
-			channel('b', 'b axis', 0.4, '0.1258'),
+			valueChannel('l', 'lightness', 1),
+			valueChannel('a', 'a axis', 0.4, 'number', { signed: true }),
+			valueChannel('b', 'b axis', 0.4, 'number', { signed: true }),
 		],
 	},
 	oklch: {
 		kind: 'channels',
-		supportsAlpha: true,
 		channels: [
-			channel('l', 'lightness', 1, '0.628'),
-			channel('c', 'chroma', 0.4, '0.2577'),
-			channel('h', 'hue', null, '29.23'),
+			valueChannel('l', 'lightness', 1),
+			valueChannel('c', 'chroma', 0.4, 'number', { openEnded: true }),
+			hue('h', 'hue'),
 		],
 	},
 };
@@ -98,9 +124,71 @@ const HEX_DIGITS = /^([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 const COLOR_FUNCTION = /^([a-zA-Z]+)\((.*)\)$/;
 
+const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+const ANGLE =
+	/^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)(turn|grad|deg|rad)$/i;
+
 export interface ColorChannelValues {
 	channels: readonly string[];
-	alpha: string;
+	units: readonly ChannelUnit[];
+}
+
+export function isHueChannel(definition: ChannelDefinition): boolean {
+	return definition.fullScale === null;
+}
+
+export function unitsForChannel(
+	definition: ChannelDefinition
+): readonly ChannelUnit[] {
+	return isHueChannel(definition) ? ANGLE_UNITS : VALUE_UNITS;
+}
+
+export function unitMarker(unit: ChannelUnit): string {
+	if (unit === 'number') {
+		return '№';
+	}
+
+	if (unit === 'percentage') {
+		return '%';
+	}
+
+	return '∠';
+}
+
+export function unitName(unit: ChannelUnit): string {
+	return unit === 'number'
+		? 'number'
+		: unit === 'percentage'
+			? 'percentage'
+			: unit;
+}
+
+function formatNumber(value: number): string {
+	return String(Number(value.toPrecision(12)));
+}
+
+export function channelPlaceholder(
+	definition: ChannelDefinition,
+	unit: ChannelUnit
+): string {
+	if (isHueChannel(definition)) {
+		const circle = FULL_CIRCLE[unit as AngleUnit];
+
+		return `0-${formatNumber(Number(circle.toFixed(4)))}${unit}`;
+	}
+
+	const open = definition.openEnded ? '+' : '';
+
+	if (unit === 'percentage') {
+		return definition.signed ? `-100%-100%${open}` : `0-100%${open}`;
+	}
+
+	const scale = formatNumber(definition.fullScale ?? 0);
+
+	return definition.signed
+		? `-${scale}-${scale}${open}`
+		: `0-${scale}${open}`;
 }
 
 export function channelCount(format: ColorFormat | null): number {
@@ -113,12 +201,26 @@ export function channelCount(format: ColorFormat | null): number {
 	return shape.kind === 'channels' ? shape.channels.length : 1;
 }
 
+export function defaultUnits(
+	format: ColorFormat | null
+): readonly ChannelUnit[] {
+	if (!format) {
+		return ['number'];
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	return shape.kind === 'channels'
+		? shape.channels.map(definition => definition.defaultUnit)
+		: ['number'];
+}
+
 export function emptyChannelValues(
 	format: ColorFormat | null
 ): ColorChannelValues {
 	return {
 		channels: Array.from({ length: channelCount(format) }, () => ''),
-		alpha: '',
+		units: defaultUnits(format),
 	};
 }
 
@@ -126,31 +228,16 @@ export function channelLabel(colorName: string, label: string): string {
 	return `${colorName} ${label}`;
 }
 
-function formatNumber(value: number): string {
-	return String(Number(value.toPrecision(12)));
-}
-
-function readToken(
-	token: string,
-	definition: ChannelDefinition | undefined
-): string | null {
-	if (!token.endsWith('%')) {
-		return token;
+function spell(raw: string, unit: ChannelUnit): string {
+	if (unit === 'number') {
+		return raw;
 	}
 
-	const scale = definition ? definition.fullScale : 1;
-
-	if (scale === null) {
-		return null;
+	if (unit === 'percentage') {
+		return `${raw}%`;
 	}
 
-	const magnitude = Number(token.slice(0, -1));
-
-	if (!Number.isFinite(magnitude)) {
-		return null;
-	}
-
-	return formatNumber((magnitude * scale) / 100);
+	return `${raw}${unit}`;
 }
 
 export function assembleColor(
@@ -181,7 +268,9 @@ export function assembleColor(
 		const raw = (value.channels[index] ?? '').trim();
 
 		if (raw) {
-			parts.push(definition.percentInOutput ? `${raw}%` : raw);
+			parts.push(
+				spell(raw, value.units[index] ?? definition.defaultUnit)
+			);
 		}
 	});
 
@@ -189,10 +278,44 @@ export function assembleColor(
 		return '';
 	}
 
-	const alpha = value.alpha.trim();
-	const opacity = alpha ? ` / ${alpha}` : '';
+	return `${format}(${parts.join(' ')})`;
+}
 
-	return `${format}(${parts.join(' ')}${opacity})`;
+interface ReadChannel {
+	value: string;
+	unit: ChannelUnit;
+}
+
+function readToken(
+	token: string,
+	definition: ChannelDefinition
+): ReadChannel | null {
+	const angle = ANGLE.exec(token);
+
+	if (angle) {
+		const [, magnitude = '', unit = ''] = angle;
+
+		return isHueChannel(definition)
+			? { value: magnitude, unit: unit.toLowerCase() as AngleUnit }
+			: null;
+	}
+
+	if (token.endsWith('%')) {
+		const magnitude = token.slice(0, -1);
+
+		return isHueChannel(definition) || !NUMBER.test(magnitude)
+			? null
+			: { value: magnitude, unit: 'percentage' };
+	}
+
+	if (!NUMBER.test(token)) {
+		return null;
+	}
+
+	return {
+		value: token,
+		unit: isHueChannel(definition) ? 'deg' : 'number',
+	};
 }
 
 export function parseColorPaste(
@@ -215,7 +338,7 @@ export function parseColorPaste(
 		const digits = trimmed.replace(/^#/, '');
 
 		return HEX_DIGITS.test(digits)
-			? { channels: [digits], alpha: '' }
+			? { channels: [digits], units: ['number'] }
 			: null;
 	}
 
@@ -234,35 +357,31 @@ export function parseColorPaste(
 	}
 
 	const tokens = inner.split(/[\s,/]+/).filter(Boolean);
+	const expected = shape.channels.length;
 
-	if (
-		tokens.length !== shape.channels.length &&
-		tokens.length !== shape.channels.length + 1
-	) {
+	if (tokens.length !== expected && tokens.length !== expected + 1) {
 		return null;
 	}
 
 	const channels: string[] = [];
+	const units: ChannelUnit[] = [];
 
-	for (const [index, token] of tokens
-		.slice(0, shape.channels.length)
-		.entries()) {
-		const read = readToken(token, shape.channels[index]);
+	for (const [index, token] of tokens.slice(0, expected).entries()) {
+		const definition = shape.channels[index];
 
-		if (read === null) {
+		if (!definition) {
 			return null;
 		}
 
-		channels.push(read);
+		const read = readToken(token, definition);
+
+		if (!read) {
+			return null;
+		}
+
+		channels.push(read.value);
+		units.push(read.unit);
 	}
 
-	const alphaToken = tokens[shape.channels.length];
-	const alpha =
-		alphaToken === undefined ? '' : readToken(alphaToken, undefined);
-
-	if (alpha === null) {
-		return null;
-	}
-
-	return { channels, alpha };
+	return { channels, units };
 }
