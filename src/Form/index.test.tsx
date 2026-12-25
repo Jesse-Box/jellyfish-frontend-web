@@ -265,7 +265,7 @@ it('states each oklch channel range in its own unit', async () => {
 	);
 	expect(channel('Background color', 'hue')).toHaveAttribute(
 		'placeholder',
-		'0-360deg'
+		'0-360'
 	);
 	expect(COLOR_FORMAT_LABELS.oklch).toBe('OKLCH');
 });

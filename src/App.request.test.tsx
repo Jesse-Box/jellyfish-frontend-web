@@ -194,8 +194,8 @@ it('sends the assembled channel string and the declared format', async () => {
 
 	const body = requestBody();
 	expect(body.colorFormat).toBe('oklch');
-	expect(body.backgroundColor).toBe('oklch(1 0 0deg)');
+	expect(body.backgroundColor).toBe('oklch(1 0 0)');
 	expect(body.foregroundColor).toEqual([
-		{ id: expect.any(String), value: 'oklch(0.628 0.2577 29.23deg)' },
+		{ id: expect.any(String), value: 'oklch(0.628 0.2577 29.23)' },
 	]);
 });

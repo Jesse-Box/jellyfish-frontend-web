@@ -1,20 +1,5 @@
 import type { ColorFormat } from './colorFormat';
 
-export const ANGLE_UNITS = ['deg', 'turn', 'rad', 'grad'] as const;
-
-export type AngleUnit = (typeof ANGLE_UNITS)[number];
-
-export type ChannelUnit = 'number' | 'percentage' | AngleUnit;
-
-const VALUE_UNITS: readonly ChannelUnit[] = ['number', 'percentage'];
-
-const FULL_CIRCLE: Record<AngleUnit, number> = {
-	deg: 360,
-	turn: 1,
-	rad: 2 * Math.PI,
-	grad: 400,
-};
-
 export interface ChannelDefinition {
 	key: string;
 	shortLabel: string;
@@ -22,7 +7,7 @@ export interface ChannelDefinition {
 	fullScale: number | null;
 	signed: boolean;
 	openEnded: boolean;
-	defaultUnit: ChannelUnit;
+	percentageSlot: boolean;
 }
 
 export type ColorInputKind = 'text' | 'hex' | 'channels';
@@ -44,7 +29,7 @@ function hue(
 		fullScale: null,
 		signed: false,
 		openEnded: false,
-		defaultUnit: 'deg',
+		percentageSlot: false,
 	};
 }
 
@@ -53,8 +38,11 @@ function valueChannel(
 	shortLabel: string,
 	label: string,
 	fullScale: number,
-	defaultUnit: ChannelUnit = 'number',
-	options: { signed?: boolean; openEnded?: boolean } = {}
+	options: {
+		signed?: boolean;
+		openEnded?: boolean;
+		percentageSlot?: boolean;
+	} = {}
 ): ChannelDefinition {
 	return {
 		key,
@@ -63,7 +51,7 @@ function valueChannel(
 		fullScale,
 		signed: options.signed ?? false,
 		openEnded: options.openEnded ?? false,
-		defaultUnit,
+		percentageSlot: options.percentageSlot ?? false,
 	};
 }
 
@@ -82,31 +70,39 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		kind: 'channels',
 		channels: [
 			hue('h', 'H', 'hue'),
-			valueChannel('s', 'S', 'saturation', 100, 'percentage'),
-			valueChannel('l', 'L', 'lightness', 100, 'percentage'),
+			valueChannel('s', 'S', 'saturation', 100, {
+				percentageSlot: true,
+			}),
+			valueChannel('l', 'L', 'lightness', 100, {
+				percentageSlot: true,
+			}),
 		],
 	},
 	hwb: {
 		kind: 'channels',
 		channels: [
 			hue('h', 'H', 'hue'),
-			valueChannel('w', 'W', 'whiteness', 100, 'percentage'),
-			valueChannel('b', 'B', 'blackness', 100, 'percentage'),
+			valueChannel('w', 'W', 'whiteness', 100, {
+				percentageSlot: true,
+			}),
+			valueChannel('b', 'B', 'blackness', 100, {
+				percentageSlot: true,
+			}),
 		],
 	},
 	lab: {
 		kind: 'channels',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 100),
-			valueChannel('a', 'a', 'a axis', 125, 'number', { signed: true }),
-			valueChannel('b', 'b', 'b axis', 125, 'number', { signed: true }),
+			valueChannel('a', 'a', 'a axis', 125, { signed: true }),
+			valueChannel('b', 'b', 'b axis', 125, { signed: true }),
 		],
 	},
 	lch: {
 		kind: 'channels',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 100),
-			valueChannel('c', 'C', 'chroma', 150, 'number', {
+			valueChannel('c', 'C', 'chroma', 150, {
 				openEnded: true,
 			}),
 			hue('h', 'H', 'hue'),
@@ -116,15 +112,15 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		kind: 'channels',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 1),
-			valueChannel('a', 'a', 'a axis', 0.4, 'number', { signed: true }),
-			valueChannel('b', 'b', 'b axis', 0.4, 'number', { signed: true }),
+			valueChannel('a', 'a', 'a axis', 0.4, { signed: true }),
+			valueChannel('b', 'b', 'b axis', 0.4, { signed: true }),
 		],
 	},
 	oklch: {
 		kind: 'channels',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 1),
-			valueChannel('c', 'C', 'chroma', 0.4, 'number', {
+			valueChannel('c', 'C', 'chroma', 0.4, {
 				openEnded: true,
 			}),
 			hue('h', 'H', 'hue'),
@@ -136,56 +132,31 @@ const HEX_DIGITS = /^([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 const COLOR_FUNCTION = /^([a-zA-Z]+)\((.*)\)$/;
 
-const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
-
-const ANGLE =
-	/^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)(turn|grad|deg|rad)$/i;
-
 export interface ColorChannelValues {
 	channels: readonly string[];
-	units: readonly ChannelUnit[];
 }
 
 export function isHueChannel(definition: ChannelDefinition): boolean {
 	return definition.fullScale === null;
 }
 
-export function unitsForChannel(
-	definition: ChannelDefinition
-): readonly ChannelUnit[] {
-	return isHueChannel(definition) ? ANGLE_UNITS : VALUE_UNITS;
-}
-
 export function channelMarker(definition: ChannelDefinition): string {
 	return `${definition.shortLabel}:`;
-}
-
-export function unitName(unit: ChannelUnit): string {
-	return unit === 'number'
-		? 'number'
-		: unit === 'percentage'
-			? 'percentage'
-			: unit;
 }
 
 function formatNumber(value: number): string {
 	return String(Number(value.toPrecision(12)));
 }
 
-export function channelPlaceholder(
-	definition: ChannelDefinition,
-	unit: ChannelUnit
-): string {
+export function channelPlaceholder(definition: ChannelDefinition): string {
 	if (isHueChannel(definition)) {
-		const circle = FULL_CIRCLE[unit as AngleUnit];
-
-		return `0-${formatNumber(Number(circle.toFixed(4)))}${unit}`;
+		return '0-360';
 	}
 
 	const open = definition.openEnded ? '+' : '';
 
-	if (unit === 'percentage') {
-		return definition.signed ? `-100%-100%${open}` : `0-100%${open}`;
+	if (definition.percentageSlot) {
+		return `0-100%${open}`;
 	}
 
 	const scale = formatNumber(definition.fullScale ?? 0);
@@ -205,43 +176,16 @@ export function channelCount(format: ColorFormat | null): number {
 	return shape.kind === 'channels' ? shape.channels.length : 1;
 }
 
-export function defaultUnits(
-	format: ColorFormat | null
-): readonly ChannelUnit[] {
-	if (!format) {
-		return ['number'];
-	}
-
-	const shape = COLOR_FORMAT_SHAPES[format];
-
-	return shape.kind === 'channels'
-		? shape.channels.map(definition => definition.defaultUnit)
-		: ['number'];
-}
-
 export function emptyChannelValues(
 	format: ColorFormat | null
 ): ColorChannelValues {
 	return {
 		channels: Array.from({ length: channelCount(format) }, () => ''),
-		units: defaultUnits(format),
 	};
 }
 
 export function channelLabel(colorName: string, label: string): string {
 	return `${colorName} ${label}`;
-}
-
-function spell(raw: string, unit: ChannelUnit): string {
-	if (unit === 'number') {
-		return raw;
-	}
-
-	if (unit === 'percentage') {
-		return `${raw}%`;
-	}
-
-	return `${raw}${unit}`;
 }
 
 export function assembleColor(
@@ -268,13 +212,11 @@ export function assembleColor(
 
 	const parts: string[] = [];
 
-	shape.channels.forEach((definition, index) => {
+	shape.channels.forEach((_definition, index) => {
 		const raw = (value.channels[index] ?? '').trim();
 
 		if (raw) {
-			parts.push(
-				spell(raw, value.units[index] ?? definition.defaultUnit)
-			);
+			parts.push(raw);
 		}
 	});
 
@@ -283,43 +225,6 @@ export function assembleColor(
 	}
 
 	return `${format}(${parts.join(' ')})`;
-}
-
-interface ReadChannel {
-	value: string;
-	unit: ChannelUnit;
-}
-
-function readToken(
-	token: string,
-	definition: ChannelDefinition
-): ReadChannel | null {
-	const angle = ANGLE.exec(token);
-
-	if (angle) {
-		const [, magnitude = '', unit = ''] = angle;
-
-		return isHueChannel(definition)
-			? { value: magnitude, unit: unit.toLowerCase() as AngleUnit }
-			: null;
-	}
-
-	if (token.endsWith('%')) {
-		const magnitude = token.slice(0, -1);
-
-		return isHueChannel(definition) || !NUMBER.test(magnitude)
-			? null
-			: { value: magnitude, unit: 'percentage' };
-	}
-
-	if (!NUMBER.test(token)) {
-		return null;
-	}
-
-	return {
-		value: token,
-		unit: isHueChannel(definition) ? 'deg' : 'number',
-	};
 }
 
 export function parseColorPaste(
@@ -341,9 +246,7 @@ export function parseColorPaste(
 	if (shape.kind === 'hex') {
 		const digits = trimmed.replace(/^#/, '');
 
-		return HEX_DIGITS.test(digits)
-			? { channels: [digits], units: ['number'] }
-			: null;
+		return HEX_DIGITS.test(digits) ? { channels: [digits] } : null;
 	}
 
 	const match = COLOR_FUNCTION.exec(trimmed);
@@ -367,27 +270,7 @@ export function parseColorPaste(
 		return null;
 	}
 
-	const channels: string[] = [];
-	const units: ChannelUnit[] = [];
-
-	for (const [index, token] of tokens.slice(0, expected).entries()) {
-		const definition = shape.channels[index];
-
-		if (!definition) {
-			return null;
-		}
-
-		const read = readToken(token, definition);
-
-		if (!read) {
-			return null;
-		}
-
-		channels.push(read.value);
-		units.push(read.unit);
-	}
-
-	return { channels, units };
+	return { channels: tokens.slice(0, expected) };
 }
 
 export function channelIndex(
