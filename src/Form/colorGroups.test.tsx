@@ -106,6 +106,11 @@ it('keeps the error text and the warning inside the colour group', async () => {
 			name: 'Color 1 channel red R',
 		})
 	).toBeInvalid();
+
+	const warning = colorGroup('Color 1').querySelector('svg');
+
+	expect(warning).not.toBeNull();
+	expect(warning).toHaveAttribute('aria-hidden', 'true');
 });
 
 it('gives each colour a level three heading under the card headings', async () => {
