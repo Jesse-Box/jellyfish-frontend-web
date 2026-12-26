@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -167,14 +168,46 @@ function Form({ onSubmit }: FormProps) {
 	const formatOptions = useColorFormats();
 
 	const foregroundListRef = useRef<HTMLDivElement | null>(null);
+	const formActionsRef = useRef<HTMLDivElement | null>(null);
+	const [highlightedColor, setHighlightedColor] = useState(0);
+
+	const colorHeadings = () =>
+		Array.from(
+			foregroundListRef.current?.querySelectorAll<HTMLElement>('h3') ?? []
+		);
 
 	const focusColorHeading = (position: number) => {
 		queueMicrotask(() => {
-			const headings =
-				foregroundListRef.current?.querySelectorAll<HTMLElement>('h3');
-
-			headings?.[position]?.focus();
+			colorHeadings()[position]?.focus();
 		});
+	};
+
+	const focusLastColorHeading = () => {
+		const headings = colorHeadings();
+
+		headings[headings.length - 1]?.focus();
+	};
+
+	const focusAddColorButton = () => {
+		formActionsRef.current?.querySelector('button')?.focus();
+	};
+
+	const leaveColorListForward = (event: KeyboardEvent<HTMLDivElement>) => {
+		const headings = colorHeadings();
+
+		if (
+			event.key === 'ArrowDown' &&
+			event.target === headings[headings.length - 1]
+		) {
+			event.preventDefault();
+			focusAddColorButton();
+		}
+	};
+
+	const resetColorListEntry = (event: FocusEvent<HTMLDivElement>) => {
+		if (!event.currentTarget.contains(event.relatedTarget)) {
+			setHighlightedColor(0);
+		}
 	};
 
 	const [defaultValues] = useState<ColorFormState>(() => ({
@@ -532,7 +565,20 @@ function Form({ onSubmit }: FormProps) {
 													loopFocus={false}
 													enableHomeAndEndKeys
 													rootRef={foregroundListRef}
+													highlightedIndex={
+														highlightedColor
+													}
+													onHighlightedIndexChange={
+														setHighlightedColor
+													}
 													className="flex flex-col gap-2"
+													props={[
+														{
+															onBlur: resetColorListEntry,
+															onKeyDown:
+																leaveColorListForward,
+														},
+													]}
 												>
 													{entries.map(
 														(entry, index) => (
@@ -653,7 +699,7 @@ function Form({ onSubmit }: FormProps) {
 				}}
 			</form.Subscribe>
 
-			<div className="flex flex-col gap-2">
+			<div ref={formActionsRef} className="flex flex-col gap-2">
 				<Button
 					type="button"
 					variant="secondary"
@@ -664,6 +710,12 @@ function Form({ onSubmit }: FormProps) {
 							createEntry(form.state.values.colorFormat)
 						)
 					}
+					onKeyDown={event => {
+						if (event.key === 'ArrowUp') {
+							event.preventDefault();
+							focusLastColorHeading();
+						}
+					}}
 				>
 					<Plus aria-hidden="true" />
 					Add foreground color

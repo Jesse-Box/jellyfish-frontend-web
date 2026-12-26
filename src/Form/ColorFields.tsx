@@ -96,7 +96,7 @@ function ColorFields({
 		) : (
 			<CompositeItem
 				tag="h3"
-				className="flex size-6 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-sm font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-sm font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 				props={[{ id: headingId }]}
 			>
 				<span className="sr-only">{colorName}</span>

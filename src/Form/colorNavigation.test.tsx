@@ -64,6 +64,19 @@ async function rgbForm(count: number) {
 	return user;
 }
 
+async function typedRgbForm(count: number) {
+	const user = await rgbForm(count);
+
+	await user.type(channel('Color', 'red', 'R'), '255');
+	await user.type(channel('Color 1', 'green', 'G'), '128');
+
+	if (count > 1) {
+		await user.type(channel(`Color ${count}`, 'blue', 'B'), '64');
+	}
+
+	return user;
+}
+
 function colorStops(count: number) {
 	return Array.from({ length: count }, (_, index) => {
 		const name = `Color ${index + 1}`;
@@ -102,7 +115,7 @@ async function walk(user: UserEvent, sequence: HTMLElement[]) {
 }
 
 it('costs exactly one extra tab stop at three colours', async () => {
-	const user = await rgbForm(3);
+	const user = await typedRgbForm(3);
 	const sequence = forwardSequence(3);
 
 	expect(sequence).toHaveLength(20);
@@ -114,7 +127,7 @@ it('costs exactly one extra tab stop at three colours', async () => {
 });
 
 it('still costs exactly one extra tab stop at five colours', async () => {
-	const user = await rgbForm(5);
+	const user = await typedRgbForm(5);
 	const sequence = forwardSequence(5);
 
 	expect(sequence).toHaveLength(28);
@@ -148,7 +161,7 @@ it('grows by the inputs only, never by a second heading', async () => {
 });
 
 it('enters the focused colour inputs on the next Tab', async () => {
-	const user = await rgbForm(3);
+	const user = await typedRgbForm(3);
 
 	heading('Color 2').focus();
 	await user.tab();
@@ -157,7 +170,7 @@ it('enters the focused colour inputs on the next Tab', async () => {
 });
 
 it('walks from one colour into the next, skipping its heading', async () => {
-	const user = await rgbForm(3);
+	const user = await typedRgbForm(3);
 
 	screen.getByRole('button', { name: 'Remove Color 1' }).focus();
 	await user.tab();
@@ -186,14 +199,90 @@ it('moves between colours with the arrow keys without wrapping', async () => {
 	await user.keyboard('{ArrowDown}');
 	expect(heading('Color 3')).toHaveFocus();
 
-	await user.keyboard('{ArrowDown}');
-	expect(heading('Color 3')).toHaveFocus();
-
 	await user.keyboard('{ArrowUp}{ArrowUp}');
 	expect(heading('Color 1')).toHaveFocus();
 
 	await user.keyboard('{ArrowUp}');
 	expect(heading('Color 1')).toHaveFocus();
+});
+
+it('escapes to the add button with ArrowDown from the last colour', async () => {
+	const user = await rgbForm(3);
+
+	heading('Color 3').focus();
+	await user.keyboard('{ArrowDown}');
+
+	expect(addButton()).toHaveFocus();
+	expect(heading('Color 1')).not.toHaveFocus();
+});
+
+it('returns from the add button to the last colour with ArrowUp', async () => {
+	const user = await rgbForm(3);
+
+	heading('Color 3').focus();
+	await user.keyboard('{ArrowDown}');
+	expect(addButton()).toHaveFocus();
+
+	await user.keyboard('{ArrowUp}');
+	expect(heading('Color 3')).toHaveFocus();
+});
+
+it('escapes forward only from the last colour, not a middle one', async () => {
+	const user = await rgbForm(3);
+
+	heading('Color 2').focus();
+	await user.keyboard('{ArrowDown}');
+
+	expect(heading('Color 3')).toHaveFocus();
+	expect(addButton()).not.toHaveFocus();
+});
+
+it('keeps the add button a normal tab stop, not a composite item', async () => {
+	await rgbForm(3);
+
+	expect(addButton()).not.toHaveAttribute('tabindex', '-1');
+
+	heading('Color 2').focus();
+
+	expect(addButton()).not.toHaveAttribute('tabindex', '-1');
+});
+
+it('enters the list on the first heading even after arrowing away', async () => {
+	const user = await typedRgbForm(3);
+
+	heading('Color 1').focus();
+	await user.keyboard('{ArrowDown}');
+	expect(heading('Color 2')).toHaveFocus();
+
+	channel('Color', 'blue', 'B').focus();
+	await user.tab();
+
+	expect(heading('Color 1')).toHaveFocus();
+});
+
+it('puts the roving tab stop on the first heading before any interaction', () => {
+	vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+	render(<Form onSubmit={onSubmit} />);
+
+	const headings = screen.getAllByRole('heading', { level: 3 });
+
+	expect(headings[0]).not.toHaveAttribute('tabindex');
+	expect(headings[1]).toHaveAttribute('tabindex', '0');
+});
+
+it('restores the first heading as the tab stop once focus leaves', async () => {
+	await rgbForm(3);
+
+	const tabbable = () =>
+		foregroundHeadings()
+			.map(item => item.getAttribute('tabindex'))
+			.join(' ');
+
+	heading('Color 3').focus();
+	await waitFor(() => expect(tabbable()).toBe('-1 -1 0'));
+
+	channel('Color', 'red', 'R').focus();
+	await waitFor(() => expect(tabbable()).toBe('0 -1 -1'));
 });
 
 it('reaches the first and last colour with Home and End', async () => {
