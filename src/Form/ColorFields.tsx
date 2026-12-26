@@ -7,7 +7,7 @@ import {
 	InputGroupAddon,
 	InputGroupInput,
 } from '@/components/ui/input-group';
-import { Label } from '@/components/ui/label';
+import { CompositeItem } from '@base-ui/react/internals/composite';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
@@ -88,14 +88,20 @@ function ColorFields({
 		/>
 	) : null;
 
-	const numberMarker =
-		marker === undefined ? null : (
-			<span
-				aria-hidden="true"
-				className="w-4 shrink-0 text-right text-sm tabular-nums text-muted-foreground"
+	const heading =
+		marker === undefined ? (
+			<h3 id={headingId} className="sr-only">
+				{colorName}
+			</h3>
+		) : (
+			<CompositeItem
+				tag="h3"
+				className="flex size-6 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-sm font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				props={[{ id: headingId }]}
 			>
-				{marker}
-			</span>
+				<span className="sr-only">{colorName}</span>
+				<span aria-hidden="true">{marker}</span>
+			</CompositeItem>
 		);
 
 	const singleId = `${idPrefix}-value`;
@@ -104,11 +110,6 @@ function ColorFields({
 	const controls =
 		!shape || shape.kind !== 'channels' ? (
 			<div className="flex flex-1 items-center gap-2">
-				{numberMarker && (
-					<Label htmlFor={singleId} className="shrink-0">
-						{numberMarker}
-					</Label>
-				)}
 				{shape?.kind === 'hex' ? (
 					<InputGroup>
 						<InputGroupAddon aria-hidden="true">
@@ -145,7 +146,6 @@ function ColorFields({
 			</div>
 		) : (
 			<div className="flex flex-1 items-center gap-2">
-				{numberMarker}
 				<div className="flex flex-1 items-center gap-1">
 					{shape.channels.map((definition, index) => {
 						const channelId = `${idPrefix}-${definition.key}`;
@@ -192,16 +192,16 @@ function ColorFields({
 		);
 
 	return (
-		<div className="flex flex-col gap-1">
-			<h3 id={headingId} className="sr-only">
-				{colorName}
-			</h3>
-			{controls}
-			{error && (
-				<p id={errorId} className="text-sm text-destructive">
-					{error}
-				</p>
-			)}
+		<div className="flex items-start gap-2">
+			{heading}
+			<div className="flex flex-1 flex-col gap-1">
+				{controls}
+				{error && (
+					<p id={errorId} className="text-sm text-destructive">
+						{error}
+					</p>
+				)}
+			</div>
 		</div>
 	);
 }

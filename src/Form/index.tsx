@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
+import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import { errorMessage } from '../errorMessage';
 import {
@@ -164,6 +165,17 @@ function Form({ onSubmit }: FormProps) {
 		[]
 	);
 	const formatOptions = useColorFormats();
+
+	const foregroundListRef = useRef<HTMLDivElement | null>(null);
+
+	const focusColorHeading = (position: number) => {
+		queueMicrotask(() => {
+			const headings =
+				foregroundListRef.current?.querySelectorAll<HTMLElement>('h3');
+
+			headings?.[position]?.focus();
+		});
+	};
 
 	const [defaultValues] = useState<ColorFormState>(() => ({
 		colorFormat: null,
@@ -515,104 +527,122 @@ function Form({ onSubmit }: FormProps) {
 														</AlertDescription>
 													</Alert>
 												)}
-												{entries.map((entry, index) => (
-													<form.Field
-														key={entry.id}
-														name={`foregroundColors[${index}]`}
-														validators={{
-															onSubmit: ({
-																value,
-																fieldApi,
-															}) =>
-																colorFieldError(
-																	value,
-																	fieldApi
-																		.form
-																		.state
-																		.values
-																		.colorFormat
-																),
-														}}
-													>
-														{field => {
-															const clientError =
-																firstErrorMessage(
-																	field.state
-																		.meta
-																		.errors
-																);
+												<CompositeRoot
+													orientation="vertical"
+													loopFocus={false}
+													enableHomeAndEndKeys
+													rootRef={foregroundListRef}
+													className="flex flex-col gap-2"
+												>
+													{entries.map(
+														(entry, index) => (
+															<form.Field
+																key={entry.id}
+																name={`foregroundColors[${index}]`}
+																validators={{
+																	onSubmit: ({
+																		value,
+																		fieldApi,
+																	}) =>
+																		colorFieldError(
+																			value,
+																			fieldApi
+																				.form
+																				.state
+																				.values
+																				.colorFormat
+																		),
+																}}
+															>
+																{field => {
+																	const clientError =
+																		firstErrorMessage(
+																			field
+																				.state
+																				.meta
+																				.errors
+																		);
 
-															return (
-																<ColorFields
-																	idPrefix={`foregroundInput-${entry.id}`}
-																	colorName={foregroundLabel(
-																		index +
-																			1
-																	)}
-																	format={
-																		colorFormat
-																	}
-																	marker={
-																		index +
-																		1
-																	}
-																	value={
-																		field
-																			.state
-																			.value
-																	}
-																	onValueChange={next => {
-																		field.handleChange(
-																			{
-																				id: entry.id,
-																				...next,
+																	return (
+																		<ColorFields
+																			idPrefix={`foregroundInput-${entry.id}`}
+																			colorName={foregroundLabel(
+																				index +
+																					1
+																			)}
+																			format={
+																				colorFormat
 																			}
-																		);
-																		clearForegroundBackendErrors(
-																			entry.id
-																		);
-																	}}
-																	error={
-																		clientError
-																	}
-																	invalid={failingIds.has(
-																		entry.id
-																	)}
-																	invalidChannels={faultingChannels(
-																		clientError,
-																		field
-																			.state
-																			.value,
-																		targets
-																			.filter(
-																				target =>
-																					target.entryId ===
+																			marker={
+																				index +
+																				1
+																			}
+																			value={
+																				field
+																					.state
+																					.value
+																			}
+																			onValueChange={next => {
+																				field.handleChange(
+																					{
+																						id: entry.id,
+																						...next,
+																					}
+																				);
+																				clearForegroundBackendErrors(
 																					entry.id
-																			)
-																			.map(
-																				target =>
-																					target.channel
-																			)
-																	)}
-																	showRemoveButton={
-																		entries.length >
-																		1
-																	}
-																	onRemove={() => {
-																		if (
-																			entries.length >
-																			1
-																		) {
-																			foregroundList.removeValue(
-																				index
-																			);
-																		}
-																	}}
-																/>
-															);
-														}}
-													</form.Field>
-												))}
+																				);
+																			}}
+																			error={
+																				clientError
+																			}
+																			invalid={failingIds.has(
+																				entry.id
+																			)}
+																			invalidChannels={faultingChannels(
+																				clientError,
+																				field
+																					.state
+																					.value,
+																				targets
+																					.filter(
+																						target =>
+																							target.entryId ===
+																							entry.id
+																					)
+																					.map(
+																						target =>
+																							target.channel
+																					)
+																			)}
+																			showRemoveButton={
+																				entries.length >
+																				1
+																			}
+																			onRemove={() => {
+																				if (
+																					entries.length >
+																					1
+																				) {
+																					foregroundList.removeValue(
+																						index
+																					);
+																					focusColorHeading(
+																						Math.max(
+																							0,
+																							index -
+																								1
+																						)
+																					);
+																				}
+																			}}
+																		/>
+																	);
+																}}
+															</form.Field>
+														)
+													)}
+												</CompositeRoot>
 											</CardContent>
 										</Card>
 									);
