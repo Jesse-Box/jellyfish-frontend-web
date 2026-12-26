@@ -1,9 +1,9 @@
-# Spec: frontend-color-groups — V3
+# Spec: frontend-color-groups — V4
 
 Module id: `frontend-color-groups` (see `capability-map-keyboard-access.md`)
 Status: approved
-Revised: V2 after VoiceOver testing of V1, V3 after VoiceOver testing of V2 — see
-*Revision: what V1 got wrong* and *Revision: what V2 got wrong*
+Revised: V2 after VoiceOver testing of V1, V3 after VoiceOver testing of V2, V4 reinstating
+the channel glyph — see the three *Revision* sections
 Depends on: nothing. First in the build order.
 Related: `SPEC-frontend-structured-input.md` (which created the channel inputs this groups),
 `SPEC-frontend-channel-errors.md` (whose per-channel `aria-invalid` must keep working)
@@ -98,6 +98,55 @@ oklch:  "heading level 3, color" -> "Color 2 channel lightness, edit text"
 hex:    "heading level 3, color" -> "Color 2 hex, edit text"
 ```
 
+## Revision: V4 reinstates the channel glyph
+
+V3 dropped the `shortLabel` from channel names. V4 puts it back, and the reason is not the
+reason V3 gave for removing it. Two corrections to the record, both mine:
+
+**Correction 1 — the exception probably does apply, but it is not the deciding factor.** V3
+recorded the removal as knowingly failing SC 2.5.3. That was overstated: the Understanding
+document's **symbolic-text exception** — its own examples are "B", "I", ">" — says icons using
+symbolic characters "need functional names, not literal character names", which reads onto
+`L`/`R`/`C` fairly directly. The removal was arguably conformant, not a known failure.
+
+**Correction 2 — screen-reader confusion was never a reason.** V3 leaned partly on visible and
+announced text diverging. That does not apply here:
+
+- A **blind** screen reader user never perceives the visible `L`, so there is no mismatch for
+  them to experience. "lightness" is strictly better than "lightness L" — same information,
+  less noise.
+- A **sighted text-to-speech** user does see both, but the Understanding document's "better
+  experience if the text they hear matches the text they see" concerns a *divergent* label —
+  visible "Submit" announced as "Send form" — not a more descriptive one. `L` announced as
+  "lightness" is an expansion, which clarifies rather than disorients.
+
+**So exactly one population has a stake: speech input.** Voice Control, Dragon and Windows
+Speech Recognition users *see* `L`, and seeing it is precisely what makes them *say* it, while
+the name they are matched against is something they cannot inspect. That asymmetry — visible
+label as the utterance, invisible name as the matcher — is the whole reason the criterion
+exists, and it is a motor-accessibility population, which is who this initiative is for.
+Operator decision: reinstate.
+
+| | Announcement | SC 2.5.3 |
+|---|---|---|
+| Glyph in name — **V4** | "…lightness L", letter spoken | satisfied outright |
+| Glyph absent — V3 | "…lightness", clean | satisfied only via the symbolic-text exception |
+| Visible marker becomes the word | "…lightness", clean | satisfied outright, costs row width |
+
+The third row is the only one needing no interpretation, and stays available if the spoken
+letter ever grates: widen the visible marker to the full word rather than re-removing it from
+the name.
+
+**What V4 does not undo.** The two V3 changes that were never in question stay: the `hex` addon
+keeps `aria-hidden="true"` — a genuine pre-existing bug, present on `main` too — and
+`channelMarker` keeps returning the bare glyph with no colon. Punctuation is ignored in the
+SC's match, so the colon's absence costs nothing.
+
+**`hex` stays without its `#`, deliberately.** `#` is a value affix rather than a label: "click
+hash" is not a plausible utterance for targeting a colour field, where "click L" plainly is. It
+is also the case the symbolic-text exception covers most comfortably, and VoiceOver pronounces
+it "number". One line to reverse if symmetry is ever preferred.
+
 ## Assumptions
 
 Stated so they can be corrected before the build rather than after:
@@ -156,8 +205,8 @@ foreground colour.
 |---|---|
 | Foreground heading and group | `Color 1`, `Color 2`, … |
 | Background heading and group | `Color` |
-| Channel input | `<colour> channel <label>` — `Color 2 channel lightness` |
-| `hex` input | `<colour> hex` — `Color 2 hex` |
+| Channel input | `<colour> channel <label> <shortLabel>` — `Color 2 channel lightness L` |
+| `hex` input | `<colour> hex` — `Color 2 hex`, no `#` |
 | `named` / no-format input | the colour alone — `Color 2` |
 | Remove button | `Remove Color 2` |
 | Visible channel marker | the bare glyph, no colon — `L`, `C`, `H`, `a` |
@@ -187,38 +236,33 @@ governed by `SPEC-frontend-validation-ux.md` and `SPEC-frontend-channel-errors.m
 Two decisions were taken against a plausible alternative. Both are recorded because a later
 reader will otherwise reasonably "fix" them.
 
-### The channel name keeps the colour and drops the visible glyph
+### The channel name keeps the colour and the visible glyph
 
 ```
 "Color 2 channel lightness"      "Color 2 hex"
 ```
 
-**V2 kept the glyph; V3 removes it, and this knowingly stops meeting SC 2.5.3 for these
-inputs.** Recorded as a decision, not an accident.
+**V2 kept the glyph, V3 removed it, V4 reinstated it.** See *Revision: V4 reinstates the
+channel glyph* for the full reasoning and for two corrections to V3's account of the trade. The
+short version: the only population with a stake is speech input, and they are a
+motor-accessibility population, which is who this initiative is for.
 
-The glyph went in to satisfy Label in Name: a voice-control user sees `L` and says "click L",
-so the name had to contain it. Driving V2 showed the cost — the trailing letter is spoken as a
-word on every entry to every channel, three or four times per colour, and `#` is pronounced
-"number", producing "color hex number". Operator decision after hearing it: the verbosity is
-the larger harm.
+The glyph satisfies Label in Name: a speech-input user sees `L` and says "click L", so the
+name must contain it. V3 removed it on verbosity grounds after the operator heard the trailing
+letter spoken on every entry to every channel; V4 restored it once it was clear that speech
+input is the one population affected and that the screen-reader argument for removal did not
+hold.
 
-What is actually given up, stated plainly so it can be reversed on evidence:
+Only speech input is affected by this choice, and `hex` is the one deliberate exception:
+`#` is a value affix rather than a label — nobody targets a colour field by saying "click
+hash" — so it stays out of the `hex` name while every channel glyph stays in.
 
-- **Strict conformance.** The visible text is still `L` and the name no longer contains it as a
-  word. A voice-control user targeting the field by what they can see is not guaranteed a match.
-- **Mitigating, but not a substitute:** every glyph is the initial letter of its own label word
-  — `R`/red, `G`/green, `B`/blue, `H`/hue, `S`/saturation, `L`/lightness, `W`/whiteness,
-  `C`/chroma, `a`/`a axis` — so a substring matcher may still resolve "click L" against
-  "lightness". Word-boundary matchers will not. This is a reason the failure is mild, not a
-  reason it is absent.
-- **`#` is the weakest case for the SC anyway.** It is a value affix rather than a label —
-  nobody targets a colour field by saying "click hash" — so dropping it from the `hex` name
-  costs least of all.
+Worth keeping on record: every glyph is the initial letter of its own label word — `R`/red,
+`G`/green, `B`/blue, `H`/hue, `S`/saturation, `L`/lightness, `W`/whiteness, `C`/chroma,
+`a`/`a axis`. That is why V3's removal was mild rather than catastrophic, and it is also why
+widening the visible marker to the full word is the clean escape if the spoken letter ever
+grates: label and name would agree with no trailing character at all.
 
-Reversing is cheap and local: restore the `shortLabel` suffix in `channelLabel`
-(`src/api/channels.ts`) and the `hex` name in `ColorFields.tsx`. The better reversal, if voice
-control ever matters here, is to make the **visible** marker the full word so name and label
-agree without a trailing letter.
 
 Dropping the colour name was considered and rejected, and that still stands. The flat forms list
 — `Insert+F5` in JAWS, `Insert+F7` in NVDA, the rotor's Form Controls in VoiceOver — presents
@@ -426,12 +470,12 @@ Required coverage:
 - **The heading is the colour's only identity**: with three foreground colours, each colour's
   name appears exactly once as a heading, and no non-heading element in the form carries that
   bare name. This is what pins the V1 double announcement as fixed.
-- **No glyph in any accessible name.** Drive it from `COLOR_FORMAT_SHAPES` over every format:
-  no channel input's name ends with its `shortLabel`, and the `hex` input's name contains no
-  `#`. `lab` is the case that catches a sloppy check, since its `shortLabel`s are the lowercase
-  `a` and `b` and its labels are `a axis` / `b axis` — a naive "name does not contain the glyph"
-  assertion fails there and must be an ends-with or word check.
-- **The channel word is present**: a name reads `Color 2 channel lightness`. Assert one
+- **SC 2.5.3 — every channel name contains its visible glyph.** Drive it from
+  `COLOR_FORMAT_SHAPES` over every format, asserting the name ends with the `shortLabel`. `lab`
+  is the case that catches a case-sensitivity mistake, since its `shortLabel`s are the lowercase
+  `a` and `b`.
+- **`hex` carries no `#`**, the one deliberate exception.
+- **The channel word is present**: a name reads `Color 2 channel lightness L`. Assert one
   format's full string exactly so the shape of the name is pinned, not only its parts.
 - **No addon is announced**: every `InputGroupAddon` in the form has `aria-hidden="true"`, and
   no element whose text is a bare marker or `#` appears in the accessibility tree. This is the
@@ -495,8 +539,9 @@ meaning, and the reasoning for the naming decision goes in the commit body.
   three because each cost a screen-reader step without buying navigation. Re-adding one
   reintroduces the measured defect.
 - Leave any `InputGroupAddon` without `aria-hidden`. That is the V2 "hash" bug.
-- Re-add the `shortLabel` glyph to an accessible name without saying so — V3 dropped it as a
-  deliberate, recorded SC 2.5.3 trade.
+- Remove the `shortLabel` glyph from a channel name again. V3 did; V4 reinstated it for speech
+  input. If it must go, widen the visible marker to the full word instead.
+- Add `#` to the `hex` name, or a colon back to the visible marker.
 - Add arrow-key handling, roving `tabindex`, or any composite from
   `@base-ui/react/internals/composite`.
 - Use `any`, `@ts-ignore` or `@ts-expect-error`.
@@ -511,8 +556,9 @@ meaning, and the reasoning for the naming decision goes in the commit body.
 2. Each colour, background included, has a visually hidden `h3` naming it — `Color`,
    `Color 1`, `Color 2`, … — and that heading is the colour's **sole** identity layer: nothing
    points at it with `aria-labelledby` and its wrapper carries no `role`.
-3. Every channel input's accessible name reads `<colour> channel <label>`, carried by
-   `aria-label`, with no trailing glyph and no `<label>` element. `hex` reads `<colour> hex`.
+3. Every channel input's accessible name reads `<colour> channel <label> <shortLabel>`,
+   carried by `aria-label`, with no `<label>` element, so the name contains the visible glyph.
+   `hex` reads `<colour> hex` with no `#`.
 4. Every `InputGroupAddon` in the form is `aria-hidden`, so no marker is announced and no
    addon contributes a stop.
 5. No two controls in the form share an accessible name.
