@@ -4,7 +4,6 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
@@ -30,14 +29,9 @@ function renderForm() {
 	};
 }
 
-const shortLabelFor = (label: string) =>
-	Object.values(COLOR_FORMAT_SHAPES)
-		.flatMap(shape => shape.channels)
-		.find(definition => definition.label === label)?.shortLabel ?? '';
-
 const channel = (colorName: string, label: string) =>
 	screen.getByRole('textbox', {
-		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+		name: `${colorName} channel ${label}`,
 	});
 
 const submitButton = () =>
@@ -53,7 +47,7 @@ it('labels each rgb field with its channel, not its unit', async () => {
 
 	await chooseFormat(user, 'RGB');
 
-	for (const label of ['R:', 'G:', 'B:']) {
+	for (const label of ['R', 'G', 'B']) {
 		expect(screen.getAllByText(label)).toHaveLength(2);
 	}
 
@@ -63,8 +57,8 @@ it('labels each rgb field with its channel, not its unit', async () => {
 });
 
 it.each([
-	['Lab', ['L:', 'a:', 'b:']],
-	['OKLab', ['L:', 'a:', 'b:']],
+	['Lab', ['L', 'a', 'b']],
+	['OKLab', ['L', 'a', 'b']],
 ])('renders %s with lowercase opponent axes', async (format, labels) => {
 	const { user } = renderForm();
 
@@ -74,15 +68,15 @@ it.each([
 		expect(screen.getAllByText(label)).toHaveLength(2);
 	}
 
-	expect(screen.queryAllByText('A:')).toHaveLength(0);
-	expect(screen.queryAllByText('B:')).toHaveLength(0);
+	expect(screen.queryAllByText('A')).toHaveLength(0);
+	expect(screen.queryAllByText('B')).toHaveLength(0);
 });
 
 it.each([
-	['HSL', ['H:', 'S:', 'L:']],
-	['HWB', ['H:', 'W:', 'B:']],
-	['LCH', ['L:', 'C:', 'H:']],
-	['OKLCH', ['L:', 'C:', 'H:']],
+	['HSL', ['H', 'S', 'L']],
+	['HWB', ['H', 'W', 'B']],
+	['LCH', ['L', 'C', 'H']],
+	['OKLCH', ['L', 'C', 'H']],
 ])('renders %s with its MDN channel letters', async (format, labels) => {
 	const { user } = renderForm();
 

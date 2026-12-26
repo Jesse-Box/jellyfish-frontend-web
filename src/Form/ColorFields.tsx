@@ -111,10 +111,12 @@ function ColorFields({
 				)}
 				{shape?.kind === 'hex' ? (
 					<InputGroup>
-						<InputGroupAddon>{HEX_MARKER}</InputGroupAddon>
+						<InputGroupAddon aria-hidden="true">
+							{HEX_MARKER}
+						</InputGroupAddon>
 						<InputGroupInput
 							id={singleId}
-							aria-label={`${colorName} hex ${HEX_MARKER}`}
+							aria-label={`${colorName} hex`}
 							value={single}
 							onChange={event =>
 								setChannel(0, event.target.value)

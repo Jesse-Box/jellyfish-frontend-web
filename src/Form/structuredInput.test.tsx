@@ -4,7 +4,6 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
@@ -30,14 +29,9 @@ function renderForm() {
 	};
 }
 
-const shortLabelFor = (label: string) =>
-	Object.values(COLOR_FORMAT_SHAPES)
-		.flatMap(shape => shape.channels)
-		.find(definition => definition.label === label)?.shortLabel ?? '';
-
 const channel = (colorName: string, label: string) =>
 	screen.getByRole('textbox', {
-		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+		name: `${colorName} channel ${label}`,
 	});
 
 const submitButton = () =>
@@ -84,11 +78,11 @@ it('supplies the hash for hex so the user never types it', async () => {
 
 	await chooseFormat(user, 'Hex');
 	await user.type(
-		screen.getByRole('textbox', { name: 'Color hex #' }),
+		screen.getByRole('textbox', { name: 'Color hex' }),
 		'ff0000'
 	);
 	await user.type(
-		screen.getByRole('textbox', { name: 'Color 1 hex #' }),
+		screen.getByRole('textbox', { name: 'Color 1 hex' }),
 		'00ff00'
 	);
 	await user.click(submitButton());
@@ -211,7 +205,7 @@ it.each(['#ff0000', '#FF0000', 'ff0000'])(
 
 		await chooseFormat(user, 'Hex');
 		const field = screen.getByRole('textbox', {
-			name: 'Color 1 hex #',
+			name: 'Color 1 hex',
 		});
 		await user.click(field);
 		await user.paste(pasted);

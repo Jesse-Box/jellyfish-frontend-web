@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
 import type { ColorError } from '../api/types';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
+import { COLOR_FORMAT_SHAPES, channelMarker } from '../api/channels';
 import { COLOR_FORMAT_LABELS, type ColorFormat } from '../api/colorFormat';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
@@ -73,7 +73,7 @@ it('exposes one headed section per colour, background included', async () => {
 		);
 		expect(
 			within(colorSection(name)).getByRole('textbox', {
-				name: `${name} channel red R`,
+				name: `${name} channel red`,
 			})
 		).toBeInTheDocument();
 	}
@@ -86,7 +86,7 @@ it('reaches a channel input one heading below its card heading', async () => {
 	await addForegrounds(user, 2);
 
 	const input = screen.getByRole('textbox', {
-		name: 'Color 2 channel lightness L',
+		name: 'Color 2 channel lightness',
 	});
 
 	expect(input.closest('[role="row"], [role="gridcell"]')).toBeNull();
@@ -97,8 +97,8 @@ it('reaches a channel input one heading below its card heading', async () => {
 
 	expect(input.closest('label')).toBeNull();
 	expect(document.querySelector(`label[for="${input.id}"]`)).toBeNull();
-	expect(input).toHaveAttribute('aria-label', 'Color 2 channel lightness L');
-	expect(input).toHaveAccessibleName('Color 2 channel lightness L');
+	expect(input).toHaveAttribute('aria-label', 'Color 2 channel lightness');
+	expect(input).toHaveAccessibleName('Color 2 channel lightness');
 
 	const section = colorSection('Color 2');
 
@@ -135,7 +135,7 @@ it('labels every channel by attribute, with no label element in the section', as
 		expect(section.querySelectorAll('label')).toHaveLength(0);
 
 		for (const definition of COLOR_FORMAT_SHAPES.rgb.channels) {
-			const expected = `${name} channel ${definition.label} ${definition.shortLabel}`;
+			const expected = `${name} channel ${definition.label}`;
 			const input = within(section).getByRole('textbox', {
 				name: expected,
 			});
@@ -155,23 +155,23 @@ it('puts each colour own channels and remove button inside its own section', asy
 	const second = within(colorSection('Color 2'));
 
 	expect(
-		second.getByRole('textbox', { name: 'Color 2 channel red R' })
+		second.getByRole('textbox', { name: 'Color 2 channel red' })
 	).toBeInTheDocument();
 	expect(
-		second.getByRole('textbox', { name: 'Color 2 channel green G' })
+		second.getByRole('textbox', { name: 'Color 2 channel green' })
 	).toBeInTheDocument();
 	expect(
-		second.getByRole('textbox', { name: 'Color 2 channel blue B' })
+		second.getByRole('textbox', { name: 'Color 2 channel blue' })
 	).toBeInTheDocument();
 	expect(
 		second.getByRole('button', { name: 'Remove Color 2' })
 	).toBeInTheDocument();
 
 	expect(
-		second.queryByRole('textbox', { name: 'Color 1 channel red R' })
+		second.queryByRole('textbox', { name: 'Color 1 channel red' })
 	).not.toBeInTheDocument();
 	expect(
-		second.queryByRole('textbox', { name: 'Color channel red R' })
+		second.queryByRole('textbox', { name: 'Color channel red' })
 	).not.toBeInTheDocument();
 });
 
@@ -190,7 +190,7 @@ it('keeps the error text and the warning inside the colour section', async () =>
 	);
 	expect(
 		within(colorSection('Color 1')).getByRole('textbox', {
-			name: 'Color 1 channel red R',
+			name: 'Color 1 channel red',
 		})
 	).toBeInvalid();
 
@@ -245,7 +245,7 @@ it('announces each colour name once, as a heading and nowhere else', async () =>
 });
 
 it.each(CHANNEL_FORMATS)(
-	'keeps every visible channel glyph inside its accessible name for %s',
+	'ends no channel name with its visible glyph for %s',
 	async format => {
 		const { user } = renderForm();
 
@@ -253,16 +253,79 @@ it.each(CHANNEL_FORMATS)(
 
 		for (const definition of COLOR_FORMAT_SHAPES[format].channels) {
 			const input = screen.getByRole('textbox', {
-				name: `Color 1 channel ${definition.label} ${definition.shortLabel}`,
+				name: `Color 1 channel ${definition.label}`,
 			});
+			const name = input.getAttribute('aria-label') ?? '';
 
-			expect(input).toBeInTheDocument();
-			expect(
-				screen.getAllByText(`${definition.shortLabel}:`).length
-			).toBeGreaterThan(0);
+			expect(name.endsWith(` ${definition.shortLabel}`)).toBe(false);
+			expect(name).toBe(`Color 1 channel ${definition.label}`);
 		}
 	}
 );
+
+it('keeps no hash in the hex name', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'Hex');
+
+	for (const name of ['Color hex', 'Color 1 hex']) {
+		const input = screen.getByRole('textbox', { name });
+
+		expect(input.getAttribute('aria-label')).toBe(name);
+		expect(name).not.toContain('#');
+	}
+});
+
+it.each([...CHANNEL_FORMATS, 'hex' as const])(
+	'announces no addon and no bare marker for %s',
+	async format => {
+		const { user } = renderForm();
+
+		await chooseFormat(user, COLOR_FORMAT_LABELS[format]);
+
+		const addons = Array.from(
+			document.querySelectorAll('[data-slot="input-group-addon"]')
+		);
+
+		expect(addons.length).toBeGreaterThan(0);
+
+		for (const addon of addons) {
+			expect(addon).toHaveAttribute('aria-hidden', 'true');
+		}
+
+		const markers =
+			format === 'hex'
+				? ['#']
+				: COLOR_FORMAT_SHAPES[format].channels.map(
+						definition => definition.shortLabel
+					);
+
+		for (const marker of markers) {
+			expect(screen.queryAllByText(`${marker}:`)).toHaveLength(0);
+
+			for (const carrier of screen.queryAllByText(marker)) {
+				expect(carrier.closest('[aria-hidden="true"]')).not.toBeNull();
+			}
+		}
+	}
+);
+
+it('renders the visible marker without a colon', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'OKLCH');
+
+	const addons = Array.from(
+		document.querySelectorAll('[data-slot="input-group-addon"]')
+	).map(addon => addon.textContent);
+
+	expect(addons).toEqual(['L', 'C', 'H', 'L', 'C', 'H']);
+
+	for (const definition of COLOR_FORMAT_SHAPES.oklch.channels) {
+		expect(channelMarker(definition)).toBe(definition.shortLabel);
+		expect(channelMarker(definition)).not.toContain(':');
+	}
+});
 
 it('spells a channel name as the colour, the channel word, the label and the glyph', async () => {
 	const { user } = renderForm();
@@ -271,10 +334,10 @@ it('spells a channel name as the colour, the channel word, the label and the gly
 	await addForegrounds(user, 2);
 
 	expect(
-		screen.getByRole('textbox', { name: 'Color 2 channel lightness L' })
+		screen.getByRole('textbox', { name: 'Color 2 channel lightness' })
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('textbox', { name: 'Color channel lightness L' })
+		screen.getByRole('textbox', { name: 'Color channel lightness' })
 	).toBeInTheDocument();
 });
 
@@ -284,10 +347,10 @@ it('keeps the hash in the hex name and leaves named as the colour alone', async 
 	await chooseFormat(user, 'Hex');
 
 	expect(
-		screen.getByRole('textbox', { name: 'Color hex #' })
+		screen.getByRole('textbox', { name: 'Color hex' })
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('textbox', { name: 'Color 1 hex #' })
+		screen.getByRole('textbox', { name: 'Color 1 hex' })
 	).toBeInTheDocument();
 
 	await chooseFormat(user, 'Named');
@@ -307,8 +370,7 @@ it('shares no accessible name between two controls in the form', async () => {
 	const expected = ['Color', 'Color 1', 'Color 2', 'Color 3'].flatMap(
 		colorName =>
 			COLOR_FORMAT_SHAPES.rgb.channels.map(
-				definition =>
-					`${colorName} channel ${definition.label} ${definition.shortLabel}`
+				definition => `${colorName} channel ${definition.label}`
 			)
 	);
 
@@ -342,7 +404,7 @@ it('builds the background section from the same code path as a foreground', asyn
 	).toHaveTextContent('Color');
 	expect(
 		within(colorSection('Color')).getByRole('textbox', {
-			name: 'Color channel red R',
+			name: 'Color channel red',
 		})
 	).toBeInTheDocument();
 });
@@ -355,16 +417,16 @@ it('leaves the tab order through the colours unchanged', async () => {
 
 	const sequence = [
 		screen.getByRole('combobox'),
-		screen.getByRole('textbox', { name: 'Color channel red R' }),
-		screen.getByRole('textbox', { name: 'Color channel green G' }),
-		screen.getByRole('textbox', { name: 'Color channel blue B' }),
-		screen.getByRole('textbox', { name: 'Color 1 channel red R' }),
-		screen.getByRole('textbox', { name: 'Color 1 channel green G' }),
-		screen.getByRole('textbox', { name: 'Color 1 channel blue B' }),
+		screen.getByRole('textbox', { name: 'Color channel red' }),
+		screen.getByRole('textbox', { name: 'Color channel green' }),
+		screen.getByRole('textbox', { name: 'Color channel blue' }),
+		screen.getByRole('textbox', { name: 'Color 1 channel red' }),
+		screen.getByRole('textbox', { name: 'Color 1 channel green' }),
+		screen.getByRole('textbox', { name: 'Color 1 channel blue' }),
 		screen.getByRole('button', { name: 'Remove Color 1' }),
-		screen.getByRole('textbox', { name: 'Color 2 channel red R' }),
-		screen.getByRole('textbox', { name: 'Color 2 channel green G' }),
-		screen.getByRole('textbox', { name: 'Color 2 channel blue B' }),
+		screen.getByRole('textbox', { name: 'Color 2 channel red' }),
+		screen.getByRole('textbox', { name: 'Color 2 channel green' }),
+		screen.getByRole('textbox', { name: 'Color 2 channel blue' }),
 		screen.getByRole('button', { name: 'Remove Color 2' }),
 		addButton(),
 		submit(),
@@ -507,7 +569,7 @@ it('keeps the no-format instruction and drops every value-shape hint', async () 
 
 	await chooseFormat(user, 'Hex');
 
-	for (const name of ['Color hex #', 'Color 1 hex #']) {
+	for (const name of ['Color hex', 'Color 1 hex']) {
 		expect(screen.getByRole('textbox', { name })).not.toHaveAttribute(
 			'placeholder'
 		);

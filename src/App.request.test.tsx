@@ -3,15 +3,9 @@ import userEvent from '@testing-library/user-event';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
-import { COLOR_FORMAT_SHAPES } from './api/channels';
 
 const singleFieldName = (colorName: string) => (name: string) =>
-	name === colorName || name === `${colorName} hex #`;
-
-const shortLabelFor = (label: string) =>
-	Object.values(COLOR_FORMAT_SHAPES)
-		.flatMap(shape => shape.channels)
-		.find(definition => definition.label === label)?.shortLabel ?? '';
+	name === colorName || name === `${colorName} hex`;
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -148,10 +142,10 @@ it('renders a backend 400 at form level, not as a field validation error', async
 	);
 
 	const backgroundInput = screen.getByRole('textbox', {
-		name: 'Color hex #',
+		name: 'Color hex',
 	});
 	const foregroundInput = screen.getByRole('textbox', {
-		name: 'Color 1 hex #',
+		name: 'Color 1 hex',
 	});
 
 	expect(backgroundInput).toBeValid();
@@ -182,7 +176,7 @@ it('sends the assembled channel string and the declared format', async () => {
 
 	const channel = (colorName: string, label: string) =>
 		screen.getByRole('textbox', {
-			name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+			name: `${colorName} channel ${label}`,
 		});
 
 	await user.type(channel('Color', 'lightness'), '1');

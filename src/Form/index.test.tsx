@@ -4,7 +4,6 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { SubmitResult } from './index';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
 
@@ -37,19 +36,14 @@ function renderForm() {
 const formatControl = () => screen.getByRole('combobox');
 
 const singleFieldName = (colorName: string) => (name: string) =>
-	name === colorName || name === `${colorName} hex #`;
+	name === colorName || name === `${colorName} hex`;
 
 const background = () =>
 	screen.getByRole('textbox', { name: singleFieldName('Color') });
 
-const shortLabelFor = (label: string) =>
-	Object.values(COLOR_FORMAT_SHAPES)
-		.flatMap(shape => shape.channels)
-		.find(definition => definition.label === label)?.shortLabel ?? '';
-
 const channel = (colorName: string, label: string) =>
 	screen.getByRole('textbox', {
-		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+		name: `${colorName} channel ${label}`,
 	});
 
 const foreground = (position: number) =>
