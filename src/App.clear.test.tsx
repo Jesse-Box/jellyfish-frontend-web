@@ -35,7 +35,7 @@ it('keeps the results panel when the form is cleared', async () => {
 							{
 								id: 'a1',
 								original: 'red',
-								rgba: 'rgba(255, 0, 0, 0.5)',
+								translucent: 'rgba(255, 0, 0, 0.5)',
 								rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
 							},
 						],

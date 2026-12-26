@@ -71,7 +71,7 @@ it('sends the selected colorFormat in the request body', async () => {
 				results: [
 					{
 						original: '#ff0000',
-						rgba: 'rgba(255, 0, 0, 0.5)',
+						translucent: 'rgba(255, 0, 0, 0.5)',
 						rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
 					},
 				],
@@ -203,4 +203,82 @@ it('sends the assembled channel string and the declared format', async () => {
 	expect(body.foregroundColor).toEqual([
 		{ id: expect.any(String), value: 'oklch(0.628 0.2577 29.23)' },
 	]);
+});
+
+it('renders the transparent swatch from the translucent key', async () => {
+	fetchMock.mockImplementation((_input, init) => {
+		if (init?.method !== 'POST') {
+			return Promise.reject(new Error('metadata unavailable'));
+		}
+
+		return Promise.resolve(
+			jsonResponse(
+				{
+					backgroundColor: '#ffffff',
+					status: 'success',
+					results: [
+						{
+							original: '#ff0000',
+							translucent: 'rgba(255, 0, 0, 0.5)',
+							rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
+						},
+					],
+				},
+				200
+			)
+		);
+	});
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await submitColors(user, 'Hex', '#ff0000');
+
+	expect(
+		await screen.findByRole('img', {
+			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+		})
+	).toBeInTheDocument();
+	expect(
+		screen.getByRole('img', { name: 'Original: #ff0000' })
+	).toBeInTheDocument();
+});
+
+it('renders no colour for a response carrying only the old rgba key', async () => {
+	fetchMock.mockImplementation((_input, init) => {
+		if (init?.method !== 'POST') {
+			return Promise.reject(new Error('metadata unavailable'));
+		}
+
+		return Promise.resolve(
+			jsonResponse(
+				{
+					backgroundColor: '#ffffff',
+					status: 'success',
+					results: [
+						{
+							original: '#ff0000',
+							rgba: 'rgba(255, 0, 0, 0.5)',
+							rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
+						},
+					],
+				},
+				200
+			)
+		);
+	});
+
+	const user = userEvent.setup();
+	render(<App />);
+
+	await submitColors(user, 'Hex', '#ff0000');
+
+	expect(
+		await screen.findByRole('img', { name: 'Original: #ff0000' })
+	).toBeInTheDocument();
+	expect(
+		screen.queryByRole('img', {
+			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+		})
+	).not.toBeInTheDocument();
 });

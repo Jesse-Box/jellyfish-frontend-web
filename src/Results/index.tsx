@@ -53,7 +53,7 @@ function Results({ response, backgroundColor }: ResultsProps) {
 										<SwatchPair
 											key={index}
 											original={result.original}
-											rgba={result.rgba}
+											translucent={result.translucent}
 										/>
 									))}
 								</div>
