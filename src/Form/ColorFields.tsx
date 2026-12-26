@@ -50,6 +50,7 @@ function ColorFields({
 	onRemove,
 }: ColorFieldsProps) {
 	const errorId = `${idPrefix}-error`;
+	const headingId = `${idPrefix}-heading`;
 	const isInvalid = Boolean(error) || invalid;
 	const hasChannelFaults = invalidChannels.length > 0;
 	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
@@ -100,42 +101,24 @@ function ColorFields({
 			</span>
 		);
 
-	if (!shape || shape.kind !== 'channels') {
-		const singleId = `${idPrefix}-value`;
-		const single = value.channels[0] ?? '';
+	const singleId = `${idPrefix}-value`;
+	const single = value.channels[0] ?? '';
 
-		return (
-			<div className="flex flex-col gap-1">
-				<div className="flex flex-1 items-center gap-2">
-					<Label htmlFor={singleId} className="shrink-0">
-						<span className="sr-only">
-							{shape?.kind === 'hex'
-								? `${colorName} hex ${HEX_MARKER}`
-								: colorName}
-						</span>
-						{numberMarker}
-					</Label>
-					{shape?.kind === 'hex' ? (
-						<InputGroup>
-							<InputGroupAddon>{HEX_MARKER}</InputGroupAddon>
-							<InputGroupInput
-								id={singleId}
-								value={single}
-								onChange={event =>
-									setChannel(0, event.target.value)
-								}
-								onPaste={handlePaste}
-								placeholder={
-									example
-										? example.replace(/^#/, '')
-										: 'ff0000'
-								}
-								aria-invalid={isInvalid}
-								aria-describedby={describedBy}
-							/>
-						</InputGroup>
-					) : (
-						<Input
+	const controls =
+		!shape || shape.kind !== 'channels' ? (
+			<div className="flex flex-1 items-center gap-2">
+				<Label htmlFor={singleId} className="shrink-0">
+					<span className="sr-only">
+						{shape?.kind === 'hex'
+							? `${colorName} hex ${HEX_MARKER}`
+							: colorName}
+					</span>
+					{numberMarker}
+				</Label>
+				{shape?.kind === 'hex' ? (
+					<InputGroup>
+						<InputGroupAddon>{HEX_MARKER}</InputGroupAddon>
+						<InputGroupInput
 							id={singleId}
 							value={single}
 							onChange={event =>
@@ -143,28 +126,31 @@ function ColorFields({
 							}
 							onPaste={handlePaste}
 							placeholder={
-								example
-									? `e.g., ${example}`
-									: 'Choose a color format first'
+								example ? example.replace(/^#/, '') : 'ff0000'
 							}
 							aria-invalid={isInvalid}
 							aria-describedby={describedBy}
 						/>
-					)}
-					{warningIcon}
-					{removeButton}
-				</div>
-				{error && (
-					<p id={errorId} className="text-sm text-destructive">
-						{error}
-					</p>
+					</InputGroup>
+				) : (
+					<Input
+						id={singleId}
+						value={single}
+						onChange={event => setChannel(0, event.target.value)}
+						onPaste={handlePaste}
+						placeholder={
+							example
+								? `e.g., ${example}`
+								: 'Choose a color format first'
+						}
+						aria-invalid={isInvalid}
+						aria-describedby={describedBy}
+					/>
 				)}
+				{warningIcon}
+				{removeButton}
 			</div>
-		);
-	}
-
-	return (
-		<div className="flex flex-col gap-1">
+		) : (
 			<div className="flex flex-1 items-center gap-2">
 				{numberMarker}
 				<div className="flex flex-1 items-center gap-1">
@@ -212,6 +198,18 @@ function ColorFields({
 				{warningIcon}
 				{removeButton}
 			</div>
+		);
+
+	return (
+		<div
+			role="group"
+			aria-labelledby={headingId}
+			className="flex flex-col gap-1"
+		>
+			<h3 id={headingId} className="sr-only">
+				{colorName}
+			</h3>
+			{controls}
 			{error && (
 				<p id={errorId} className="text-sm text-destructive">
 					{error}
