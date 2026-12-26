@@ -229,8 +229,13 @@ branching on which card it sits in, the implementation has gone wrong.
 - **The name is applied as `aria-label` on the input.** There is no `<label>` element and no
   `sr-only` label text for any channel. A `<label>` is a rendered element that screen-reader
   element navigation visits before reaching the input, which then re-announces the same string
-  — the V1 defect. `htmlFor`/`id` pairing is not needed because nothing visible labels these
-  inputs.
+  — the V1 defect.
+- **The single-input branches keep a text-free `<Label htmlFor>`.** For `named`, `hex` and the
+  no-format-chosen state the label wraps the **visible number marker**, and clicking that marker
+  focuses the input — real behaviour, asserted at `src/Form/validationUx.test.tsx:436-443`.
+  Removing the label there would break tested focus behaviour, which is a hard constraint. Keep
+  the element, strip its text: its only child is the `aria-hidden` marker, so it has no
+  accessible name and element navigation has nothing to announce.
 - The glyph's trailing colon is punctuation and need not appear in the name.
 - **`hex` includes its `#` by the same rule** — `Color 2 hex #`. Whether a bare `#` reads as a
   visible label is arguable, but having just decided to satisfy SC 2.5.3 for channels, the
@@ -295,9 +300,18 @@ Required coverage:
   accessibility tree: its colour's `h3`. Concretely: no element with `role="group"` wraps it,
   and no `<label>` element references it. These are the two stops V2 removed, and this is the
   guard against either returning.
-- **No `role="group"` anywhere in the form**, asserted with `queryAllByRole('group')` returning
-  empty — note this will also catch `InputGroupAddon`'s unnamed grouping if that is ever
-  renamed, so scope the query to the form.
+- **No group announces a colour.** Note the literal assertion — `queryAllByRole('group')` is
+  empty — is **not achievable and must not be attempted**. `src/components/ui/input-group.tsx`
+  sets `role="group"` on `InputGroup` at `:13` and on `InputGroupAddon` at `:51`, every channel
+  input is wrapped in an `InputGroup`, and that file is both Ask-first and Out of Scope here.
+  Measured: six surviving groups with `rgb` and two colours — all `InputGroup` wrappers. The
+  addons do not reach the accessibility tree at all, because `ColorFields` passes them
+  `aria-hidden="true"` (`src/Form/ColorFields.tsx`), so they need an `aria-hidden` removal
+  rather than a rename to surface.
+
+  Assert the property that actually matters, in three parts: no group carries a colour's name;
+  each colour's wrapper carries no `role` and no `aria-labelledby`; and every surviving group in
+  the form has an empty accessible name, so none of them can announce a colour.
 - **No `<label>` elements for channel inputs.** Assert the input's accessible name comes from
   `aria-label`: the name is correct *and* `container.querySelectorAll('label')` finds none
   inside a colour's wrapper.
@@ -323,6 +337,12 @@ Required coverage:
 - **`ColorFields` has no background special case**: the background's heading and channel names
   are produced by the same code path. Assert the background's wrapper and a foreground's
   wrapper have structurally identical contents.
+
+  **Resolving a colour's wrapper**: once the `role` is gone the wrapper has no accessible
+  handle, and asserting on its Tailwind class is a **Never**. Resolve it from the heading
+  instead — `colorHeading(name).parentElement` — which is true by construction and keeps the
+  query rooted in an accessible lookup. This is the first wall an implementer hits, and the
+  obvious wrong answer is forbidden.
 - **Tab order is unchanged**: from the format selector, assert the full forward sequence
   through the background and foreground inputs to the add button. This is the regression guard
   for the whole module and the one test that must not be loosened.
@@ -380,7 +400,8 @@ meaning, and the reasoning for the naming decision goes in the commit body.
    channels, its warning icon and its error text, headed by a visually hidden heading. No
    `role="group"` anywhere in the form.
 2. Each colour, background included, has a visually hidden `h3` naming it — `Color`,
-   `Color 1`, `Color 2`, … — and that heading is what names its group.
+   `Color 1`, `Color 2`, … — and that heading is the colour's **sole** identity layer: nothing
+   points at it with `aria-labelledby` and its wrapper carries no `role`.
 3. Every channel input's accessible name reads `<colour> channel <label> <shortLabel>` and
    contains its visible glyph, for every format; `hex` contains its `#`. The name is carried by
    `aria-label`; no channel has a `<label>` element.
