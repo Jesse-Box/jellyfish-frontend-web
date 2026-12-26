@@ -188,7 +188,7 @@ export function channelLabel(
 	colorName: string,
 	definition: ChannelDefinition
 ): string {
-	return `${colorName} channel ${definition.label}`;
+	return `${colorName} channel ${definition.label} ${definition.shortLabel}`;
 }
 
 export function assembleColor(

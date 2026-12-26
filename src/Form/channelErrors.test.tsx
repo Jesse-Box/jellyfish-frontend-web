@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../App';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 import type { ColorError } from '../api/types';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
@@ -32,9 +33,14 @@ function renderForm() {
 	};
 }
 
+const shortLabelFor = (label: string) =>
+	Object.values(COLOR_FORMAT_SHAPES)
+		.flatMap(shape => shape.channels)
+		.find(definition => definition.label === label)?.shortLabel ?? '';
+
 const channel = (colorName: string, label: string) =>
 	screen.getByRole('textbox', {
-		name: `${colorName} channel ${label}`,
+		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
 	});
 
 const singleFieldName = (colorName: string) => (name: string) =>
