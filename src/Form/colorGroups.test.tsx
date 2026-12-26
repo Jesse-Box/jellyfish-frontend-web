@@ -27,7 +27,18 @@ function renderForm() {
 	};
 }
 
-const colorGroup = (name: string) => screen.getByRole('group', { name });
+const colorHeading = (name: string) =>
+	screen.getByRole('heading', { level: 3, name });
+
+const colorSection = (name: string) => {
+	const wrapper = colorHeading(name).parentElement;
+
+	if (!wrapper) {
+		throw new Error(`The heading ${name} has no wrapper element`);
+	}
+
+	return wrapper;
+};
 
 const submit = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -46,26 +57,98 @@ async function addForegrounds(user: UserEvent, count: number) {
 	}
 }
 
-it('exposes one named group per colour, background included', async () => {
+it('exposes one headed section per colour, background included', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 	await addForegrounds(user, 3);
 
-	expect(colorGroup('Color')).toBeInTheDocument();
-	expect(colorGroup('Color 1')).toBeInTheDocument();
-	expect(colorGroup('Color 2')).toBeInTheDocument();
-	expect(colorGroup('Color 3')).toBeInTheDocument();
-	expect(screen.getAllByRole('group', { name: 'Color' })).toHaveLength(1);
+	for (const name of ['Color', 'Color 1', 'Color 2', 'Color 3']) {
+		expect(screen.getAllByRole('heading', { level: 3, name })).toHaveLength(
+			1
+		);
+		expect(
+			within(colorSection(name)).getByRole('textbox', {
+				name: `${name} channel red R`,
+			})
+		).toBeInTheDocument();
+	}
 });
 
-it('puts each colour own channels and remove button inside its own group', async () => {
+it('reaches a channel input one heading below its card heading', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'OKLCH');
+	await addForegrounds(user, 2);
+
+	const input = screen.getByRole('textbox', {
+		name: 'Color 2 channel lightness L',
+	});
+
+	expect(input.closest('[role="row"], [role="gridcell"]')).toBeNull();
+
+	for (const group of screen.queryAllByRole('group')) {
+		expect(group).toHaveAccessibleName('');
+	}
+
+	expect(input.closest('label')).toBeNull();
+	expect(document.querySelector(`label[for="${input.id}"]`)).toBeNull();
+	expect(input).toHaveAttribute('aria-label', 'Color 2 channel lightness L');
+	expect(input).toHaveAccessibleName('Color 2 channel lightness L');
+
+	const section = colorSection('Color 2');
+
+	expect(section).not.toHaveAttribute('role');
+	expect(section).not.toHaveAttribute('aria-labelledby');
+	expect(section).toContainElement(input);
+});
+
+it('leaves no colour named by a role=group anywhere in the form', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await addForegrounds(user, 3);
+
+	for (const name of ['Color', 'Color 1', 'Color 2', 'Color 3']) {
+		expect(screen.queryAllByRole('group', { name })).toHaveLength(0);
+		expect(colorSection(name)).not.toHaveAttribute('role');
+	}
+
+	for (const group of screen.queryAllByRole('group')) {
+		expect(group).toHaveAccessibleName('');
+	}
+});
+
+it('labels every channel by attribute, with no label element in the section', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 	await addForegrounds(user, 2);
 
-	const second = within(colorGroup('Color 2'));
+	for (const name of ['Color', 'Color 1', 'Color 2']) {
+		const section = colorSection(name);
+
+		expect(section.querySelectorAll('label')).toHaveLength(0);
+
+		for (const definition of COLOR_FORMAT_SHAPES.rgb.channels) {
+			const expected = `${name} channel ${definition.label} ${definition.shortLabel}`;
+			const input = within(section).getByRole('textbox', {
+				name: expected,
+			});
+
+			expect(input).toHaveAttribute('aria-label', expected);
+			expect(input).toHaveAccessibleName(expected);
+		}
+	}
+});
+
+it('puts each colour own channels and remove button inside its own section', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await addForegrounds(user, 2);
+
+	const second = within(colorSection('Color 2'));
 
 	expect(
 		second.getByRole('textbox', { name: 'Color 2 channel red R' })
@@ -88,7 +171,7 @@ it('puts each colour own channels and remove button inside its own group', async
 	).not.toBeInTheDocument();
 });
 
-it('keeps the error text and the warning inside the colour group', async () => {
+it('keeps the error text and the warning inside the colour section', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
@@ -96,18 +179,18 @@ it('keeps the error text and the warning inside the colour group', async () => {
 
 	await waitFor(() =>
 		expect(
-			within(colorGroup('Color 1')).getByText(
+			within(colorSection('Color 1')).getByText(
 				'Please enter a color value!'
 			)
 		).toBeInTheDocument()
 	);
 	expect(
-		within(colorGroup('Color 1')).getByRole('textbox', {
+		within(colorSection('Color 1')).getByRole('textbox', {
 			name: 'Color 1 channel red R',
 		})
 	).toBeInvalid();
 
-	const warning = colorGroup('Color 1').querySelector('svg');
+	const warning = colorSection('Color 1').querySelector('svg');
 
 	expect(warning).not.toBeNull();
 	expect(warning).toHaveAttribute('aria-hidden', 'true');
@@ -136,20 +219,25 @@ it('gives each colour a level three heading under the card headings', async () =
 	]);
 });
 
-it('names the group from the heading rather than a duplicated label', async () => {
+it('announces each colour name once, as a heading and nowhere else', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
+	await addForegrounds(user, 3);
 
-	const group = colorGroup('Color 1');
-	const heading = screen.getByRole('heading', {
-		level: 3,
-		name: 'Color 1',
-	});
+	for (const name of ['Color', 'Color 1', 'Color 2', 'Color 3']) {
+		expect(screen.getAllByRole('heading', { level: 3, name })).toHaveLength(
+			1
+		);
 
-	expect(group).toHaveAccessibleName('Color 1');
-	expect(group).toContainElement(heading);
-	expect(group).not.toHaveAttribute('aria-label');
+		const carriers = Array.from(
+			document.querySelectorAll(`[aria-label="${name}"]`)
+		);
+
+		expect(carriers).toHaveLength(0);
+
+		expect(colorSection(name)).toContainElement(colorHeading(name));
+	}
 });
 
 it.each(
@@ -235,7 +323,7 @@ it('shares no accessible name between two controls in the form', async () => {
 	}
 });
 
-it('builds the background group from the same code path as a foreground', async () => {
+it('builds the background section from the same code path as a foreground', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
@@ -245,15 +333,15 @@ it('builds the background group from the same code path as a foreground', async 
 			element => element.tagName
 		);
 
-	expect(shapeOf(colorGroup('Color'))).toEqual(
-		shapeOf(colorGroup('Color 1'))
+	expect(shapeOf(colorSection('Color'))).toEqual(
+		shapeOf(colorSection('Color 1'))
 	);
 
 	expect(
-		within(colorGroup('Color')).getByRole('heading', { level: 3 })
+		within(colorSection('Color')).getByRole('heading', { level: 3 })
 	).toHaveTextContent('Color');
 	expect(
-		within(colorGroup('Color')).getByRole('textbox', {
+		within(colorSection('Color')).getByRole('textbox', {
 			name: 'Color channel red R',
 		})
 	).toBeInTheDocument();
@@ -295,7 +383,7 @@ it('leaves the tab order through the colours unchanged', async () => {
 	expect(document.body).toHaveFocus();
 });
 
-it('adds no tabindex and no grid roles to the colour groups', async () => {
+it('adds no tabindex and no grid roles to the colour sections', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
@@ -344,32 +432,32 @@ it('names the foreground alert entry by the shortened colour name', async () => 
 		'Color 2: Invalid foregroundColor format: burgundy'
 	);
 	expect(alert).not.toHaveTextContent('Color 1:');
-	expect(colorGroup('Color 2')).toBeInTheDocument();
+	expect(colorSection('Color 2')).toBeInTheDocument();
 });
 
-it('groups a colour in every format and before a format is chosen', async () => {
+it('heads a colour in every format and before a format is chosen', async () => {
 	const { user } = renderForm();
 
-	expect(colorGroup('Color')).toBeInTheDocument();
-	expect(colorGroup('Color 1')).toBeInTheDocument();
+	expect(colorSection('Color')).toBeInTheDocument();
+	expect(colorSection('Color 1')).toBeInTheDocument();
 
 	for (const format of Object.keys(COLOR_FORMAT_SHAPES) as ColorFormat[]) {
 		await chooseFormat(user, COLOR_FORMAT_LABELS[format]);
 
-		expect(colorGroup('Color')).toBeInTheDocument();
-		expect(colorGroup('Color 1')).toBeInTheDocument();
+		expect(colorSection('Color')).toBeInTheDocument();
+		expect(colorSection('Color 1')).toBeInTheDocument();
 		expect(
-			within(colorGroup('Color 1')).getByRole('heading', { level: 3 })
+			within(colorSection('Color 1')).getByRole('heading', { level: 3 })
 		).toHaveTextContent('Color 1');
 	}
 });
 
-it('groups and heads a lone foreground colour that has no remove button', async () => {
+it('heads a lone foreground colour that has no remove button', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 
-	const only = within(colorGroup('Color 1'));
+	const only = within(colorSection('Color 1'));
 
 	expect(only.getByRole('heading', { level: 3 })).toHaveTextContent(
 		'Color 1'

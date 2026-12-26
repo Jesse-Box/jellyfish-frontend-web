@@ -107,19 +107,17 @@ function ColorFields({
 	const controls =
 		!shape || shape.kind !== 'channels' ? (
 			<div className="flex flex-1 items-center gap-2">
-				<Label htmlFor={singleId} className="shrink-0">
-					<span className="sr-only">
-						{shape?.kind === 'hex'
-							? `${colorName} hex ${HEX_MARKER}`
-							: colorName}
-					</span>
-					{numberMarker}
-				</Label>
+				{numberMarker && (
+					<Label htmlFor={singleId} className="shrink-0">
+						{numberMarker}
+					</Label>
+				)}
 				{shape?.kind === 'hex' ? (
 					<InputGroup>
 						<InputGroupAddon>{HEX_MARKER}</InputGroupAddon>
 						<InputGroupInput
 							id={singleId}
+							aria-label={`${colorName} hex ${HEX_MARKER}`}
 							value={single}
 							onChange={event =>
 								setChannel(0, event.target.value)
@@ -135,6 +133,7 @@ function ColorFields({
 				) : (
 					<Input
 						id={singleId}
+						aria-label={colorName}
 						value={single}
 						onChange={event => setChannel(0, event.target.value)}
 						onPaste={handlePaste}
@@ -162,15 +161,16 @@ function ColorFields({
 
 						return (
 							<div key={definition.key} className="flex-1">
-								<Label htmlFor={channelId} className="sr-only">
-									{channelLabel(colorName, definition)}
-								</Label>
 								<InputGroup>
 									<InputGroupAddon aria-hidden="true">
 										{channelMarker(definition)}
 									</InputGroupAddon>
 									<InputGroupInput
 										id={channelId}
+										aria-label={channelLabel(
+											colorName,
+											definition
+										)}
 										inputMode="decimal"
 										value={value.channels[index] ?? ''}
 										onChange={event =>
@@ -201,11 +201,7 @@ function ColorFields({
 		);
 
 	return (
-		<div
-			role="group"
-			aria-labelledby={headingId}
-			className="flex flex-col gap-1"
-		>
+		<div className="flex flex-col gap-1">
 			<h3 id={headingId} className="sr-only">
 				{colorName}
 			</h3>
