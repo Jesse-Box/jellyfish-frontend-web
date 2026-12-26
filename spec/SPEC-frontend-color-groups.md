@@ -1,7 +1,8 @@
-# Spec: frontend-color-groups — V1
+# Spec: frontend-color-groups — V2
 
 Module id: `frontend-color-groups` (see `capability-map-keyboard-access.md`)
 Status: approved
+Revised: V2 after VoiceOver testing of the V1 implementation — see *Revision: what V1 got wrong*
 Depends on: nothing. First in the build order.
 Related: `SPEC-frontend-structured-input.md` (which created the channel inputs this groups),
 `SPEC-frontend-channel-errors.md` (whose per-channel `aria-invalid` must keep working)
@@ -11,11 +12,51 @@ Related: `SPEC-frontend-structured-input.md` (which created the channel inputs t
 Make each colour in the form perceivable as one named thing rather than a run of loose inputs,
 and make it reachable by navigation a screen reader already provides.
 
-**Success looks like:** a screen reader entering the foreground list announces "Color 2, group"
-before its channels rather than three unrelated edit boxes; and pressing the heading key
-reaches each colour directly.
+**Success looks like:** a screen reader reaches any channel input in **two** steps from its
+card heading, and the heading key jumps directly between colours.
 
 No keyboard behaviour changes in this module. Tab order, arrow keys and focus are untouched.
+
+## Revision: what V1 got wrong
+
+V1 shipped to `feat/color-groups` and was driven with VoiceOver. It made each colour findable
+but **cost four steps to reach a single channel input**, because three layers named the same
+thing. Measured, not predicted — the operator's trace for `colorFormat: "oklch"`:
+
+| # | VoiceOver announced | Source |
+|---|---|---|
+| 1 | "Heading level 2, Background color" | `src/Form/index.tsx:393-395` |
+| 2 | "Color, group" | the `role="group"`, named via `aria-labelledby` |
+| 3 | "Heading level 3, Color" | the `sr-only` `h3` |
+| 4 | "Color channel lightness, L" | the `sr-only` `<label>` element |
+| 5 | "Color channel L 0-1, edit text" | the input, named by that label, plus its placeholder |
+
+**Two of the five announcements carried no information.** Stops 2 and 3 are the same string,
+because `aria-labelledby` points the group at the heading, so the name is announced once as the
+group boundary and again when element navigation reaches the heading itself. Stops 4 and 5 are
+also the same string, because an `sr-only` `<label>` is a rendered element that gets visited
+before the input re-announces its text as the accessible name.
+
+V2 removes both redundancies:
+
+1. **Channel inputs carry `aria-label`, not an `sr-only` `<label>` element.** Identical
+   accessible name; an attribute is not an element, so there is nothing to visit. No visual
+   label existed, so no click target is lost.
+2. **`role="group"` is dropped. The heading is the sole identity layer.** A heading is a jump
+   target and a group is not — the asymmetry that put the heading in V1 in the first place — so
+   when only one can survive, the heading is the one that earns its stop.
+
+**Two steps, down from four.** The background keeps its colour layer, so `ColorFields` keeps
+its single render path.
+
+This does not conflict with `capability-map-keyboard-access.md`. The per-colour wrapper `<div>`
+survives in V2; `frontend-grid-navigation` hangs a roving tab stop on that element regardless of
+what role it carries, and the map's leading candidate — a roving tabindex without grid roles —
+never needed the `group` role. Removing it narrows nothing.
+
+**The module id does not change**, per the convention that ids are chosen once and never
+renamed mid-initiative. `frontend-color-groups` now delivers its grouping through headings
+rather than through the `group` role; the capability is the same.
 
 ## Assumptions
 
@@ -27,6 +68,8 @@ Stated so they can be corrected before the build rather than after:
    screen reader has a quick-navigation key for groups** — JAWS, NVDA and VoiceOver ship keys
    for headings, form controls, edit boxes, buttons, landmarks, lists and tables, and none for
    groupings. So grouping markup on its own makes each colour describable but not jumpable.
+   V2 acts on this: the group role was costing a step and buying no navigation, so it is gone
+   and the heading does the whole job.
 2. **A visually hidden heading per colour is how this module makes them jumpable.**
    It is the cheapest markup-only mechanism that produces a real jump target, it needs no
    JavaScript, and heading navigation is the single most used way AT users find things on a
@@ -138,19 +181,20 @@ one-line change to `colorName` at `src/Form/index.tsx:444` and the tests that na
 
 ## Behaviour
 
-### Each colour is a named group
+### Each colour is a named section
 
 Every `ColorFields` instance — the background colour and each foreground colour — wraps its
-controls in a group carrying an accessible name.
+controls in one `<div>` headed by a visually hidden heading that names the colour.
 
-- The group is `role="group"`, **not** `role="row"` and not inside a `role="grid"`. Grid roles
-  make a keyboard promise this module does not keep; they belong with
-  `frontend-grid-navigation`.
-- The group's name comes from a heading via `aria-labelledby`, so one element serves both the
-  name and the jump target. No name is duplicated into an `aria-label`.
-- The group is **not focusable**. No `tabindex` on it in this module.
-- The error `<p>` and the warning icon stay inside the group, so a user who lands on the group
-  has the error within it.
+- **No `role="group"`.** V1 had one; it announced a boundary, duplicated the heading's name and
+  cost a step. See *Revision*.
+- **No `role="row"`, `role="gridcell"` and no `role="grid"`.** Those make a keyboard promise
+  this module does not keep; they belong with `frontend-grid-navigation`.
+- The wrapper is **not focusable**. No `tabindex` on it in this module.
+- The wrapper element itself stays, unstyled semantically, because
+  `frontend-grid-navigation` attaches to it.
+- The error `<p>` and the warning icon stay inside the wrapper, under the heading, so they
+  belong to the colour in document order.
 
 ### A visually hidden heading per colour
 
@@ -159,7 +203,8 @@ controls in a group carrying an accessible name.
   foregrounds.
 - Visually hidden with the project's existing `sr-only`, not `aria-hidden`, not
   `display: none` — it must stay in the accessibility tree and the heading list.
-- It is the `aria-labelledby` target for its group.
+- It is the **only** thing naming the colour. Nothing points at it with `aria-labelledby` —
+  that is what caused the double announcement in V1.
 
 The resulting heading list reads `Color Format` / `Background Color` / `Color` /
 `Foreground Colors` / `Color 1` / `Color 2` / `Color 3` — each card followed by its colours,
@@ -168,17 +213,24 @@ rather than a repetition of the card title.
 ### The background colour
 
 Rendered through the same `ColorFields` as every foreground colour
-(`src/Form/index.tsx:442-467`) and treated identically: its own `sr-only` `h3` reading `Color`,
-its own `role="group"` named by that heading, and channel names built by the same rule.
+(`src/Form/index.tsx:442-467`) and treated identically: its own `sr-only` `h3` reading `Color`
+and channel names built by the same rule.
+
+Keeping it uniform is an operator decision taken with the cost visible: dropping the colour
+layer here would get the background to one step instead of two, because its card is already
+titled "Background Color". Uniformity and the single render path were judged worth the step.
 
 **No background-specific prop, and no conditional render path.** If `ColorFields` ends up
 branching on which card it sits in, the implementation has gone wrong.
 
 ### Channel naming
 
-- `channelLabel` takes the channel definition rather than just its label string, so it can
-  compose `<colour> channel <label> <shortLabel>`. Its current signature is
-  `(colorName: string, label: string)` at `src/api/channels.ts:187-189`.
+- `channelLabel` composes `<colour> channel <label> <shortLabel>` from the channel definition.
+- **The name is applied as `aria-label` on the input.** There is no `<label>` element and no
+  `sr-only` label text for any channel. A `<label>` is a rendered element that screen-reader
+  element navigation visits before reaching the input, which then re-announces the same string
+  — the V1 defect. `htmlFor`/`id` pairing is not needed because nothing visible labels these
+  inputs.
 - The glyph's trailing colon is punctuation and need not appear in the name.
 - **`hex` includes its `#` by the same rule** — `Color 2 hex #`. Whether a bare `#` reads as a
   visible label is arguable, but having just decided to satisfy SC 2.5.3 for channels, the
@@ -238,19 +290,26 @@ class.
 
 Required coverage:
 
-- **Grouping**: each foreground colour and the background expose a `group` whose accessible
-  name is the colour's name. Assert via `getByRole('group', { name: 'Color 2' })` and
-  `getByRole('group', { name: 'Color' })` — note `name` matching must be exact here, or
-  `'Color'` also matches `'Color 1'`.
+- **Step count — the test that states V2's whole point.** For a channel input, assert that
+  between its card's `h2` and the input there is exactly **one** intervening element in the
+  accessibility tree: its colour's `h3`. Concretely: no element with `role="group"` wraps it,
+  and no `<label>` element references it. These are the two stops V2 removed, and this is the
+  guard against either returning.
+- **No `role="group"` anywhere in the form**, asserted with `queryAllByRole('group')` returning
+  empty — note this will also catch `InputGroupAddon`'s unnamed grouping if that is ever
+  renamed, so scope the query to the form.
+- **No `<label>` elements for channel inputs.** Assert the input's accessible name comes from
+  `aria-label`: the name is correct *and* `container.querySelectorAll('label')` finds none
+  inside a colour's wrapper.
 - **The group contains its own controls**: scope with `within(...)` and assert the three
   channels and the remove button are inside the right group — this is what proves the
   relationship rather than the mere presence of a wrapper.
 - **Heading per colour**: `getAllByRole('heading', { level: 3 })` returns one per colour
   including the background — so with three foreground colours, four — named `Color`,
   `Color 1`…`Color 3`. Both card `h2`s are still there and still level 2.
-- **The heading names the group**: the group's accessible name resolves from the heading, so
-  removing the heading would unname the group. Assert the name, not the `aria-labelledby`
-  attribute.
+- **The heading is the colour's only identity**: with three foreground colours, each colour's
+  name appears exactly once as a heading, and no non-heading element in the form carries that
+  bare name. This is what pins the V1 double announcement as fixed.
 - **SC 2.5.3**: each channel input's accessible name contains its visible `shortLabel`, and
   `hex` contains its `#`. Drive it from `COLOR_FORMAT_SHAPES` so every format is covered, not
   just `rgb` — `lab` is the one that catches a case-sensitivity mistake, since its `shortLabel`s
@@ -261,9 +320,9 @@ Required coverage:
 - **Names are unique**: collect every input's accessible name in a form with three foreground
   colours and assert no duplicates — this is the test that catches the background's `Color`
   colliding with a foreground's `Color 1` if either rule drifts.
-- **`ColorFields` has no background special case**: the background's group, heading and channel
-  names are produced by the same code path. Assert the background group and a foreground group
-  have structurally identical contents.
+- **`ColorFields` has no background special case**: the background's heading and channel names
+  are produced by the same code path. Assert the background's wrapper and a foreground's
+  wrapper have structurally identical contents.
 - **Tab order is unchanged**: from the format selector, assert the full forward sequence
   through the background and foreground inputs to the add button. This is the regression guard
   for the whole module and the one test that must not be loosened.
@@ -306,6 +365,9 @@ meaning, and the reasoning for the naming decision goes in the commit body.
 - Open, merge, or close a pull request.
 - Add `role="grid"`, `role="row"` or `role="gridcell"` — those belong to
   `frontend-grid-navigation`.
+- Re-add `role="group"`, a `<fieldset>`, or an `sr-only` `<label>` for a channel. V2 removed all
+  three because each cost a screen-reader step without buying navigation. Re-adding one
+  reintroduces the measured defect.
 - Add arrow-key handling, roving `tabindex`, or any composite from
   `@base-ui/react/internals/composite`.
 - Use `any`, `@ts-ignore` or `@ts-expect-error`.
@@ -314,12 +376,15 @@ meaning, and the reasoning for the naming decision goes in the commit body.
 
 ## Success Criteria
 
-1. Every colour in the form — background and each foreground — exposes one named `group`
-   containing its channels, its warning icon and its error text.
+1. Every colour in the form — background and each foreground — is one wrapper containing its
+   channels, its warning icon and its error text, headed by a visually hidden heading. No
+   `role="group"` anywhere in the form.
 2. Each colour, background included, has a visually hidden `h3` naming it — `Color`,
    `Color 1`, `Color 2`, … — and that heading is what names its group.
 3. Every channel input's accessible name reads `<colour> channel <label> <shortLabel>` and
-   contains its visible glyph, for every format; `hex` contains its `#`.
+   contains its visible glyph, for every format; `hex` contains its `#`. The name is carried by
+   `aria-label`; no channel has a `<label>` element.
+   
 4. No two controls in the form share an accessible name.
 5. Tab order, focus behaviour and tab-stop count are unchanged, asserted as a sequence.
 6. Per-channel `aria-invalid` and `aria-describedby` behaviour is unchanged, and backend
@@ -345,21 +410,24 @@ meaning, and the reasoning for the naming decision goes in the commit body.
   ten landmarks in a form, which is landmark pollution, flags in automated audits, and
   degrades the landmark list it borrows from. A heading costs nothing and the heading list is
   already the most used navigation mechanism.
-- **`<fieldset>` + `<legend>`.** The native spelling, and it would work. `role="group"` on the
-  existing wrapper is chosen instead because `<fieldset>` brings default styling that fights
-  Tailwind, and because `frontend-grid-navigation` may need to change this element's role to
-  `row` — which would override a `<fieldset>`'s native semantics anyway and leave a misleading
-  element name in the markup.
+- **`<fieldset>` + `<legend>`, or any `role="group"`.** Tried in V1 and removed in V2. It
+  announces a boundary, which sounds useful, but it is not a jump target in any screen reader,
+  it duplicated the heading's name, and it cost a navigation step. `<fieldset>` additionally
+  brings default styling that fights Tailwind. The heading delivers the same association at
+  lower cost.
 - **Shortening the channel name to `"R red"`.** Rejected under *The naming decision*.
 - **Keeping `Foreground color N`.** The card title already supplies "Foreground", and the
   phrase was repeated into every channel name.
 
 ## Open Questions
 
-1. **Is `role="group"` announced on entry by VoiceOver specifically?** JAWS and NVDA announce
-   group boundaries reliably. VoiceOver's behaviour with `role="group"` is less consistent and
-   has not been tested here. If it proves silent, `<fieldset>` is the fallback — which is why
-   the group wrapper should be one element in one place, cheap to re-spell.
-2. **Does `Color` versus `Color 1` hold up in the flat forms list?** Accepted as a trade under
-   *The naming decision*, but it is the one choice here most likely to be revisited after real
-   use. Reverting is a one-line change.
+1. **Does `Color` versus `Color 1` hold up in the flat forms list?** Accepted as a trade under
+   *The naming decision*, and untouched by V2. Reverting is a one-line change to `colorName` at
+   `src/Form/index.tsx:444`.
+
+## Answered
+
+- **Is `role="group"` announced on entry by VoiceOver?** V1's open question. **Yes** — the
+  operator's trace shows "Color, group" as its own stop. That answer is precisely why V2 removes
+  it: it is announced, it is not jumpable, and it duplicated the heading. The question was asked
+  expecting silence to be the risk; verbosity was.

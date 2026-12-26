@@ -9,7 +9,7 @@ half is neither.
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
-| `frontend-color-groups` | Each colour announces as a named group, reachable by the navigation screen readers already provide. No keyboard behaviour changes. | — |
+| `frontend-color-groups` | Each colour is a named, heading-addressable section, reachable by the navigation screen readers already provide. No keyboard behaviour changes. | — |
 | `frontend-grid-navigation` | Roving tabindex and arrow-key movement over the foreground list, for keyboard, switch and voice users. | `frontend-color-groups` |
 
 `frontend-color-groups` is **approved** and specified in `SPEC-frontend-color-groups.md`.
@@ -21,10 +21,15 @@ write that spec speculatively.
 **Build order:** `frontend-color-groups` -> `frontend-grid-navigation`
 
 The dependency is structural, not stylistic. The navigation module attaches to the per-colour
-elements the grouping module introduces — and whichever way it goes, it needs them to exist
-first. A roving tabindex hangs its tab stop on them as they are; grid semantics re-spell
-`role="group"` as `role="row"` on an element that already exists with a name already wired.
+wrapper elements the grouping module introduces — and whichever way it goes, it needs them to
+exist first. A roving tabindex hangs its tab stop on them as they are; grid semantics add
+`role="row"` to an element that already exists with its name already supplied by a heading.
 Building navigation first means inventing those elements twice.
+
+**V2 of `frontend-color-groups` removed `role="group"`** after VoiceOver testing showed it cost
+a navigation step while buying no jump target. The wrapper `<div>` remains, so nothing this
+module needs was lost — and the roving-tabindex-without-grid-roles path never wanted a role on
+that element anyway.
 
 Splitting here is also what keeps the first module honest: `frontend-color-groups` makes no
 keyboard promise, so it can ship while the keyboard model is still being argued.
