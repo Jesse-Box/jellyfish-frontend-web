@@ -41,12 +41,22 @@ the rest carry `tabindex="-1"`.
 | `ArrowDown` / `ArrowUp` | a heading | next / previous colour's heading. Does not wrap |
 | `Home` / `End` | a heading | first / last colour |
 | `Tab` | a heading | that colour's first channel input |
-| `Tab` | the last control in a colour | **out of the list entirely**, to the add button |
-| `Shift+Tab` | a colour's first input | back to its heading |
+| `Tab` | the last control in a colour | the next colour's first input — its heading is skipped, being `tabindex="-1"` |
+| `Tab` | the last control in the last colour | out of the list, to the add button |
+| `Shift+Tab` | a colour's first input | the previous tabbable control in DOM order |
 
-**Tab from inside a colour leaves the list.** It does not advance to the next colour's heading.
-That is what keeps the cost at one stop rather than one per colour, and it is the correction
-the operator's earlier model needed.
+**The roving tabindex is what caps the cost — not any special Tab behaviour.** Exactly one
+heading is tabbable at a time, so the list gains one stop however many colours it holds. Tab
+otherwise behaves as it does today: it walks into the next colour's inputs, skipping that
+colour's `tabindex="-1"` heading.
+
+An earlier draft of this spec claimed Tab from any colour's last control should leave the list
+entirely. **That was wrong and is retracted.** It would make colours 2..N Tab-unreachable, so
+the total would be constant rather than today + 1, contradicting Success Criterion 3 — and more
+importantly it would strand a keyboard user who only knows Tab, which is the opposite of this
+module's purpose. The arrows are the fast path; Tab is unchanged. Nothing about today's
+behaviour gets worse, and that is deliberate: the operator specifically noted that Tab currently
+lands straight in a colour's first input.
 
 **No key is bound inside a text input.** Arrow keys in the channel inputs behave exactly as they
 do today. This module adds no handler to any input, which is why the caret guard that dominated
@@ -57,7 +67,11 @@ the grid spike does not apply here at all.
 Today each foreground colour renders two separate things: a visible `aria-hidden` numeral and a
 visually hidden `h3` carrying the colour's name. **They merge into one element.**
 
-- The `h3` renders as the visible circled numeral for a foreground colour.
+- The `h3` renders as the visible circled numeral for a foreground colour, and is wrapped as a
+  `CompositeItem` **only in that branch** — `ColorFields` already tests `marker === undefined`,
+  so this reuses an existing conditional rather than adding one. Rendering `CompositeItem` with
+  `tag="h3"` produces the `h3` itself rather than an extra element, so the structural identity
+  that `src/Form/colorGroups.test.tsx:393` asserts still holds.
 - Its accessible name stays the full colour name — `Color 2` — supplied by an `sr-only` child,
   with the numeral itself `aria-hidden`.
 - **The numeral sits in a circle** carrying `bg-secondary` / `text-secondary-foreground`, the
@@ -109,8 +123,12 @@ not a trick: `CompositeListContext`'s default value is inert by design
 "Items can render without a list ... so the defaults keep them inert: registrations are dropped
 and guesses stay unresolved."
 
-So `ColorFields` keeps **one render path** and needs no background-specific prop, which the
-existing test at `src/Form/colorGroups.test.tsx:393` requires.
+`ColorFields` therefore needs **no background-specific prop** and stays one component with one
+structure; the conditional it uses is the `marker` one that already exists.
+
+**The background must not get its own single-item `CompositeRoot`.** A composite containing one
+item makes that item `tabindex="0"`, which would turn the background heading into a tab stop and
+break Success Criterion 7 — a second extra stop, for a card with nothing to navigate between.
 
 ### What must not change
 
@@ -167,8 +185,9 @@ Required coverage:
   colour's channels → remove → add → submit → clear. Then repeat with **five** colours and
   assert the count grew by the inputs only, not by headings. This is the test that states the
   module's whole point, and the one that would have failed the operator's earlier model.
-- **Tab from inside a colour leaves the list**, landing on the add button rather than the next
-  heading.
+- **Tab walks colour to colour as today**: from colour 1's remove button the next stop is
+  colour 2's first channel, not its heading. From the last colour's remove button, the add
+  button.
 - **Arrows move between headings**, do not wrap at either end, and `Home`/`End` reach the first
   and last colour.
 - **Roving tabindex is real**: exactly one heading has `tabindex="0"` at any moment and the rest
@@ -234,7 +253,8 @@ Match the existing components. Annotate props; no `any`. No code comments.
 
 1. One Tab reaches the colour list; arrows move between colours; the next Tab enters the
    focused colour's inputs.
-2. Tab from inside a colour leaves the list entirely.
+2. Tab from a colour's last control reaches the next colour's first input, skipping its
+   heading; from the last colour it leaves the list.
 3. The list costs exactly one extra tab stop at three colours **and at five** — asserted at
    both.
 4. Exactly one heading carries `tabindex="0"` at any moment.
