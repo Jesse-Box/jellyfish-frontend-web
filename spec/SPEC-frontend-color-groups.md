@@ -1,8 +1,9 @@
-# Spec: frontend-color-groups — V2
+# Spec: frontend-color-groups — V3
 
 Module id: `frontend-color-groups` (see `capability-map-keyboard-access.md`)
 Status: approved
-Revised: V2 after VoiceOver testing of the V1 implementation — see *Revision: what V1 got wrong*
+Revised: V2 after VoiceOver testing of V1, V3 after VoiceOver testing of V2 — see
+*Revision: what V1 got wrong* and *Revision: what V2 got wrong*
 Depends on: nothing. First in the build order.
 Related: `SPEC-frontend-structured-input.md` (which created the channel inputs this groups),
 `SPEC-frontend-channel-errors.md` (whose per-channel `aria-invalid` must keep working)
@@ -63,6 +64,40 @@ never needed the `group` role. Removing it narrows nothing.
 renamed mid-initiative. `frontend-color-groups` now delivers its grouping through headings
 rather than through the `group` role; the capability is the same.
 
+## Revision: what V2 got wrong
+
+V2 reached two steps and the operator confirmed it. Driving it further surfaced three things,
+one a genuine bug.
+
+**1. The `hex` addon was never `aria-hidden`, so VoiceOver stops on it and says "hash".**
+
+```
+oklch:  1. "heading level 3, color"      hex:  1. "heading level 3, color"
+        2. "color channel lightness L,         2. "hash"              <- extra stop
+            edit text"                         3. "color hex number, edit text"
+```
+
+The channel addon carries `aria-hidden="true"`; the `hex` addon never has. **This predates
+this branch** — `main` has the same gap. Our work did not introduce it, it exposed it by
+quieting everything around it. It bites harder than a stray text node because
+`InputGroupAddon` itself sets `role="group"` (`src/components/ui/input-group.tsx:51`), so an
+unhidden addon puts a group *containing text* into the accessibility tree. One attribute fixes
+it, and it also removes one of the surviving unnamed groups.
+
+**2. The trailing glyph in the accessible name is read aloud as a word.** `Color 2 channel
+lightness L` is spoken "…lightness L", and `Color 2 hex #` is spoken "color hex number" —
+VoiceOver pronounces `#`. Operator decision: drop it. See *The naming decision*.
+
+**3. The visible channel marker does not need its colon.** `channelMarker` returns
+`"L:"`; it becomes `"L"`. Purely visual, no accessibility effect.
+
+Resulting announcements, two steps and no glyph:
+
+```
+oklch:  "heading level 3, color" -> "Color 2 channel lightness, edit text"
+hex:    "heading level 3, color" -> "Color 2 hex, edit text"
+```
+
 ## Assumptions
 
 Stated so they can be corrected before the build rather than after:
@@ -121,8 +156,11 @@ foreground colour.
 |---|---|
 | Foreground heading and group | `Color 1`, `Color 2`, … |
 | Background heading and group | `Color` |
-| Channel input | `<colour> channel <label> <shortLabel>` — `Color 2 channel lightness L` |
+| Channel input | `<colour> channel <label>` — `Color 2 channel lightness` |
+| `hex` input | `<colour> hex` — `Color 2 hex` |
+| `named` / no-format input | the colour alone — `Color 2` |
 | Remove button | `Remove Color 2` |
+| Visible channel marker | the bare glyph, no colon — `L`, `C`, `H`, `a` |
 
 Derived from data that already exists: `definition.label` supplies `red`, `hue`,
 `saturation`, `lightness`, `whiteness`, `blackness`, `chroma`, `a axis`
@@ -149,28 +187,44 @@ governed by `SPEC-frontend-validation-ux.md` and `SPEC-frontend-channel-errors.m
 Two decisions were taken against a plausible alternative. Both are recorded because a later
 reader will otherwise reasonably "fix" them.
 
-### The channel name keeps both the colour and the visible glyph
+### The channel name keeps the colour and drops the visible glyph
 
 ```
-"Color 2 channel lightness L"
+"Color 2 channel lightness"      "Color 2 hex"
 ```
 
-The channel word leads so the announcement reads as prose, and the glyph trails so the name
-still **contains the visible label** and SC 2.5.3 passes. A voice-control user saying "click L"
-— the only label they can see — matches, and so does "click lightness".
+**V2 kept the glyph; V3 removes it, and this knowingly stops meeting SC 2.5.3 for these
+inputs.** Recorded as a decision, not an accident.
 
-Dropping the glyph was considered and rejected. It reads better, but the visible label is `L:`
-and nothing in `"channel lightness"` matches it as a word, so every voice command aimed at that
-field fails. Voice-control users are motor-impaired pointer-avoiders — the population this
-whole initiative is for — so trading their access for a tidier announcement is the wrong
-direction.
+The glyph went in to satisfy Label in Name: a voice-control user sees `L` and says "click L",
+so the name had to contain it. Driving V2 showed the cost — the trailing letter is spoken as a
+word on every entry to every channel, three or four times per colour, and `#` is pronounced
+"number", producing "color hex number". Operator decision after hearing it: the verbosity is
+the larger harm.
 
-Dropping the colour name was also considered and rejected. The flat forms list — `Insert+F5` in
-JAWS, `Insert+F7` in NVDA, the rotor's Form Controls in VoiceOver — presents every control in
-one list **without its group context**, because `aria-labelledby` on a group does not propagate
-into its descendants' accessible names. Shortened names would put four identical entries in
-that list with nothing to distinguish them, breaking the single affordance this module exists
-to serve.
+What is actually given up, stated plainly so it can be reversed on evidence:
+
+- **Strict conformance.** The visible text is still `L` and the name no longer contains it as a
+  word. A voice-control user targeting the field by what they can see is not guaranteed a match.
+- **Mitigating, but not a substitute:** every glyph is the initial letter of its own label word
+  — `R`/red, `G`/green, `B`/blue, `H`/hue, `S`/saturation, `L`/lightness, `W`/whiteness,
+  `C`/chroma, `a`/`a axis` — so a substring matcher may still resolve "click L" against
+  "lightness". Word-boundary matchers will not. This is a reason the failure is mild, not a
+  reason it is absent.
+- **`#` is the weakest case for the SC anyway.** It is a value affix rather than a label —
+  nobody targets a colour field by saying "click hash" — so dropping it from the `hex` name
+  costs least of all.
+
+Reversing is cheap and local: restore the `shortLabel` suffix in `channelLabel`
+(`src/api/channels.ts`) and the `hex` name in `ColorFields.tsx`. The better reversal, if voice
+control ever matters here, is to make the **visible** marker the full word so name and label
+agree without a trailing letter.
+
+Dropping the colour name was considered and rejected, and that still stands. The flat forms list
+— `Insert+F5` in JAWS, `Insert+F7` in NVDA, the rotor's Form Controls in VoiceOver — presents
+every control **without its group context**, because `aria-labelledby` on a container does not
+propagate into descendants' names. Shortened names would put four identical entries in that
+list with nothing to tell them apart.
 
 ### The background is named `Color`, not `Background color`
 
@@ -242,11 +296,13 @@ branching on which card it sits in, the implementation has gone wrong.
   the element, strip its text: its only child is the `aria-hidden` marker, so it has no
   accessible name and element navigation has nothing to announce.
 - The glyph's trailing colon is punctuation and need not appear in the name.
-- **`hex` includes its `#` by the same rule** — `Color 2 hex #`. Whether a bare `#` reads as a
-  visible label is arguable, but having just decided to satisfy SC 2.5.3 for channels, the
-  consistent answer is to satisfy it here too.
-- **`named` has no visible glyph**, so its name is the colour alone — `Color 2`. Nothing to
-  contain.
+- **`hex` is named `<colour> hex`** — no `#`. VoiceOver pronounces `#` as "number", and the
+  character is a value affix rather than a label.
+- **The `hex` addon carries `aria-hidden="true"`**, matching the channel addon. Without it the
+  addon's own `role="group"` plus its text put an extra stop in the tree, announced as "hash".
+  This was missing on `main` too.
+- **`named` has no visible glyph**, so its name is the colour alone — `Color 2`.
+- **`channelMarker` returns the bare glyph**, no trailing colon. Visual only.
 - `InputGroupAddon` keeps `aria-hidden="true"` (`src/Form/ColorFields.tsx:177`). The glyph
   reaches AT through the input's name, not twice.
 
@@ -370,13 +426,17 @@ Required coverage:
 - **The heading is the colour's only identity**: with three foreground colours, each colour's
   name appears exactly once as a heading, and no non-heading element in the form carries that
   bare name. This is what pins the V1 double announcement as fixed.
-- **SC 2.5.3**: each channel input's accessible name contains its visible `shortLabel`, and
-  `hex` contains its `#`. Drive it from `COLOR_FORMAT_SHAPES` so every format is covered, not
-  just `rgb` — `lab` is the one that catches a case-sensitivity mistake, since its `shortLabel`s
-  are the lowercase `a` and `b`.
-- **The channel word is present**: a name reads `Color 2 channel lightness L`, not just the
-  colour and the glyph. Assert one format's full string exactly so the format of the name is
-  pinned, not only its parts.
+- **No glyph in any accessible name.** Drive it from `COLOR_FORMAT_SHAPES` over every format:
+  no channel input's name ends with its `shortLabel`, and the `hex` input's name contains no
+  `#`. `lab` is the case that catches a sloppy check, since its `shortLabel`s are the lowercase
+  `a` and `b` and its labels are `a axis` / `b axis` — a naive "name does not contain the glyph"
+  assertion fails there and must be an ends-with or word check.
+- **The channel word is present**: a name reads `Color 2 channel lightness`. Assert one
+  format's full string exactly so the shape of the name is pinned, not only its parts.
+- **No addon is announced**: every `InputGroupAddon` in the form has `aria-hidden="true"`, and
+  no element whose text is a bare marker or `#` appears in the accessibility tree. This is the
+  guard for the V2 "hash" bug and must cover the `hex` branch specifically.
+- **The visible marker has no colon**: `channelMarker` returns `L`, not `L:`.
 - **Names are unique**: collect every input's accessible name in a form with three foreground
   colours and assert no duplicates — this is the test that catches the background's `Color`
   colliding with a foreground's `Color 1` if either rule drifts.
@@ -434,6 +494,9 @@ meaning, and the reasoning for the naming decision goes in the commit body.
 - Re-add `role="group"`, a `<fieldset>`, or an `sr-only` `<label>` for a channel. V2 removed all
   three because each cost a screen-reader step without buying navigation. Re-adding one
   reintroduces the measured defect.
+- Leave any `InputGroupAddon` without `aria-hidden`. That is the V2 "hash" bug.
+- Re-add the `shortLabel` glyph to an accessible name without saying so — V3 dropped it as a
+  deliberate, recorded SC 2.5.3 trade.
 - Add arrow-key handling, roving `tabindex`, or any composite from
   `@base-ui/react/internals/composite`.
 - Use `any`, `@ts-ignore` or `@ts-expect-error`.
@@ -448,16 +511,17 @@ meaning, and the reasoning for the naming decision goes in the commit body.
 2. Each colour, background included, has a visually hidden `h3` naming it — `Color`,
    `Color 1`, `Color 2`, … — and that heading is the colour's **sole** identity layer: nothing
    points at it with `aria-labelledby` and its wrapper carries no `role`.
-3. Every channel input's accessible name reads `<colour> channel <label> <shortLabel>` and
-   contains its visible glyph, for every format; `hex` contains its `#`. The name is carried by
-   `aria-label`; no channel has a `<label>` element.
-   
-4. No two controls in the form share an accessible name.
-5. Tab order, focus behaviour and tab-stop count are unchanged, asserted as a sequence.
-6. Per-channel `aria-invalid` and `aria-describedby` behaviour is unchanged, and backend
+3. Every channel input's accessible name reads `<colour> channel <label>`, carried by
+   `aria-label`, with no trailing glyph and no `<label>` element. `hex` reads `<colour> hex`.
+4. Every `InputGroupAddon` in the form is `aria-hidden`, so no marker is announced and no
+   addon contributes a stop.
+5. No two controls in the form share an accessible name.
+6. Tab order, focus behaviour and tab-stop count are unchanged, asserted as a sequence.
+7. Per-channel `aria-invalid` and `aria-describedby` behaviour is unchanged, and backend
    findings still resolve to the right colour and channel.
-7. Typecheck, tests, lint and build pass. Test count is 255 or higher.
-8. Committed and pushed to a feature branch. No PR opened.
+8. The visible channel marker carries no colon.
+9. Typecheck, tests, lint and build pass.
+10. Pushed to the feature branch. PR #24 updated, not re-opened and never force-pushed.
 
 ## Out of Scope (Deferred)
 
