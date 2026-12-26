@@ -81,6 +81,10 @@ function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
 	return { id: crypto.randomUUID(), ...emptyChannelValues(format) };
 }
 
+function rowControls(row: HTMLElement) {
+	return Array.from(row.querySelectorAll<HTMLElement>('input, button'));
+}
+
 function foregroundLabel(position: number) {
 	return `Color ${position}`;
 }
@@ -180,6 +184,43 @@ function Form({ onSubmit }: FormProps) {
 		queueMicrotask(() => {
 			colorHeadings()[position]?.focus();
 		});
+	};
+
+	const colorRows = () =>
+		colorHeadings()
+			.map(heading => heading.parentElement)
+			.filter((row): row is HTMLElement => row !== null);
+
+	const moveColorColumn = (direction: number, control: HTMLElement) => {
+		const rows = colorRows();
+		const from = rows.findIndex(row => row.contains(control));
+		const origin = rows[from];
+
+		if (!origin) {
+			return;
+		}
+
+		const column = rowControls(origin).indexOf(control);
+		const target = rows[from + direction];
+
+		if (!target) {
+			if (direction > 0) {
+				focusAddColorButton();
+			} else {
+				colorHeadings()[from]?.focus();
+			}
+
+			return;
+		}
+
+		const destination = rowControls(target)[column];
+
+		if (!destination) {
+			return;
+		}
+
+		destination.focus();
+		setHighlightedColor(from + direction);
 	};
 
 	const focusLastColorHeading = () => {
@@ -664,6 +705,9 @@ function Form({ onSubmit }: FormProps) {
 																			showRemoveButton={
 																				entries.length >
 																				1
+																			}
+																			onColumnMove={
+																				moveColorColumn
 																			}
 																			onRemove={() => {
 																				if (

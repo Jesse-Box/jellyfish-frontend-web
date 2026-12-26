@@ -1,4 +1,4 @@
-import type { ClipboardEvent } from 'react';
+import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,7 @@ interface ColorFieldsProps {
 	invalidChannels?: readonly string[];
 	showRemoveButton?: boolean;
 	onRemove?: () => void;
+	onColumnMove?: (direction: number, control: HTMLElement) => void;
 }
 
 function ColorFields({
@@ -45,6 +46,7 @@ function ColorFields({
 	invalidChannels = [],
 	showRemoveButton = false,
 	onRemove,
+	onColumnMove,
 }: ColorFieldsProps) {
 	const errorId = `${idPrefix}-error`;
 	const headingId = `${idPrefix}-heading`;
@@ -57,6 +59,20 @@ function ColorFields({
 		const channels = [...value.channels];
 		channels[index] = next;
 		onValueChange({ channels });
+	};
+
+	const handleColumnKeys = (event: KeyboardEvent<HTMLElement>) => {
+		if (!onColumnMove) {
+			return;
+		}
+
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+			return;
+		}
+
+		event.preventDefault();
+		event.stopPropagation();
+		onColumnMove(event.key === 'ArrowDown' ? 1 : -1, event.currentTarget);
 	};
 
 	const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -75,6 +91,7 @@ function ColorFields({
 			variant="secondary"
 			size="icon"
 			onClick={onRemove}
+			onKeyDown={handleColumnKeys}
 			aria-label={`Remove ${colorName}`}
 		>
 			<X />
@@ -118,6 +135,7 @@ function ColorFields({
 						<InputGroupInput
 							id={singleId}
 							aria-label={`${colorName} hex`}
+							onKeyDown={handleColumnKeys}
 							value={single}
 							onChange={event =>
 								setChannel(0, event.target.value)
@@ -131,6 +149,7 @@ function ColorFields({
 					<Input
 						id={singleId}
 						aria-label={colorName}
+						onKeyDown={handleColumnKeys}
 						value={single}
 						onChange={event => setChannel(0, event.target.value)}
 						onPaste={handlePaste}
@@ -165,6 +184,7 @@ function ColorFields({
 											colorName,
 											definition
 										)}
+										onKeyDown={handleColumnKeys}
 										inputMode="decimal"
 										value={value.channels[index] ?? ''}
 										onChange={event =>

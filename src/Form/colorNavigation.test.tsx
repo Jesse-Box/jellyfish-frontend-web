@@ -318,7 +318,7 @@ it('keeps exactly one heading tabbable as the arrows move', async () => {
 	expect(tabbable()).toBe('-1 -1 0');
 });
 
-it('leaves arrow keys inside a channel input untouched', async () => {
+it('leaves horizontal arrow keys inside a channel input untouched', async () => {
 	const user = await rgbForm(3);
 
 	const green = channel('Color 2', 'green', 'G') as HTMLInputElement;
@@ -329,13 +329,12 @@ it('leaves arrow keys inside a channel input untouched', async () => {
 	green.setSelectionRange(1, 1);
 	expect(green).toHaveFocus();
 
-	await user.keyboard('{ArrowDown}');
+	await user.keyboard('{ArrowRight}');
 
 	expect(green).toHaveFocus();
-	expect(green.selectionStart).toBe(1);
-	expect(green.selectionEnd).toBe(1);
+	expect(green.selectionStart).toBe(2);
 
-	await user.keyboard('{ArrowUp}');
+	await user.keyboard('{ArrowLeft}');
 
 	expect(green).toHaveFocus();
 	expect(green.selectionStart).toBe(1);
