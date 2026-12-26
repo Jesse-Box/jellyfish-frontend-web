@@ -10,15 +10,24 @@ half is neither.
 | Module id | Responsibility | Depends on |
 |---|---|---|
 | `frontend-color-groups` | Each colour is a named, heading-addressable section, reachable by the navigation screen readers already provide. No keyboard behaviour changes. | — |
-| `frontend-grid-navigation` | Roving tabindex and arrow-key movement over the foreground list, for keyboard, switch and voice users. | `frontend-color-groups` |
+| ~~`frontend-grid-navigation`~~ | **Superseded, never built.** A grid model over the channel inputs. | — |
+| `frontend-color-navigation` | A roving tab stop across the per-colour headings, so one Tab reaches the colour list and arrows move between colours. | `frontend-color-groups` |
 
-`frontend-color-groups` is **approved** and specified in `SPEC-frontend-color-groups.md`.
-`frontend-grid-navigation` is **deliberately unspecified**: the operator declined to approve a
-spec for it until the grouping work is finished, on the grounds that it can be defined better
-once the markup it attaches to exists. That is a sequencing decision, not an omission — do not
-write that spec speculatively.
+`frontend-color-groups` shipped — V4, `main` at `c573bb4`.
 
-**Build order:** `frontend-color-groups` -> `frontend-grid-navigation`
+**`frontend-grid-navigation` was superseded before it was ever specified**, and the reason is
+recorded below rather than lost: its premise was that the channel *inputs* should form a grid.
+The operator drove the spike that proved those mechanics and reported no improvement, which
+reframed the problem. Navigating *within* a colour turned out not to be the pain — the markup
+work already reduced a channel input to two screen-reader steps. The pain is navigating
+*between* colours. `frontend-color-navigation` targets that instead, and it is a much smaller
+change: a roving tab stop over four or five sibling headings, with no grid roles, no caret
+guard, and no composite over text inputs at all.
+
+The spike branch `spike/grid-navigation` (`bd9d9e4`) has been **deleted**. Its findings are
+recorded in this document; its two files were archived outside the repo. Do not chase the SHA.
+
+**Build order:** `frontend-color-groups` (shipped) -> `frontend-color-navigation`
 
 The dependency is structural, not stylistic. The navigation module attaches to the per-colour
 wrapper elements the grouping module introduces — and whichever way it goes, it needs them to
