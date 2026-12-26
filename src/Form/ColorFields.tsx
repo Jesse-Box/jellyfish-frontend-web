@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
-	channelPlaceholder,
 	parseColorPaste,
 	channelMarker,
 	type ColorChannelValues,
@@ -27,7 +26,6 @@ interface ColorFieldsProps {
 	value: ColorChannelValues;
 	onValueChange: (next: ColorChannelValues) => void;
 	marker?: number;
-	example?: string | undefined;
 	error?: string | undefined;
 	invalid?: boolean;
 	invalidChannels?: readonly string[];
@@ -42,7 +40,6 @@ function ColorFields({
 	value,
 	onValueChange,
 	marker,
-	example,
 	error,
 	invalid = false,
 	invalidChannels = [],
@@ -123,9 +120,6 @@ function ColorFields({
 								setChannel(0, event.target.value)
 							}
 							onPaste={handlePaste}
-							placeholder={
-								example ? example.replace(/^#/, '') : 'ff0000'
-							}
 							aria-invalid={isInvalid}
 							aria-describedby={describedBy}
 						/>
@@ -138,9 +132,7 @@ function ColorFields({
 						onChange={event => setChannel(0, event.target.value)}
 						onPaste={handlePaste}
 						placeholder={
-							example
-								? `e.g., ${example}`
-								: 'Choose a color format first'
+							format ? undefined : 'Choose a color format first'
 						}
 						aria-invalid={isInvalid}
 						aria-describedby={describedBy}
@@ -180,9 +172,6 @@ function ColorFields({
 											)
 										}
 										onPaste={handlePaste}
-										placeholder={channelPlaceholder(
-											definition
-										)}
 										aria-invalid={channelInvalid}
 										aria-describedby={
 											channelInvalid

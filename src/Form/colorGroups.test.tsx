@@ -27,6 +27,10 @@ function renderForm() {
 	};
 }
 
+const CHANNEL_FORMATS = (
+	Object.keys(COLOR_FORMAT_SHAPES) as ColorFormat[]
+).filter(format => COLOR_FORMAT_SHAPES[format].kind === 'channels');
+
 const colorHeading = (name: string) =>
 	screen.getByRole('heading', { level: 3, name });
 
@@ -240,11 +244,7 @@ it('announces each colour name once, as a heading and nowhere else', async () =>
 	}
 });
 
-it.each(
-	Object.keys(COLOR_FORMAT_SHAPES).filter(
-		format => COLOR_FORMAT_SHAPES[format as ColorFormat].kind === 'channels'
-	) as ColorFormat[]
-)(
+it.each(CHANNEL_FORMATS)(
 	'keeps every visible channel glyph inside its accessible name for %s',
 	async format => {
 		const { user } = renderForm();
@@ -464,4 +464,52 @@ it('heads a lone foreground colour that has no remove button', async () => {
 	);
 	expect(only.queryByRole('button')).not.toBeInTheDocument();
 	expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+});
+
+it.each(CHANNEL_FORMATS)(
+	'gives no channel input a placeholder for %s',
+	async format => {
+		const { user } = renderForm();
+
+		await chooseFormat(user, COLOR_FORMAT_LABELS[format]);
+
+		for (const name of ['Color', 'Color 1']) {
+			const inputs = within(colorSection(name)).getAllByRole('textbox');
+
+			expect(inputs).toHaveLength(
+				COLOR_FORMAT_SHAPES[format].channels.length
+			);
+
+			for (const input of inputs) {
+				expect(input).not.toHaveAttribute('placeholder');
+			}
+		}
+	}
+);
+
+it('keeps the no-format instruction and drops every value-shape hint', async () => {
+	const { user } = renderForm();
+
+	for (const name of ['Color', 'Color 1']) {
+		expect(screen.getByRole('textbox', { name })).toHaveAttribute(
+			'placeholder',
+			'Choose a color format first'
+		);
+	}
+
+	await chooseFormat(user, 'Named');
+
+	for (const name of ['Color', 'Color 1']) {
+		expect(screen.getByRole('textbox', { name })).not.toHaveAttribute(
+			'placeholder'
+		);
+	}
+
+	await chooseFormat(user, 'Hex');
+
+	for (const name of ['Color hex #', 'Color 1 hex #']) {
+		expect(screen.getByRole('textbox', { name })).not.toHaveAttribute(
+			'placeholder'
+		);
+	}
 });

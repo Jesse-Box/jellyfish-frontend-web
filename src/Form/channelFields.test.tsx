@@ -121,30 +121,6 @@ it('drops a pasted alpha and still fills the colour channels', async () => {
 	).not.toBeInTheDocument();
 });
 
-it('states a bare degree range on every hue field', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'HSL');
-
-	expect(channel('Color', 'hue')).toHaveAttribute('placeholder', '0-360');
-	expect(channel('Color 1', 'hue')).toHaveAttribute('placeholder', '0-360');
-});
-
-it('keeps the percent sign on the slots strict CSS requires it for', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'HSL');
-
-	expect(channel('Color', 'saturation')).toHaveAttribute(
-		'placeholder',
-		'0-100%'
-	);
-	expect(channel('Color', 'lightness')).toHaveAttribute(
-		'placeholder',
-		'0-100%'
-	);
-});
-
 it('offers no unit control on any row', async () => {
 	const { user } = renderForm();
 

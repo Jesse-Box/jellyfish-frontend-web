@@ -31,6 +31,11 @@ thing. Measured, not predicted — the operator's trace for `colorFormat: "oklch
 | 4 | "Color channel lightness, L" | the `sr-only` `<label>` element |
 | 5 | "Color channel L 0-1, edit text" | the input, named by that label, plus its placeholder |
 
+The trace above is the historical record and stays as measured. One thing in it has since
+changed: the `0-1` in stop 5 is the channel's placeholder, and **the placeholders were removed
+after V2 shipped** — see *Placeholders* under *Behaviour*. Stop 5 now reads "Color channel
+lightness L, edit text".
+
 **Two of the five announcements carried no information.** Stops 2 and 3 are the same string,
 because `aria-labelledby` points the group at the heading, so the name is announced once as the
 group boundary and again when element navigation reaches the heading itself. Stops 4 and 5 are
@@ -245,6 +250,39 @@ branching on which card it sits in, the implementation has gone wrong.
 - `InputGroupAddon` keeps `aria-hidden="true"` (`src/Form/ColorFields.tsx:177`). The glyph
   reaches AT through the input's name, not twice.
 
+### Placeholders
+
+A placeholder is announced after the accessible name, so every one of them lengthens the stop
+that V2 exists to shorten. The rule is **what the placeholder is for**, not whether it is
+useful:
+
+- **A hint describing the value's shape is removed.** The channel ranges
+  (`channelPlaceholder` — `0-1`, `0-360`, `-125-125`), the hex branch's `ff0000`, and the
+  `e.g., …` example on a chosen `named` format all describe what a valid value looks like. The
+  channel ranges were the measured noise: three to four of them per colour.
+- **An instruction telling the user what to do next stays.** With no format chosen the plain
+  input keeps `Choose a color format first`. That is not a description of a value, it is the
+  only thing stating the field's purpose, and removing it would leave an empty field with
+  nothing explaining why it does nothing. This is the **WCAG 3.3.2 Labels or Instructions**
+  line and the distinction is deliberate.
+
+`channelPlaceholder` stays exported in `src/api/channels.ts` with its unit tests at
+`src/api/channels.test.ts`. It is no longer rendered, but the range it computes is the only
+machine-readable statement of a channel's scale, and a later module may reinstate it by another
+route — `aria-describedby`, a visible hint, or validation.
+
+**Consequence: the fetched `example` is no longer consumed.** It reached the UI only through the
+hex and `named` placeholders, so removing them leaves `ColorFields`' `example` prop, and
+`exampleFor` in `src/Form/index.tsx`, dead. Both are removed; `strict` plus `noUnusedLocals`
+would not compile otherwise. `COLOR_FORMAT_EXAMPLES` is untouched and still composes the
+validation message, so a user who types a bad value is still shown an example — just on failure
+rather than up front.
+
+**Known gap this opens.** The ranges were the only thing in the UI distinguishing `oklch`'s
+`0-1` lightness from `lab`'s `0-100`. Nothing now warns a user typing `50` into an `oklch`
+lightness field, and `fullScale` is not validated against. That is a follow-up, not an
+oversight — see *Out of Scope*.
+
 ### What must keep working
 
 - Every existing per-channel behaviour: `aria-invalid` per channel, `aria-describedby` to the
@@ -315,6 +353,14 @@ Required coverage:
 - **No `<label>` elements for channel inputs.** Assert the input's accessible name comes from
   `aria-label`: the name is correct *and* `container.querySelectorAll('label')` finds none
   inside a colour's wrapper.
+- **No channel input carries a `placeholder`.** Drive it over all seven `channels` formats, not
+  just `rgb`, and assert for the background and a foreground that every textbox in the colour's
+  wrapper has no `placeholder` attribute — and that the count of them matches the format's
+  channel count, so a format rendering nothing cannot pass vacuously.
+- **The no-format instruction survives.** With no format chosen, both single inputs carry
+  `Choose a color format first`; after choosing `named` or `hex` neither carries a placeholder
+  at all. This is the test that keeps the hint-versus-instruction distinction from collapsing in
+  either direction — a later tidy-up removing the instruction, or a later hint creeping back.
 - **The group contains its own controls**: scope with `within(...)` and assert the three
   channels and the remove button are inside the right group — this is what proves the
   relationship rather than the mere presence of a wrapper.
@@ -423,6 +469,12 @@ meaning, and the reasoning for the naming decision goes in the commit body.
   first* rather than assumed.
 - **Converting the results panel.** `src/Results` and `src/SwatchPair` render output, not
   inputs.
+- **Channel range validation against `fullScale`.** Removing the placeholders took away the only
+  thing in the UI distinguishing `oklch`'s `0-1` lightness from `lab`'s `0-100`, and nothing
+  validates a channel against its `fullScale`. A user typing `50` into an `oklch` lightness field
+  gets no warning. `channelPlaceholder` still computes the range, so whichever route is chosen —
+  `aria-describedby`, a visible hint, or real validation — the data is already there. Named here
+  so it is a known follow-up rather than something discovered later.
 
 ## Rejected alternatives
 

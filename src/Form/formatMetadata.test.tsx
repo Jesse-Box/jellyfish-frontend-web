@@ -81,29 +81,6 @@ it('drives the selector options from the fetched metadata', async () => {
 	]);
 });
 
-it('uses the fetched example as the placeholder', async () => {
-	fetchMock.mockResolvedValue(
-		metadataResponse([
-			{ name: 'named', label: 'CSS keyword', example: 'rebeccapurple' },
-		])
-	);
-
-	const { user } = renderForm();
-
-	await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-	await user.click(screen.getByRole('combobox'));
-	await user.click(
-		await screen.findByRole('option', { name: 'CSS keyword' })
-	);
-
-	await waitFor(() =>
-		expect(screen.getByRole('textbox', { name: 'Color' })).toHaveAttribute(
-			'placeholder',
-			'e.g., rebeccapurple'
-		)
-	);
-});
-
 it('renders the fallback list when the fetch rejects', async () => {
 	fetchMock.mockRejectedValue(new Error('cold start'));
 

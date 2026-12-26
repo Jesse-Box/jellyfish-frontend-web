@@ -4,7 +4,6 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { SubmitResult } from './index';
-import { COLOR_FORMAT_LABELS } from '../api/colorFormat';
 import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
@@ -259,22 +258,6 @@ it('clears the entered colors and their errors when the format changes', async (
 	await waitFor(() => expect(background()).toHaveValue(''));
 	expect(background()).toHaveAccessibleDescription('');
 	expect(background()).toBeValid();
-});
-
-it('states each oklch channel range in its own unit', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'OKLCH');
-
-	await waitFor(() =>
-		expect(channel('Color', 'lightness')).toHaveAttribute(
-			'placeholder',
-			'0-1'
-		)
-	);
-	expect(channel('Color', 'chroma')).toHaveAttribute('placeholder', '0-0.4+');
-	expect(channel('Color', 'hue')).toHaveAttribute('placeholder', '0-360');
-	expect(COLOR_FORMAT_LABELS.oklch).toBe('OKLCH');
 });
 
 it('adds and removes foreground entries', async () => {
