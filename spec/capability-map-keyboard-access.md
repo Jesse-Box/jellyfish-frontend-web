@@ -12,6 +12,7 @@ half is neither.
 | `frontend-color-groups` | Each colour is a named, heading-addressable section, reachable by the navigation screen readers already provide. No keyboard behaviour changes. | — |
 | ~~`frontend-grid-navigation`~~ | **Superseded, never built.** A grid model over the channel inputs. | — |
 | `frontend-color-navigation` | A roving tab stop across the per-colour headings, so one Tab reaches the colour list and arrows move between colours. | `frontend-color-groups` |
+| `frontend-channel-arrows` | The same vertical movement from inside the channel inputs, column-preserving, so the fast path is available where the user already is. | `frontend-color-navigation` |
 
 `frontend-color-groups` shipped — V4, `main` at `c573bb4`.
 
@@ -27,7 +28,32 @@ guard, and no composite over text inputs at all.
 The spike branch `spike/grid-navigation` (`bd9d9e4`) has been **deleted**. Its findings are
 recorded in this document; its two files were archived outside the repo. Do not chase the SHA.
 
-**Build order:** `frontend-color-groups` (shipped) -> `frontend-color-navigation`
+**Build order:** `frontend-color-groups` (shipped) -> `frontend-color-navigation` ->
+`frontend-channel-arrows`
+
+`frontend-channel-arrows` is strictly additive and must follow, not accompany,
+`frontend-color-navigation`: it edits the same handlers, and its dead-end problem at the bottom
+of the input column is only solvable once the terminal escape to the add button exists.
+
+## Why the add button stays where it is
+
+Three ways of reaching it were assessed and two rejected, recorded here because the question
+recurs and the answers are not obvious.
+
+- **Moving it above the list** reverts `SPEC-frontend-form-actions.md`, whose whole purpose was
+  getting it out of the card header because "from the last foreground input it is **backwards**
+  in tab order". Rejected.
+- **Making it a composite item** — whether below the list or rendered in the leading column
+  beside the last colour — puts its `tabindex` under roving management, so it becomes `-1`
+  whenever a heading holds focus and Tab skips it entirely. That is worse for Tab users than the
+  two-to-four stops they pay today. Rejected.
+- **A terminal escape**, which is what shipped: the button keeps a permanent `tabindex="0"` for
+  Tab users while a handler gives arrow users a path to it. It is the only construct that serves
+  both populations rather than choosing one.
+
+A related idea — rendering the add button in place of the **last** colour's numeral — was
+proposed and dropped: the numeral *is* the heading, so the last colour would lose its accessible
+name and its place in the roving column, and the casualty would always be the newest colour.
 
 The dependency is structural, not stylistic. The navigation module attaches to the per-colour
 wrapper elements the grouping module introduces — and whichever way it goes, it needs them to
