@@ -4,6 +4,9 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex`;
+
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
@@ -32,11 +35,11 @@ async function chooseFormat(user: UserEvent, label: string) {
 async function submitColors(user: UserEvent, format: string, value: string) {
 	await chooseFormat(user, format);
 	await user.type(
-		screen.getByRole('textbox', { name: 'Background color' }),
+		screen.getByRole('textbox', { name: singleFieldName('Color') }),
 		'#ffffff'
 	);
 	await user.type(
-		screen.getByRole('textbox', { name: 'Foreground color 1' }),
+		screen.getByRole('textbox', { name: singleFieldName('Color 1') }),
 		value
 	);
 	await user.click(
@@ -101,14 +104,8 @@ it('sends the value exactly as typed, without prepending a hash', async () => {
 	render(<App />);
 
 	await chooseFormat(user, 'Named');
-	await user.type(
-		screen.getByRole('textbox', { name: 'Background color' }),
-		'red'
-	);
-	await user.type(
-		screen.getByRole('textbox', { name: 'Foreground color 1' }),
-		'blue'
-	);
+	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'red');
+	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'blue');
 	await user.click(
 		screen.getByRole('button', { name: 'Create Transparent Colors' })
 	);
@@ -145,10 +142,10 @@ it('renders a backend 400 at form level, not as a field validation error', async
 	);
 
 	const backgroundInput = screen.getByRole('textbox', {
-		name: 'Background color',
+		name: 'Color hex',
 	});
 	const foregroundInput = screen.getByRole('textbox', {
-		name: 'Foreground color 1',
+		name: 'Color 1 hex',
 	});
 
 	expect(backgroundInput).toBeValid();
@@ -178,14 +175,16 @@ it('sends the assembled channel string and the declared format', async () => {
 	await chooseFormat(user, 'OKLCH');
 
 	const channel = (colorName: string, label: string) =>
-		screen.getByRole('textbox', { name: `${colorName} ${label}` });
+		screen.getByRole('textbox', {
+			name: `${colorName} channel ${label}`,
+		});
 
-	await user.type(channel('Background color', 'lightness'), '1');
-	await user.type(channel('Background color', 'chroma'), '0');
-	await user.type(channel('Background color', 'hue'), '0');
-	await user.type(channel('Foreground color 1', 'lightness'), '0.628');
-	await user.type(channel('Foreground color 1', 'chroma'), '0.2577');
-	await user.type(channel('Foreground color 1', 'hue'), '29.23');
+	await user.type(channel('Color', 'lightness'), '1');
+	await user.type(channel('Color', 'chroma'), '0');
+	await user.type(channel('Color', 'hue'), '0');
+	await user.type(channel('Color 1', 'lightness'), '0.628');
+	await user.type(channel('Color 1', 'chroma'), '0.2577');
+	await user.type(channel('Color 1', 'hue'), '29.23');
 	await user.click(
 		screen.getByRole('button', { name: 'Create Transparent Colors' })
 	);

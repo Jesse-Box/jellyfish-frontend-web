@@ -30,10 +30,9 @@ function renderForm() {
 }
 
 const foreground = (position: number) =>
-	screen.getByRole('textbox', { name: `Foreground color ${position}` });
+	screen.getByRole('textbox', { name: `Color ${position}` });
 
-const background = () =>
-	screen.getByRole('textbox', { name: 'Background color' });
+const background = () => screen.getByRole('textbox', { name: 'Color' });
 
 const addButton = () =>
 	screen.getByRole('button', { name: 'Add foreground color' });
@@ -72,7 +71,7 @@ it('reaches the add button forwards from the last of several inputs', async () =
 	await user.tab();
 
 	expect(
-		screen.getByRole('button', { name: 'Remove Foreground color 3' })
+		screen.getByRole('button', { name: 'Remove Color 3' })
 	).toHaveFocus();
 
 	await user.tab();
@@ -136,7 +135,7 @@ it('clears the colours, the format and the extra rows', async () => {
 	await waitFor(() => expect(background()).toHaveValue(''));
 	expect(foreground(1)).toHaveValue('');
 	expect(
-		screen.queryByRole('textbox', { name: 'Foreground color 2' })
+		screen.queryByRole('textbox', { name: 'Color 2' })
 	).not.toBeInTheDocument();
 	expect(formatControl()).toHaveTextContent('Choose a color format');
 });
@@ -150,12 +149,12 @@ it('leaves exactly one foreground row after clearing', async () => {
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('textbox', { name: 'Foreground color 2' })
+			screen.queryByRole('textbox', { name: 'Color 2' })
 		).not.toBeInTheDocument()
 	);
 	expect(foreground(1)).toBeInTheDocument();
 	expect(
-		screen.queryByRole('button', { name: 'Remove Foreground color 1' })
+		screen.queryByRole('button', { name: 'Remove Color 1' })
 	).not.toBeInTheDocument();
 });
 
@@ -166,7 +165,7 @@ it('keeps numbering 1-based for rows added after a clear', async () => {
 	await user.click(clearButton());
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('textbox', { name: 'Foreground color 2' })
+			screen.queryByRole('textbox', { name: 'Color 2' })
 		).not.toBeInTheDocument()
 	);
 

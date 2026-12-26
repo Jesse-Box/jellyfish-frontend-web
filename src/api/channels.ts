@@ -141,7 +141,7 @@ export function isHueChannel(definition: ChannelDefinition): boolean {
 }
 
 export function channelMarker(definition: ChannelDefinition): string {
-	return `${definition.shortLabel}:`;
+	return definition.shortLabel;
 }
 
 function formatNumber(value: number): string {
@@ -184,8 +184,11 @@ export function emptyChannelValues(
 	};
 }
 
-export function channelLabel(colorName: string, label: string): string {
-	return `${colorName} ${label}`;
+export function channelLabel(
+	colorName: string,
+	definition: ChannelDefinition
+): string {
+	return `${colorName} channel ${definition.label}`;
 }
 
 export function assembleColor(

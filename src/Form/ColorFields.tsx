@@ -11,12 +11,13 @@ import { Label } from '@/components/ui/label';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
-	channelPlaceholder,
 	parseColorPaste,
 	channelMarker,
 	type ColorChannelValues,
 } from '../api/channels';
 import type { ColorFormat } from '../api/colorFormat';
+
+const HEX_MARKER = '#';
 
 interface ColorFieldsProps {
 	idPrefix: string;
@@ -25,7 +26,6 @@ interface ColorFieldsProps {
 	value: ColorChannelValues;
 	onValueChange: (next: ColorChannelValues) => void;
 	marker?: number;
-	example?: string | undefined;
 	error?: string | undefined;
 	invalid?: boolean;
 	invalidChannels?: readonly string[];
@@ -40,7 +40,6 @@ function ColorFields({
 	value,
 	onValueChange,
 	marker,
-	example,
 	error,
 	invalid = false,
 	invalidChannels = [],
@@ -48,6 +47,7 @@ function ColorFields({
 	onRemove,
 }: ColorFieldsProps) {
 	const errorId = `${idPrefix}-error`;
+	const headingId = `${idPrefix}-heading`;
 	const isInvalid = Boolean(error) || invalid;
 	const hasChannelFaults = invalidChannels.length > 0;
 	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
@@ -98,67 +98,52 @@ function ColorFields({
 			</span>
 		);
 
-	if (!shape || shape.kind !== 'channels') {
-		const singleId = `${idPrefix}-value`;
-		const single = value.channels[0] ?? '';
+	const singleId = `${idPrefix}-value`;
+	const single = value.channels[0] ?? '';
 
-		return (
-			<div className="flex flex-col gap-1">
-				<div className="flex flex-1 items-center gap-2">
+	const controls =
+		!shape || shape.kind !== 'channels' ? (
+			<div className="flex flex-1 items-center gap-2">
+				{numberMarker && (
 					<Label htmlFor={singleId} className="shrink-0">
-						<span className="sr-only">{colorName}</span>
 						{numberMarker}
 					</Label>
-					{shape?.kind === 'hex' ? (
-						<InputGroup>
-							<InputGroupAddon>#</InputGroupAddon>
-							<InputGroupInput
-								id={singleId}
-								value={single}
-								onChange={event =>
-									setChannel(0, event.target.value)
-								}
-								onPaste={handlePaste}
-								placeholder={
-									example
-										? example.replace(/^#/, '')
-										: 'ff0000'
-								}
-								aria-invalid={isInvalid}
-								aria-describedby={describedBy}
-							/>
-						</InputGroup>
-					) : (
-						<Input
+				)}
+				{shape?.kind === 'hex' ? (
+					<InputGroup>
+						<InputGroupAddon aria-hidden="true">
+							{HEX_MARKER}
+						</InputGroupAddon>
+						<InputGroupInput
 							id={singleId}
+							aria-label={`${colorName} hex`}
 							value={single}
 							onChange={event =>
 								setChannel(0, event.target.value)
 							}
 							onPaste={handlePaste}
-							placeholder={
-								example
-									? `e.g., ${example}`
-									: 'Choose a color format first'
-							}
 							aria-invalid={isInvalid}
 							aria-describedby={describedBy}
 						/>
-					)}
-					{warningIcon}
-					{removeButton}
-				</div>
-				{error && (
-					<p id={errorId} className="text-sm text-destructive">
-						{error}
-					</p>
+					</InputGroup>
+				) : (
+					<Input
+						id={singleId}
+						aria-label={colorName}
+						value={single}
+						onChange={event => setChannel(0, event.target.value)}
+						onPaste={handlePaste}
+						placeholder={
+							format ? undefined : 'Choose a color format first'
+						}
+						aria-invalid={isInvalid}
+						aria-describedby={describedBy}
+					/>
 				)}
+				{warningIcon}
+				{removeButton}
 			</div>
-		);
-	}
-
-	return (
-		<div className="flex flex-col gap-1">
+		) : (
 			<div className="flex flex-1 items-center gap-2">
 				{numberMarker}
 				<div className="flex flex-1 items-center gap-1">
@@ -170,15 +155,16 @@ function ColorFields({
 
 						return (
 							<div key={definition.key} className="flex-1">
-								<Label htmlFor={channelId} className="sr-only">
-									{channelLabel(colorName, definition.label)}
-								</Label>
 								<InputGroup>
 									<InputGroupAddon aria-hidden="true">
 										{channelMarker(definition)}
 									</InputGroupAddon>
 									<InputGroupInput
 										id={channelId}
+										aria-label={channelLabel(
+											colorName,
+											definition
+										)}
 										inputMode="decimal"
 										value={value.channels[index] ?? ''}
 										onChange={event =>
@@ -188,9 +174,6 @@ function ColorFields({
 											)
 										}
 										onPaste={handlePaste}
-										placeholder={channelPlaceholder(
-											definition
-										)}
 										aria-invalid={channelInvalid}
 										aria-describedby={
 											channelInvalid
@@ -206,6 +189,14 @@ function ColorFields({
 				{warningIcon}
 				{removeButton}
 			</div>
+		);
+
+	return (
+		<div className="flex flex-col gap-1">
+			<h3 id={headingId} className="sr-only">
+				{colorName}
+			</h3>
+			{controls}
 			{error && (
 				<p id={errorId} className="text-sm text-destructive">
 					{error}

@@ -80,7 +80,7 @@ function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
 }
 
 function foregroundLabel(position: number) {
-	return `Foreground color ${position}`;
+	return `Color ${position}`;
 }
 
 function validateColor(value: string, format: ColorFormat | null) {
@@ -286,9 +286,6 @@ function Form({ onSubmit }: FormProps) {
 		error => error.field === 'backgroundColor'
 	);
 
-	const exampleFor = (format: ColorFormat | null) =>
-		formatOptions.find(option => option.name === format)?.example;
-
 	return (
 		<form
 			className="flex flex-col gap-2"
@@ -384,8 +381,6 @@ function Form({ onSubmit }: FormProps) {
 
 			<form.Subscribe selector={state => state.values.colorFormat}>
 				{colorFormat => {
-					const example = exampleFor(colorFormat);
-
 					return (
 						<>
 							<Card>
@@ -441,9 +436,8 @@ function Form({ onSubmit }: FormProps) {
 											return (
 												<ColorFields
 													idPrefix="backgroundInput"
-													colorName="Background color"
+													colorName="Color"
 													format={colorFormat}
-													example={example}
 													value={field.state.value}
 													onValueChange={next => {
 														field.handleChange(
@@ -557,9 +551,6 @@ function Form({ onSubmit }: FormProps) {
 																	)}
 																	format={
 																		colorFormat
-																	}
-																	example={
-																		example
 																	}
 																	marker={
 																		index +

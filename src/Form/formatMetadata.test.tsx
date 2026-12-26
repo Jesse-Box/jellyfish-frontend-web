@@ -81,28 +81,6 @@ it('drives the selector options from the fetched metadata', async () => {
 	]);
 });
 
-it('uses the fetched example as the placeholder', async () => {
-	fetchMock.mockResolvedValue(
-		metadataResponse([
-			{ name: 'named', label: 'CSS keyword', example: 'rebeccapurple' },
-		])
-	);
-
-	const { user } = renderForm();
-
-	await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-	await user.click(screen.getByRole('combobox'));
-	await user.click(
-		await screen.findByRole('option', { name: 'CSS keyword' })
-	);
-
-	await waitFor(() =>
-		expect(
-			screen.getByRole('textbox', { name: 'Background color' })
-		).toHaveAttribute('placeholder', 'e.g., rebeccapurple')
-	);
-});
-
 it('renders the fallback list when the fetch rejects', async () => {
 	fetchMock.mockRejectedValue(new Error('cold start'));
 
@@ -160,14 +138,8 @@ it('allows submission while the metadata fetch is still pending', async () => {
 
 	await user.click(screen.getByRole('combobox'));
 	await user.click(await screen.findByRole('option', { name: 'Named' }));
-	await user.type(
-		screen.getByRole('textbox', { name: 'Background color' }),
-		'white'
-	);
-	await user.type(
-		screen.getByRole('textbox', { name: 'Foreground color 1' }),
-		'red'
-	);
+	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'white');
+	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'red');
 	await user.click(
 		screen.getByRole('button', { name: 'Create Transparent Colors' })
 	);

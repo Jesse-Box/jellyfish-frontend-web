@@ -53,14 +53,8 @@ it('keeps the results panel when the form is cleared', async () => {
 
 	await user.click(screen.getByRole('combobox'));
 	await user.click(await screen.findByRole('option', { name: 'Named' }));
-	await user.type(
-		screen.getByRole('textbox', { name: 'Background color' }),
-		'white'
-	);
-	await user.type(
-		screen.getByRole('textbox', { name: 'Foreground color 1' }),
-		'red'
-	);
+	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'white');
+	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'red');
 	await user.click(
 		screen.getByRole('button', { name: 'Create Transparent Colors' })
 	);
@@ -71,9 +65,7 @@ it('keeps the results panel when the form is cleared', async () => {
 	await user.click(screen.getByRole('button', { name: 'Clear the form' }));
 
 	await waitFor(() =>
-		expect(
-			screen.getByRole('textbox', { name: 'Background color' })
-		).toHaveValue('')
+		expect(screen.getByRole('textbox', { name: 'Color' })).toHaveValue('')
 	);
 
 	expect(
