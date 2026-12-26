@@ -1,7 +1,7 @@
 export interface ColorResult {
 	id?: string;
 	original: string;
-	rgba: string;
+	translucent: string;
 	rgbaValues: { r: number; g: number; b: number; a: number };
 }
 

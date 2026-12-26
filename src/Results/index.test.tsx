@@ -11,12 +11,12 @@ const response: ColorsResponse = {
 	results: [
 		{
 			original: SUBMITTED_COLOR,
-			rgba: 'rgba(255, 0, 0, 0.5)',
+			translucent: 'rgba(255, 0, 0, 0.5)',
 			rgbaValues: { r: 255, g: 0, b: 0, a: 0.5 },
 		},
 		{
 			original: 'oklch(0.7 0.1 200)',
-			rgba: 'rgba(0, 128, 128, 0.4)',
+			translucent: 'rgba(0, 128, 128, 0.4)',
 			rgbaValues: { r: 0, g: 128, b: 128, a: 0.4 },
 		},
 	],
