@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { SubmitResult } from './index';
 import { COLOR_FORMAT_LABELS } from '../api/colorFormat';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
 
@@ -36,14 +37,26 @@ function renderForm() {
 
 const formatControl = () => screen.getByRole('combobox');
 
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex #`;
+
 const background = () =>
-	screen.getByRole('textbox', { name: 'Background color' });
+	screen.getByRole('textbox', { name: singleFieldName('Color') });
+
+const shortLabelFor = (label: string) =>
+	Object.values(COLOR_FORMAT_SHAPES)
+		.flatMap(shape => shape.channels)
+		.find(definition => definition.label === label)?.shortLabel ?? '';
 
 const channel = (colorName: string, label: string) =>
-	screen.getByRole('textbox', { name: `${colorName} ${label}` });
+	screen.getByRole('textbox', {
+		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+	});
 
 const foreground = (position: number) =>
-	screen.getByRole('textbox', { name: `Foreground color ${position}` });
+	screen.getByRole('textbox', {
+		name: singleFieldName(`Color ${position}`),
+	});
 
 const submitButton = () =>
 	screen.getByRole('button', { name: /Create Transparent Colors|Sending/ });
@@ -114,12 +127,12 @@ it('passes the chosen format to onSubmit with the assembled colors', async () =>
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.type(channel('Background color', 'red'), '255');
-	await user.type(channel('Background color', 'green'), '255');
-	await user.type(channel('Background color', 'blue'), '255');
-	await user.type(channel('Foreground color 1', 'red'), '255');
-	await user.type(channel('Foreground color 1', 'green'), '0');
-	await user.type(channel('Foreground color 1', 'blue'), '0');
+	await user.type(channel('Color', 'red'), '255');
+	await user.type(channel('Color', 'green'), '255');
+	await user.type(channel('Color', 'blue'), '255');
+	await user.type(channel('Color 1', 'red'), '255');
+	await user.type(channel('Color 1', 'green'), '0');
+	await user.type(channel('Color 1', 'blue'), '0');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -134,11 +147,11 @@ it('accepts a pasted rgba value under rgb, dropping its alpha', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.click(channel('Background color', 'red'));
+	await user.click(channel('Color', 'red'));
 	await user.paste('rgba(255, 0, 0, 0.5)');
-	await user.type(channel('Foreground color 1', 'red'), '0');
-	await user.type(channel('Foreground color 1', 'green'), '0');
-	await user.type(channel('Foreground color 1', 'blue'), '0');
+	await user.type(channel('Color 1', 'red'), '0');
+	await user.type(channel('Color 1', 'green'), '0');
+	await user.type(channel('Color 1', 'blue'), '0');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -147,7 +160,7 @@ it('accepts a pasted rgba value under rgb, dropping its alpha', async () => {
 			backgroundColor: 'rgb(255 0 0)',
 		})
 	);
-	expect(channel('Background color', 'red')).toBeValid();
+	expect(channel('Color', 'red')).toBeValid();
 });
 
 it('rejects a named value declared as hex, naming the declared format', async () => {
@@ -254,19 +267,13 @@ it('states each oklch channel range in its own unit', async () => {
 	await chooseFormat(user, 'OKLCH');
 
 	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toHaveAttribute(
+		expect(channel('Color', 'lightness')).toHaveAttribute(
 			'placeholder',
 			'0-1'
 		)
 	);
-	expect(channel('Background color', 'chroma')).toHaveAttribute(
-		'placeholder',
-		'0-0.4+'
-	);
-	expect(channel('Background color', 'hue')).toHaveAttribute(
-		'placeholder',
-		'0-360'
-	);
+	expect(channel('Color', 'chroma')).toHaveAttribute('placeholder', '0-0.4+');
+	expect(channel('Color', 'hue')).toHaveAttribute('placeholder', '0-360');
 	expect(COLOR_FORMAT_LABELS.oklch).toBe('OKLCH');
 });
 
@@ -274,20 +281,18 @@ it('adds and removes foreground entries', async () => {
 	const { user } = renderForm();
 
 	expect(
-		screen.queryByRole('button', { name: 'Remove Foreground color 1' })
+		screen.queryByRole('button', { name: 'Remove Color 1' })
 	).not.toBeInTheDocument();
 
 	await user.click(
 		screen.getByRole('button', { name: 'Add foreground color' })
 	);
 	await user.type(foreground(2), '#abcdef');
-	await user.click(
-		screen.getByRole('button', { name: 'Remove Foreground color 1' })
-	);
+	await user.click(screen.getByRole('button', { name: 'Remove Color 1' }));
 
 	await waitFor(() => expect(foreground(1)).toHaveValue('#abcdef'));
 	expect(
-		screen.queryByRole('button', { name: 'Remove Foreground color 1' })
+		screen.queryByRole('button', { name: 'Remove Color 1' })
 	).not.toBeInTheDocument();
 });
 

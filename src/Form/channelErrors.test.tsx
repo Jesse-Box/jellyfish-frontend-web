@@ -6,6 +6,7 @@ import App from '../App';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
 import type { ColorError } from '../api/types';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
@@ -32,11 +33,21 @@ function renderForm() {
 	};
 }
 
+const shortLabelFor = (label: string) =>
+	Object.values(COLOR_FORMAT_SHAPES)
+		.flatMap(shape => shape.channels)
+		.find(definition => definition.label === label)?.shortLabel ?? '';
+
 const channel = (colorName: string, label: string) =>
-	screen.getByRole('textbox', { name: `${colorName} ${label}` });
+	screen.getByRole('textbox', {
+		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+	});
+
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex #`;
 
 const single = (colorName: string) =>
-	screen.getByRole('textbox', { name: colorName });
+	screen.getByRole('textbox', { name: singleFieldName(colorName) });
 
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -74,8 +85,8 @@ const OKLCH_FILLED: [string, string][] = [
 
 async function submitOklch(user: UserEvent) {
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Background color', OKLCH_FILLED);
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await user.click(submitButton());
 }
 
@@ -92,11 +103,9 @@ it('marks only the channel the finding names', async () => {
 	]);
 	await submitOklch(user);
 
-	await waitFor(() =>
-		expect(channel('Background color', 'hue')).toBeInvalid()
-	);
-	expect(channel('Background color', 'lightness')).toBeValid();
-	expect(channel('Background color', 'chroma')).toBeValid();
+	await waitFor(() => expect(channel('Color', 'hue')).toBeInvalid());
+	expect(channel('Color', 'lightness')).toBeValid();
+	expect(channel('Color', 'chroma')).toBeValid();
 });
 
 it('resolves the same key to a different field per format', async () => {
@@ -111,46 +120,42 @@ it('resolves the same key to a different field per format', async () => {
 	]);
 
 	await chooseFormat(lch.user, 'LCH');
-	await fillChannels(lch.user, 'Background color', [
+	await fillChannels(lch.user, 'Color', [
 		['lightness', '50'],
 		['chroma', '20'],
 		['hue', '40'],
 	]);
-	await fillChannels(lch.user, 'Foreground color 1', [
+	await fillChannels(lch.user, 'Color 1', [
 		['lightness', '50'],
 		['chroma', '20'],
 		['hue', '40'],
 	]);
 	await lch.user.click(submitButton());
 
-	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toBeInvalid()
-	);
-	expect(channel('Background color', 'chroma')).toBeValid();
-	expect(channel('Background color', 'hue')).toBeValid();
+	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
+	expect(channel('Color', 'chroma')).toBeValid();
+	expect(channel('Color', 'hue')).toBeValid();
 
 	lch.unmount();
 
 	const hsl = renderForm();
 
 	await chooseFormat(hsl.user, 'HSL');
-	await fillChannels(hsl.user, 'Background color', [
+	await fillChannels(hsl.user, 'Color', [
 		['hue', '0'],
 		['saturation', '100'],
 		['lightness', '50'],
 	]);
-	await fillChannels(hsl.user, 'Foreground color 1', [
+	await fillChannels(hsl.user, 'Color 1', [
 		['hue', '0'],
 		['saturation', '100'],
 		['lightness', '50'],
 	]);
 	await hsl.user.click(submitButton());
 
-	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toBeInvalid()
-	);
-	expect(channel('Background color', 'hue')).toBeValid();
-	expect(channel('Background color', 'saturation')).toBeValid();
+	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
+	expect(channel('Color', 'hue')).toBeValid();
+	expect(channel('Color', 'saturation')).toBeValid();
 });
 
 it('marks all three channels when three findings arrive', async () => {
@@ -170,9 +175,9 @@ it('marks all three channels when three findings arrive', async () => {
 	expect(alert).toHaveTextContent('Lightness is bad');
 	expect(alert).toHaveTextContent('Chroma is bad');
 	expect(alert).toHaveTextContent('Hue is bad');
-	expect(channel('Background color', 'lightness')).toBeInvalid();
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeInvalid();
+	expect(channel('Color', 'lightness')).toBeInvalid();
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeInvalid();
 });
 
 it('marks every channel when the finding names none', async () => {
@@ -183,11 +188,9 @@ it('marks every channel when the finding names none', async () => {
 	]);
 	await submitOklch(user);
 
-	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toBeInvalid()
-	);
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeInvalid();
+	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeInvalid();
 });
 
 it('falls back to the whole card for a key the shape does not have', async () => {
@@ -202,11 +205,9 @@ it('falls back to the whole card for a key the shape does not have', async () =>
 	]);
 	await submitOklch(user);
 
-	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toBeInvalid()
-	);
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeInvalid();
+	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeInvalid();
 	expect(
 		await screen.findByRole('alert', { name: 'Background color errors' })
 	).toHaveTextContent('Saturation is bad');
@@ -224,11 +225,11 @@ it('falls back without throwing when a channel arrives for hex', async () => {
 	]);
 
 	await chooseFormat(user, 'Hex');
-	await user.type(single('Background color'), 'ff0000');
-	await user.type(single('Foreground color 1'), '00ff00');
+	await user.type(single('Color'), 'ff0000');
+	await user.type(single('Color 1'), '00ff00');
 	await user.click(submitButton());
 
-	await waitFor(() => expect(single('Background color')).toBeInvalid());
+	await waitFor(() => expect(single('Color')).toBeInvalid());
 	expect(
 		await screen.findByRole('alert', { name: 'Background color errors' })
 	).toHaveTextContent('Hex digits are out of range');
@@ -246,11 +247,11 @@ it('renders a named finding and marks its single field', async () => {
 	]);
 
 	await chooseFormat(user, 'Named');
-	await user.type(single('Background color'), 'burgundy');
-	await user.type(single('Foreground color 1'), 'red');
+	await user.type(single('Color'), 'burgundy');
+	await user.type(single('Color 1'), 'red');
 	await user.click(submitButton());
 
-	await waitFor(() => expect(single('Background color')).toBeInvalid());
+	await waitFor(() => expect(single('Color')).toBeInvalid());
 	expect(
 		await screen.findByRole('alert', { name: 'Background color errors' })
 	).toHaveTextContent('"burgundy" is not a CSS color name');
@@ -297,8 +298,8 @@ it('renders the message for a reason it has never heard of', async () => {
 	});
 
 	expect(alert).toHaveTextContent('Chroma must be a number');
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeValid();
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeValid();
 });
 
 it('marks the whole card for a wrong-value-count finding', async () => {
@@ -313,11 +314,9 @@ it('marks the whole card for a wrong-value-count finding', async () => {
 	]);
 	await submitOklch(user);
 
-	await waitFor(() =>
-		expect(channel('Background color', 'lightness')).toBeInvalid()
-	);
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeInvalid();
+	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeInvalid();
 	expect(
 		await screen.findByRole('alert', { name: 'Background color errors' })
 	).toHaveTextContent('oklch() needs 3 values, got 2');
@@ -327,19 +326,17 @@ it('marks a blank chroma alone and never calls onSubmit', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Background color', [
+	await fillChannels(user, 'Color', [
 		['lightness', '0.7'],
 		['hue', '29'],
 	]);
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await user.click(submitButton());
 
-	await waitFor(() =>
-		expect(channel('Background color', 'chroma')).toBeInvalid()
-	);
-	expect(channel('Background color', 'lightness')).toBeValid();
-	expect(channel('Background color', 'hue')).toBeValid();
-	expect(channel('Background color', 'chroma')).toHaveAccessibleDescription(
+	await waitFor(() => expect(channel('Color', 'chroma')).toBeInvalid());
+	expect(channel('Color', 'lightness')).toBeValid();
+	expect(channel('Color', 'hue')).toBeValid();
+	expect(channel('Color', 'chroma')).toHaveAccessibleDescription(
 		"'chroma' is required"
 	);
 	expect(onSubmit).not.toHaveBeenCalled();
@@ -349,36 +346,36 @@ it('names whichever channel is blank', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Background color', [
+	await fillChannels(user, 'Color', [
 		['chroma', '0.2'],
 		['hue', '29'],
 	]);
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await user.click(submitButton());
 
 	await waitFor(() =>
-		expect(
-			channel('Background color', 'lightness')
-		).toHaveAccessibleDescription("'lightness' is required")
+		expect(channel('Color', 'lightness')).toHaveAccessibleDescription(
+			"'lightness' is required"
+		)
 	);
-	expect(channel('Background color', 'chroma')).toBeValid();
-	expect(channel('Background color', 'hue')).toBeValid();
+	expect(channel('Color', 'chroma')).toBeValid();
+	expect(channel('Color', 'hue')).toBeValid();
 });
 
 it('keeps the old message when every channel is blank', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await user.click(submitButton());
 
 	await waitFor(() =>
-		expect(
-			channel('Background color', 'lightness')
-		).toHaveAccessibleDescription('Please enter a color value!')
+		expect(channel('Color', 'lightness')).toHaveAccessibleDescription(
+			'Please enter a color value!'
+		)
 	);
-	expect(channel('Background color', 'chroma')).toBeInvalid();
-	expect(channel('Background color', 'hue')).toBeInvalid();
+	expect(channel('Color', 'chroma')).toBeInvalid();
+	expect(channel('Color', 'hue')).toBeInvalid();
 	expect(onSubmit).not.toHaveBeenCalled();
 });
 
@@ -386,12 +383,12 @@ it('attributes a channel finding to the foreground entry that owns it', async ()
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Background color', OKLCH_FILLED);
+	await fillChannels(user, 'Color', OKLCH_FILLED);
 	await user.click(
 		screen.getByRole('button', { name: 'Add foreground color' })
 	);
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
-	await fillChannels(user, 'Foreground color 2', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color 2', OKLCH_FILLED);
 
 	onSubmit.mockImplementation(async values => {
 		const second = values.foregroundColors[1];
@@ -412,12 +409,10 @@ it('attributes a channel finding to the foreground entry that owns it', async ()
 	});
 	await user.click(submitButton());
 
-	await waitFor(() =>
-		expect(channel('Foreground color 2', 'chroma')).toBeInvalid()
-	);
-	expect(channel('Foreground color 2', 'lightness')).toBeValid();
-	expect(channel('Foreground color 2', 'hue')).toBeValid();
-	expect(channel('Foreground color 1', 'chroma')).toBeValid();
+	await waitFor(() => expect(channel('Color 2', 'chroma')).toBeInvalid());
+	expect(channel('Color 2', 'lightness')).toBeValid();
+	expect(channel('Color 2', 'hue')).toBeValid();
+	expect(channel('Color 1', 'chroma')).toBeValid();
 });
 
 it('sends no request at all when a channel is blank', async () => {
@@ -438,16 +433,14 @@ it('sends no request at all when a channel is blank', async () => {
 	render(<App />);
 
 	await chooseFormat(user, 'OKLCH');
-	await fillChannels(user, 'Background color', [
+	await fillChannels(user, 'Color', [
 		['lightness', '0.7'],
 		['hue', '29'],
 	]);
-	await fillChannels(user, 'Foreground color 1', OKLCH_FILLED);
+	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await user.click(submitButton());
 
-	await waitFor(() =>
-		expect(channel('Background color', 'chroma')).toBeInvalid()
-	);
+	await waitFor(() => expect(channel('Color', 'chroma')).toBeInvalid());
 
 	const posts = fetchMock.mock.calls.filter(
 		call => call[1]?.method === 'POST'

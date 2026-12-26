@@ -4,6 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
@@ -29,8 +30,15 @@ function renderForm() {
 	};
 }
 
+const shortLabelFor = (label: string) =>
+	Object.values(COLOR_FORMAT_SHAPES)
+		.flatMap(shape => shape.channels)
+		.find(definition => definition.label === label)?.shortLabel ?? '';
+
 const channel = (colorName: string, label: string) =>
-	screen.getByRole('textbox', { name: `${colorName} ${label}` });
+	screen.getByRole('textbox', {
+		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+	});
 
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -102,12 +110,12 @@ it('drops a pasted alpha and still fills the colour channels', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.click(channel('Foreground color 1', 'red'));
+	await user.click(channel('Color 1', 'red'));
 	await user.paste('rgb(255 0 0 / 50%)');
 
-	expect(channel('Foreground color 1', 'red')).toHaveValue('255');
-	expect(channel('Foreground color 1', 'green')).toHaveValue('0');
-	expect(channel('Foreground color 1', 'blue')).toHaveValue('0');
+	expect(channel('Color 1', 'red')).toHaveValue('255');
+	expect(channel('Color 1', 'green')).toHaveValue('0');
+	expect(channel('Color 1', 'blue')).toHaveValue('0');
 	expect(
 		screen.queryByRole('textbox', { name: /alpha/i })
 	).not.toBeInTheDocument();
@@ -118,14 +126,8 @@ it('states a bare degree range on every hue field', async () => {
 
 	await chooseFormat(user, 'HSL');
 
-	expect(channel('Background color', 'hue')).toHaveAttribute(
-		'placeholder',
-		'0-360'
-	);
-	expect(channel('Foreground color 1', 'hue')).toHaveAttribute(
-		'placeholder',
-		'0-360'
-	);
+	expect(channel('Color', 'hue')).toHaveAttribute('placeholder', '0-360');
+	expect(channel('Color 1', 'hue')).toHaveAttribute('placeholder', '0-360');
 });
 
 it('keeps the percent sign on the slots strict CSS requires it for', async () => {
@@ -133,11 +135,11 @@ it('keeps the percent sign on the slots strict CSS requires it for', async () =>
 
 	await chooseFormat(user, 'HSL');
 
-	expect(channel('Background color', 'saturation')).toHaveAttribute(
+	expect(channel('Color', 'saturation')).toHaveAttribute(
 		'placeholder',
 		'0-100%'
 	);
-	expect(channel('Background color', 'lightness')).toHaveAttribute(
+	expect(channel('Color', 'lightness')).toHaveAttribute(
 		'placeholder',
 		'0-100%'
 	);
@@ -158,12 +160,12 @@ it('sends a typed unit exactly as written', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'HSL');
-	await user.type(channel('Background color', 'hue'), '0');
-	await user.type(channel('Background color', 'saturation'), '0');
-	await user.type(channel('Background color', 'lightness'), '100');
-	await user.type(channel('Foreground color 1', 'hue'), '0.5turn');
-	await user.type(channel('Foreground color 1', 'saturation'), '100%');
-	await user.type(channel('Foreground color 1', 'lightness'), '50%');
+	await user.type(channel('Color', 'hue'), '0');
+	await user.type(channel('Color', 'saturation'), '0');
+	await user.type(channel('Color', 'lightness'), '100');
+	await user.type(channel('Color 1', 'hue'), '0.5turn');
+	await user.type(channel('Color 1', 'saturation'), '100%');
+	await user.type(channel('Color 1', 'lightness'), '50%');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -176,12 +178,12 @@ it('sends a percentage typed into a hue field and nothing else', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'HSL');
-	await user.type(channel('Background color', 'hue'), '0');
-	await user.type(channel('Background color', 'saturation'), '0');
-	await user.type(channel('Background color', 'lightness'), '100');
-	await user.type(channel('Foreground color 1', 'hue'), '50%');
-	await user.type(channel('Foreground color 1', 'saturation'), '100%');
-	await user.type(channel('Foreground color 1', 'lightness'), '50%');
+	await user.type(channel('Color', 'hue'), '0');
+	await user.type(channel('Color', 'saturation'), '0');
+	await user.type(channel('Color', 'lightness'), '100');
+	await user.type(channel('Color 1', 'hue'), '50%');
+	await user.type(channel('Color 1', 'saturation'), '100%');
+	await user.type(channel('Color 1', 'lightness'), '50%');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -194,10 +196,10 @@ it('puts a pasted angle in the hue field verbatim', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'HSL');
-	await user.click(channel('Foreground color 1', 'hue'));
+	await user.click(channel('Color 1', 'hue'));
 	await user.paste('hsl(0.5turn 100% 50%)');
 
-	expect(channel('Foreground color 1', 'hue')).toHaveValue('0.5turn');
-	expect(channel('Foreground color 1', 'saturation')).toHaveValue('100%');
-	expect(channel('Foreground color 1', 'lightness')).toHaveValue('50%');
+	expect(channel('Color 1', 'hue')).toHaveValue('0.5turn');
+	expect(channel('Color 1', 'saturation')).toHaveValue('100%');
+	expect(channel('Color 1', 'lightness')).toHaveValue('50%');
 });

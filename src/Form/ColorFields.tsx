@@ -18,6 +18,8 @@ import {
 } from '../api/channels';
 import type { ColorFormat } from '../api/colorFormat';
 
+const HEX_MARKER = '#';
+
 interface ColorFieldsProps {
 	idPrefix: string;
 	colorName: string;
@@ -106,12 +108,16 @@ function ColorFields({
 			<div className="flex flex-col gap-1">
 				<div className="flex flex-1 items-center gap-2">
 					<Label htmlFor={singleId} className="shrink-0">
-						<span className="sr-only">{colorName}</span>
+						<span className="sr-only">
+							{shape?.kind === 'hex'
+								? `${colorName} hex ${HEX_MARKER}`
+								: colorName}
+						</span>
 						{numberMarker}
 					</Label>
 					{shape?.kind === 'hex' ? (
 						<InputGroup>
-							<InputGroupAddon>#</InputGroupAddon>
+							<InputGroupAddon>{HEX_MARKER}</InputGroupAddon>
 							<InputGroupInput
 								id={singleId}
 								value={single}
@@ -171,7 +177,7 @@ function ColorFields({
 						return (
 							<div key={definition.key} className="flex-1">
 								<Label htmlFor={channelId} className="sr-only">
-									{channelLabel(colorName, definition.label)}
+									{channelLabel(colorName, definition)}
 								</Label>
 								<InputGroup>
 									<InputGroupAddon aria-hidden="true">

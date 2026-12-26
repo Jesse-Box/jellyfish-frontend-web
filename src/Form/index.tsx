@@ -80,7 +80,7 @@ function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
 }
 
 function foregroundLabel(position: number) {
-	return `Foreground color ${position}`;
+	return `Color ${position}`;
 }
 
 function validateColor(value: string, format: ColorFormat | null) {
@@ -441,7 +441,7 @@ function Form({ onSubmit }: FormProps) {
 											return (
 												<ColorFields
 													idPrefix="backgroundInput"
-													colorName="Background color"
+													colorName="Color"
 													format={colorFormat}
 													example={example}
 													value={field.state.value}

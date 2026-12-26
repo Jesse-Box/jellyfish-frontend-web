@@ -4,6 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
@@ -29,8 +30,15 @@ function renderForm() {
 	};
 }
 
+const shortLabelFor = (label: string) =>
+	Object.values(COLOR_FORMAT_SHAPES)
+		.flatMap(shape => shape.channels)
+		.find(definition => definition.label === label)?.shortLabel ?? '';
+
 const channel = (colorName: string, label: string) =>
-	screen.getByRole('textbox', { name: `${colorName} ${label}` });
+	screen.getByRole('textbox', {
+		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
+	});
 
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -52,11 +60,11 @@ it('presents three numeric channels for rgb', async () => {
 
 	await chooseFormat(user, 'RGB');
 
-	expect(channel('Background color', 'red')).toBeInTheDocument();
-	expect(channel('Background color', 'green')).toBeInTheDocument();
-	expect(channel('Background color', 'blue')).toBeInTheDocument();
+	expect(channel('Color', 'red')).toBeInTheDocument();
+	expect(channel('Color', 'green')).toBeInTheDocument();
+	expect(channel('Color', 'blue')).toBeInTheDocument();
 	expect(
-		screen.queryByRole('textbox', { name: 'Background color' })
+		screen.queryByRole('textbox', { name: 'Color' })
 	).not.toBeInTheDocument();
 });
 
@@ -65,11 +73,9 @@ it('keeps named as one plain field', async () => {
 
 	await chooseFormat(user, 'Named');
 
+	expect(screen.getByRole('textbox', { name: 'Color' })).toBeInTheDocument();
 	expect(
-		screen.getByRole('textbox', { name: 'Background color' })
-	).toBeInTheDocument();
-	expect(
-		screen.queryByRole('textbox', { name: 'Background color red' })
+		screen.queryByRole('textbox', { name: 'Color red' })
 	).not.toBeInTheDocument();
 });
 
@@ -78,11 +84,11 @@ it('supplies the hash for hex so the user never types it', async () => {
 
 	await chooseFormat(user, 'Hex');
 	await user.type(
-		screen.getByRole('textbox', { name: 'Background color' }),
+		screen.getByRole('textbox', { name: 'Color hex #' }),
 		'ff0000'
 	);
 	await user.type(
-		screen.getByRole('textbox', { name: 'Foreground color 1' }),
+		screen.getByRole('textbox', { name: 'Color 1 hex #' }),
 		'00ff00'
 	);
 	await user.click(submitButton());
@@ -104,23 +110,23 @@ it('distinguishes the same channel across different foreground colours', async (
 		screen.getByRole('button', { name: 'Add foreground color' })
 	);
 
-	await user.type(channel('Foreground color 1', 'green'), '11');
-	await user.type(channel('Foreground color 2', 'green'), '22');
+	await user.type(channel('Color 1', 'green'), '11');
+	await user.type(channel('Color 2', 'green'), '22');
 
-	expect(channel('Foreground color 1', 'green')).toHaveValue('11');
-	expect(channel('Foreground color 2', 'green')).toHaveValue('22');
+	expect(channel('Color 1', 'green')).toHaveValue('11');
+	expect(channel('Color 2', 'green')).toHaveValue('22');
 });
 
 it('submits oklch lightness on the 0-1 scale, not 0-100', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await user.type(channel('Background color', 'lightness'), '1');
-	await user.type(channel('Background color', 'chroma'), '0');
-	await user.type(channel('Background color', 'hue'), '0');
-	await user.type(channel('Foreground color 1', 'lightness'), '0.628');
-	await user.type(channel('Foreground color 1', 'chroma'), '0.2577');
-	await user.type(channel('Foreground color 1', 'hue'), '29.23');
+	await user.type(channel('Color', 'lightness'), '1');
+	await user.type(channel('Color', 'chroma'), '0');
+	await user.type(channel('Color', 'hue'), '0');
+	await user.type(channel('Color 1', 'lightness'), '0.628');
+	await user.type(channel('Color 1', 'chroma'), '0.2577');
+	await user.type(channel('Color 1', 'hue'), '29.23');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -136,12 +142,12 @@ it('submits lab lightness on the 0-100 scale', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'Lab');
-	await user.type(channel('Background color', 'lightness'), '100');
-	await user.type(channel('Background color', 'a axis'), '0');
-	await user.type(channel('Background color', 'b axis'), '0');
-	await user.type(channel('Foreground color 1', 'lightness'), '53.241');
-	await user.type(channel('Foreground color 1', 'a axis'), '80.092');
-	await user.type(channel('Foreground color 1', 'b axis'), '67.203');
+	await user.type(channel('Color', 'lightness'), '100');
+	await user.type(channel('Color', 'a axis'), '0');
+	await user.type(channel('Color', 'b axis'), '0');
+	await user.type(channel('Color 1', 'lightness'), '53.241');
+	await user.type(channel('Color 1', 'a axis'), '80.092');
+	await user.type(channel('Color 1', 'b axis'), '67.203');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -156,12 +162,12 @@ it('sends bare hsl numbers without adding a percent sign', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'HSL');
-	await user.type(channel('Background color', 'hue'), '0');
-	await user.type(channel('Background color', 'saturation'), '0');
-	await user.type(channel('Background color', 'lightness'), '100');
-	await user.type(channel('Foreground color 1', 'hue'), '0');
-	await user.type(channel('Foreground color 1', 'saturation'), '100');
-	await user.type(channel('Foreground color 1', 'lightness'), '50');
+	await user.type(channel('Color', 'hue'), '0');
+	await user.type(channel('Color', 'saturation'), '0');
+	await user.type(channel('Color', 'lightness'), '100');
+	await user.type(channel('Color 1', 'hue'), '0');
+	await user.type(channel('Color 1', 'saturation'), '100');
+	await user.type(channel('Color 1', 'lightness'), '50');
 	await user.click(submitButton());
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -177,25 +183,25 @@ it.each([
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.click(channel('Foreground color 1', 'red'));
+	await user.click(channel('Color 1', 'red'));
 	await user.paste(pasted);
 
 	const [r, g, b] = expected;
-	expect(channel('Foreground color 1', 'red')).toHaveValue(r);
-	expect(channel('Foreground color 1', 'green')).toHaveValue(g);
-	expect(channel('Foreground color 1', 'blue')).toHaveValue(b);
+	expect(channel('Color 1', 'red')).toHaveValue(r);
+	expect(channel('Color 1', 'green')).toHaveValue(g);
+	expect(channel('Color 1', 'blue')).toHaveValue(b);
 });
 
 it('distributes a pasted oklch value and keeps its percentage as written', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'OKLCH');
-	await user.click(channel('Foreground color 1', 'lightness'));
+	await user.click(channel('Color 1', 'lightness'));
 	await user.paste('oklch(62.8% 0.2577 29.23)');
 
-	expect(channel('Foreground color 1', 'lightness')).toHaveValue('62.8%');
-	expect(channel('Foreground color 1', 'chroma')).toHaveValue('0.2577');
-	expect(channel('Foreground color 1', 'hue')).toHaveValue('29.23');
+	expect(channel('Color 1', 'lightness')).toHaveValue('62.8%');
+	expect(channel('Color 1', 'chroma')).toHaveValue('0.2577');
+	expect(channel('Color 1', 'hue')).toHaveValue('29.23');
 });
 
 it.each(['#ff0000', '#FF0000', 'ff0000'])(
@@ -205,7 +211,7 @@ it.each(['#ff0000', '#FF0000', 'ff0000'])(
 
 		await chooseFormat(user, 'Hex');
 		const field = screen.getByRole('textbox', {
-			name: 'Foreground color 1',
+			name: 'Color 1 hex #',
 		});
 		await user.click(field);
 		await user.paste(pasted);
@@ -218,39 +224,37 @@ it('leaves a paste whose format is not selected to validation', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.click(channel('Foreground color 1', 'red'));
+	await user.click(channel('Color 1', 'red'));
 	await user.paste('#ff0000');
 
-	expect(channel('Foreground color 1', 'red')).toHaveValue('#ff0000');
-	expect(channel('Foreground color 1', 'green')).toHaveValue('');
+	expect(channel('Color 1', 'red')).toHaveValue('#ff0000');
+	expect(channel('Color 1', 'green')).toHaveValue('');
 });
 
 it('treats a paste that is not a colour string as ordinary text', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await user.click(channel('Foreground color 1', 'red'));
+	await user.click(channel('Color 1', 'red'));
 	await user.paste('hello');
 
-	expect(channel('Foreground color 1', 'red')).toHaveValue('hello');
-	expect(channel('Foreground color 1', 'green')).toHaveValue('');
+	expect(channel('Color 1', 'red')).toHaveValue('hello');
+	expect(channel('Color 1', 'green')).toHaveValue('');
 });
 
 it('clears the channel values when the format changes', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await fillRgb(user, 'Foreground color 1', ['255', '0', '0']);
+	await fillRgb(user, 'Color 1', ['255', '0', '0']);
 
-	expect(channel('Foreground color 1', 'red')).toHaveValue('255');
+	expect(channel('Color 1', 'red')).toHaveValue('255');
 
 	await chooseFormat(user, 'HSL');
 
-	await waitFor(() =>
-		expect(channel('Foreground color 1', 'hue')).toHaveValue('')
-	);
-	expect(channel('Foreground color 1', 'saturation')).toHaveValue('');
-	expect(channel('Foreground color 1', 'lightness')).toHaveValue('');
+	await waitFor(() => expect(channel('Color 1', 'hue')).toHaveValue(''));
+	expect(channel('Color 1', 'saturation')).toHaveValue('');
+	expect(channel('Color 1', 'lightness')).toHaveValue('');
 });
 
 it('marks every channel of a failing colour as invalid', async () => {
@@ -268,13 +272,13 @@ it('marks every channel of a failing colour as invalid', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
-	await fillRgb(user, 'Background color', ['999', '0', '0']);
-	await fillRgb(user, 'Foreground color 1', ['0', '0', '0']);
+	await fillRgb(user, 'Color', ['999', '0', '0']);
+	await fillRgb(user, 'Color 1', ['0', '0', '0']);
 	await user.click(submitButton());
 
 	await screen.findByRole('alert', { name: 'Background color errors' });
 
-	expect(channel('Background color', 'red')).toBeInvalid();
-	expect(channel('Background color', 'green')).toBeInvalid();
-	expect(channel('Foreground color 1', 'red')).toBeValid();
+	expect(channel('Color', 'red')).toBeInvalid();
+	expect(channel('Color', 'green')).toBeInvalid();
+	expect(channel('Color 1', 'red')).toBeValid();
 });

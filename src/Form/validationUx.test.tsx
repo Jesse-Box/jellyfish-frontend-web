@@ -32,10 +32,9 @@ function renderForm() {
 }
 
 const foreground = (position: number) =>
-	screen.getByRole('textbox', { name: `Foreground color ${position}` });
+	screen.getByRole('textbox', { name: `Color ${position}` });
 
-const background = () =>
-	screen.getByRole('textbox', { name: 'Background color' });
+const background = () => screen.getByRole('textbox', { name: 'Color' });
 
 const submit = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -98,12 +97,8 @@ it('numbers each foreground input in its accessible name', async () => {
 	expect(foreground(1)).toBeInTheDocument();
 	expect(foreground(2)).toBeInTheDocument();
 	expect(foreground(3)).toBeInTheDocument();
-	expect(
-		screen.getByRole('textbox', { name: 'Background color' })
-	).toBeInTheDocument();
-	expect(
-		screen.queryByRole('textbox', { name: /Background color 1/ })
-	).not.toBeInTheDocument();
+	expect(screen.getByRole('textbox', { name: 'Color' })).toBeInTheDocument();
+	expect(screen.getAllByRole('textbox', { name: 'Color 1' })).toHaveLength(1);
 });
 
 it('names the failing input by number on the foreground card', async () => {
@@ -127,9 +122,9 @@ it('names the failing input by number on the foreground card', async () => {
 		name: 'Foreground color errors',
 	});
 	expect(alert).toHaveTextContent(
-		'Foreground color 2: Invalid foregroundColor format: burgundy'
+		'Color 2: Invalid foregroundColor format: burgundy'
 	);
-	expect(alert).not.toHaveTextContent('Foreground color 1:');
+	expect(alert).not.toHaveTextContent('Color 1:');
 });
 
 it('names every failing foreground in one submission', async () => {
@@ -161,8 +156,8 @@ it('names every failing foreground in one submission', async () => {
 	const lines = within(alert).getAllByRole('listitem');
 
 	expect(lines.map(line => line.textContent)).toEqual([
-		'Foreground color 2: Invalid foregroundColor format: burgundy',
-		'Foreground color 4: Invalid foregroundColor format: notacolour',
+		'Color 2: Invalid foregroundColor format: burgundy',
+		'Color 4: Invalid foregroundColor format: notacolour',
 	]);
 	expect(foreground(2)).toBeInvalid();
 	expect(foreground(4)).toBeInvalid();
@@ -197,9 +192,9 @@ it('matches errors by id when they arrive out of positional order', async () => 
 		name: 'Foreground color errors',
 	});
 
-	expect(alert).toHaveTextContent('Foreground color 3: third entry failed');
-	expect(alert).toHaveTextContent('Foreground color 2: second entry failed');
-	expect(alert).not.toHaveTextContent('Foreground color 1');
+	expect(alert).toHaveTextContent('Color 3: third entry failed');
+	expect(alert).toHaveTextContent('Color 2: second entry failed');
+	expect(alert).not.toHaveTextContent('Color 1');
 });
 
 it('prefers id over a contradictory index', async () => {
@@ -223,9 +218,7 @@ it('prefers id over a contradictory index', async () => {
 		name: 'Foreground color errors',
 	});
 
-	expect(alert).toHaveTextContent(
-		'Foreground color 2: belongs to the second input'
-	);
+	expect(alert).toHaveTextContent('Color 2: belongs to the second input');
 	expect(foreground(2)).toBeInvalid();
 	expect(foreground(1)).toBeValid();
 });
@@ -250,7 +243,7 @@ it('falls back to index when no id is supplied', async () => {
 		name: 'Foreground color errors',
 	});
 
-	expect(alert).toHaveTextContent('Foreground color 2: positional only');
+	expect(alert).toHaveTextContent('Color 2: positional only');
 });
 
 it('keeps an error with its input when an earlier input is removed', async () => {
@@ -272,18 +265,16 @@ it('keeps an error with its input when an earlier input is removed', async () =>
 
 	await waitFor(() =>
 		expect(foregroundAlert()).toHaveTextContent(
-			'Foreground color 3: the third colour failed'
+			'Color 3: the third colour failed'
 		)
 	);
 	expect(foreground(3)).toBeInvalid();
 
-	await user.click(
-		screen.getByRole('button', { name: 'Remove Foreground color 1' })
-	);
+	await user.click(screen.getByRole('button', { name: 'Remove Color 1' }));
 
 	await waitFor(() => expect(foreground(2)).toHaveValue('notacolour'));
 	expect(foregroundAlert()).toHaveTextContent(
-		'Foreground color 2: the third colour failed'
+		'Color 2: the third colour failed'
 	);
 	expect(foreground(2)).toBeInvalid();
 	expect(foreground(1)).toBeValid();
@@ -315,8 +306,8 @@ it('shows background and foreground errors on their own cards at once', async ()
 			'Invalid backgroundColor format: chartreusey'
 		)
 	);
-	expect(foregroundAlert()).toHaveTextContent('Foreground color 2:');
-	expect(backgroundAlert()).not.toHaveTextContent('Foreground color');
+	expect(foregroundAlert()).toHaveTextContent('Color 2:');
+	expect(backgroundAlert()).not.toHaveTextContent('Color 2:');
 	expect(background()).toBeInvalid();
 	expect(
 		screen.queryByRole('alert', { name: 'Submission error' })
@@ -437,9 +428,9 @@ it('announces each foreground number exactly once', async () => {
 
 	await addForegrounds(user, 2);
 
-	expect(foreground(1)).toHaveAccessibleName('Foreground color 1');
-	expect(foreground(2)).toHaveAccessibleName('Foreground color 2');
-	expect(background()).toHaveAccessibleName('Background color');
+	expect(foreground(1)).toHaveAccessibleName('Color 1');
+	expect(foreground(2)).toHaveAccessibleName('Color 2');
+	expect(background()).toHaveAccessibleName('Color');
 });
 
 it('focuses the input when its number is clicked', async () => {
