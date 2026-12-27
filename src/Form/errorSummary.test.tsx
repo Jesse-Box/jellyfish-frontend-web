@@ -378,3 +378,97 @@ it('shows a summary even when only one thing is wrong', async () => {
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
 	expect(within(summary()).getAllByRole('listitem')).toHaveLength(1);
 });
+
+const warningIconFor = (input: HTMLElement) =>
+	input.closest('[role="group"]')?.querySelector('svg') ?? null;
+
+it('puts the warning icon on the faulting channel alone', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.type(channel('Color', 'red', 'R'), '255');
+	await user.type(channel('Color', 'blue', 'B'), '255');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	expect(channel('Color', 'green', 'G')).toBeInvalid();
+	expect(warningIconFor(channel('Color', 'green', 'G'))).not.toBeNull();
+
+	expect(channel('Color', 'red', 'R')).toBeValid();
+	expect(warningIconFor(channel('Color', 'red', 'R'))).toBeNull();
+	expect(channel('Color', 'blue', 'B')).toBeValid();
+	expect(warningIconFor(channel('Color', 'blue', 'B'))).toBeNull();
+});
+
+it('leaves no per-colour triangle behind', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.type(channel('Color', 'red', 'R'), '255');
+	await user.type(channel('Color', 'blue', 'B'), '255');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	const section = summaryHeading().closest('form') as HTMLElement;
+	const backgroundRow = channel('Color', 'green', 'G').closest(
+		'[role="group"]'
+	)?.parentElement?.parentElement as HTMLElement;
+
+	expect(section).toContainElement(backgroundRow);
+	expect(backgroundRow.querySelectorAll('svg')).toHaveLength(1);
+});
+
+it('keeps the warning icon silent', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.type(channel('Color', 'red', 'R'), '255');
+	await user.type(channel('Color', 'blue', 'B'), '255');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	const green = channel('Color', 'green', 'G');
+	const icon = warningIconFor(green);
+
+	expect(icon).not.toBeNull();
+	expect(icon?.closest('[aria-hidden="true"]')).not.toBeNull();
+	expect(green).toHaveAccessibleName('Color channel green G');
+	expect(green).toHaveAccessibleDescription("'green' is required");
+});
+
+it.each([
+	['Named', 'Color 1'],
+	['Hex', 'Color 1 hex'],
+])('gives the %s branch the same affordance', async (format, label) => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, format);
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	const input = screen.getByLabelText(label);
+
+	expect(input).toBeInvalid();
+	expect(warningIconFor(input)).not.toBeNull();
+	expect(
+		warningIconFor(input)?.closest('[aria-hidden="true"]')
+	).not.toBeNull();
+});
+
+it('gives the no-format state the same affordance', async () => {
+	const { user } = renderForm();
+
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	const input = screen.getByLabelText('Color 1');
+
+	expect(input).toBeInvalid();
+	expect(warningIconFor(input)).not.toBeNull();
+	expect(input).toHaveAccessibleName('Color 1');
+});
