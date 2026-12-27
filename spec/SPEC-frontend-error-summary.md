@@ -1,0 +1,244 @@
+# Spec: frontend-error-summary — V1
+
+Module id: `frontend-error-summary`
+Status: approved
+Depends on: nothing structurally. `frontend-color-navigation` and `frontend-channel-arrows`
+have **shipped** — `main` at `1dbbc5d` — so the form this builds on is settled.
+Amends: `SPEC-frontend-validation-ux.md` and `SPEC-frontend-channel-errors.md`, which specified
+the per-card alerts this module replaces
+
+## Objective
+
+Report every validation failure in one place, in one UI, and **announce it to a screen reader
+user when they submit**.
+
+**Success looks like:** pressing "Create Transparent Colors" with anything wrong moves focus to
+a summary that names every problem and links to each offending field — whether the problem was
+caught in the browser or returned by the API.
+
+## The two defects
+
+**1. A failed submit is silent for a screen reader user.** This is the serious one. Client-side
+validation fails, `form.handleSubmit()` rejects, no request is sent, and the only feedback is
+inline text appearing next to fields the user is not looking at. Nothing receives focus and
+nothing is announced. A blind user presses the button and, as far as their screen reader is
+concerned, nothing happens.
+
+**2. Client and API failures use different UIs, arbitrarily.** A client-side failure renders only
+the per-colour text at `src/Form/ColorFields.tsx:219-223`. An API finding renders a card-level
+alert — `aria-label="Foreground color errors"` at `src/Form/index.tsx:579`, and
+`"Background color errors"` at `:482` — while unmappable API errors render a third alert,
+`"Submission error"` at `:386`. Three presentations, split by where the error came from rather
+than by anything the user cares about.
+
+## The pattern this follows
+
+[GOV.UK Design System error summary](https://design-system.service.gov.uk/components/error-summary/),
+which the operator named. Its requirements, as read from that page:
+
+| Requirement | Quoted or paraphrased |
+|---|---|
+| Placement | "at the top of the `main` container … above the `<h1>`" |
+| Heading | `<h2>` reading **"There is a problem"** |
+| Announcement | "GOV.UK Frontend will automatically move keyboard focus to the Error summary component", with `role="alert"` on a **nested** div, not the root |
+| Links | "You must link the errors in the error summary to the answer they relate to" |
+| Inline messages | **Both**: "you must show both an error summary and an error message next to each answer that contains an error", and they "must use identical wording" |
+| Always | "Always show an error summary when there is a validation error, even if there's only one" |
+| Trigger | On submit. No live validation |
+| Page title | Prefix the `<title>` with `"Error: "` |
+
+## Behaviour
+
+### One summary, at the top of the form
+
+Replaces all three current alerts. Rendered as the first child of the `<form>`, above the Color
+Format card.
+
+- `<h2>There is a problem</h2>` as its accessible name. Not `aria-label` — a real heading, so it
+  joins the heading navigation `frontend-color-groups` established.
+- A nested `role="alert"` region containing the list, per the pattern. **The root must not carry
+  `role="alert"`** — announcing the whole component including its heading on every re-render is
+  the failure mode that nesting avoids.
+- One `<li>` per problem, each an `<a href="#fieldId">`.
+- Shown only after a submit attempt. Never during typing — this is not live validation, and the
+  existing `onSubmit` validators stay as they are.
+
+### What it lists, and in what order
+
+Document order, so the summary mirrors the form: the format selector, then the background
+colour, then each foreground colour in display order. GOV.UK gives no ordering guidance;
+mirroring the form is the only order a user can predict.
+
+| Problem | Links to |
+|---|---|
+| No format chosen | `#colorFormat` (`src/Form/index.tsx:432`) |
+| Background colour invalid | its first invalid channel — `backgroundInput-<key>`, or `backgroundInput-value` for the single-input formats |
+| Foreground colour invalid | its first invalid channel — `foregroundInput-<entryId>-<key>`, or `-value` |
+| An API error that maps to no field | **no link** — rendered as plain text |
+
+The invalid-channel information already exists: `invalidChannels` is computed by
+`faultingChannels` and threaded into `ColorFields`, so the link target is derivable without new
+state.
+
+**Client-side and API failures are listed identically.** Nothing in the summary distinguishes
+where a problem came from, because the distinction is ours, not the user's.
+
+### Wording
+
+The summary entry reads `<colour name>: <message>` — `Color 2: Please enter a color value!` —
+while the inline message reads `<message>` alone.
+
+**The message text is identical; the colour name is an identification prefix.** GOV.UK's fields
+carry visible labels, so their link text needs no prefix. Ours are channels inside a repeated
+structure where "Please enter a color value!" alone would appear several times identically. The
+prefix is the minimum that makes each entry distinguishable, and it matches the prose the
+foreground alert already produces at `src/Form/index.tsx:596`.
+
+### Focus and announcement
+
+On a **failed** submit, move focus to the summary. It takes `tabindex="-1"` so it can receive
+programmatic focus without becoming a tab stop.
+
+- Focus moves only when the submit actually failed, never on a successful one.
+- Moving focus out of the foreground list triggers `resetColorListEntry` from
+  `frontend-color-navigation`, which is correct — the colour list's entry point resets to the
+  first colour. Assert it rather than discovering it.
+- The inline messages keep appearing exactly as they do now, unchanged.
+
+### The page title
+
+Prefix `document.title` with `"Error: "` while a summary is shown, and restore it when it
+clears.
+
+**Flagged as a decision, not a detail.** This is the one part of the pattern that reaches outside
+the form, and this is a single-page app where the title is otherwise static
+(`index.html`). It is in the pattern because screen readers announce the title on navigation;
+in an SPA with no navigation its value is smaller. Include it, but if it proves noisy in use it
+is the first thing to drop.
+
+### What must not change
+
+- The `onSubmit` validators, the messages they produce, `colorFieldError`, `findBlankChannels`,
+  and `resolveForegroundErrors`.
+- Per-channel `aria-invalid` and `aria-describedby`, including the only-the-faulting-channel
+  behaviour `frontend-channel-errors` specified.
+- Every accessible name, the circled numerals, the heading structure, tab order through the
+  colours, and both arrow-navigation modules.
+- A successful submission: no summary, no focus move, no title change.
+
+## Tech Stack
+
+Inherits the repo. `src/components/ui/alert.tsx` already exists and is the natural basis.
+**No new dependency.**
+
+## Commands
+
+```
+Dev:        npm run dev
+Test:       npm test
+Typecheck:  npm run typecheck
+Lint:       npx oxlint
+Build:      npm run build
+```
+
+`npm run build` uploads sourcemaps to Sentry on every invocation. Run it once, at the end.
+
+## Project Structure
+
+```
+src/Form/ErrorSummary.tsx            NEW — the component
+src/Form/index.tsx                   collects problems, renders the summary, removes three alerts
+src/Form/errorSummary.test.tsx       NEW
+src/Form/validationUx.test.tsx       assertions about the removed card alerts, restated
+src/Form/channelErrors.test.tsx      likewise
+```
+
+## Testing Strategy
+
+React Testing Library with `user-event`, querying by accessible role and name.
+
+Required coverage:
+
+- **A failed submit announces.** Submit with an empty foreground colour and assert the summary
+  has focus. **This is the defect the module exists for** — assert focus, not merely presence,
+  because presence is what already half-works today.
+- **Client and API failures produce the same UI.** One test submits an empty value, another
+  mocks an API finding, and both assert a summary entry in the same place with the same
+  structure.
+- **Every entry links to its field**, and following the link focuses that field. Cover the
+  format selector, a background channel, and a foreground channel.
+- **The link targets the *faulting* channel**, not the colour's first channel, when only one
+  channel is at fault.
+- **An unmappable API error appears as text with no link.**
+- **Inline messages still appear**, with message text identical to the summary entry's suffix.
+- **Order mirrors the form**: format, background, then foreground colours in display order.
+- **A successful submit shows nothing** and does not move focus or touch the title.
+- **`role="alert"` is on the nested region, not the root** — assert the root is not an alert, so
+  nobody "simplifies" it onto the wrapper.
+- **The colour list's entry point resets** when focus moves to the summary.
+- Every assertion from `frontend-color-groups`, `frontend-color-navigation` and
+  `frontend-channel-arrows` still passes unmodified.
+
+Mutation-check the focus assertion and the faulting-channel link.
+
+Baseline: **343 tests across 21 files** on `main` at `1dbbc5d`, verified by execution.
+
+## Code Style
+
+Match the existing components. Annotate props; no `any`. No code comments.
+
+## Boundaries
+
+**Always**
+- Run all four gates and confirm CI is green on the PR.
+- Keep the summary's heading a real `<h2>`, not an `aria-label`.
+
+**Ask first**
+- Changing any validation message's wording.
+- Dropping the page-title prefix.
+- Any change to `src/components/ui`.
+- Live validation of any kind.
+
+**Never**
+- Push `main`, or force-push a branch with an open PR.
+- Open, merge, or close a pull request unless explicitly asked for that action.
+- Put `role="alert"` on the summary root.
+- Remove the inline per-field messages. The pattern requires **both**.
+- Move focus on a successful submit.
+- Distinguish client from API failures in the UI.
+- Use `any`, `@ts-ignore` or `@ts-expect-error`.
+- Assert on CSS classes in tests.
+- Weaken or skip a test to reach green.
+
+## Success Criteria
+
+1. A failed submit moves focus to the summary, asserted as focus.
+2. One summary replaces all three existing alerts.
+3. Client-side and API failures are presented identically.
+4. Every field-mappable entry links to its faulting field, and following the link focuses it.
+5. Unmappable API errors appear as text without a link.
+6. Inline per-field messages remain, with identical message wording.
+7. The heading is a real `<h2>` reading "There is a problem"; `role="alert"` sits on a nested
+   region.
+8. Entries mirror form order.
+9. A successful submit changes nothing.
+10. All four gates pass and CI is green.
+
+## Out of Scope (Deferred)
+
+- **Live validation.** The pattern is explicit that the summary is a submit-time thing.
+- **A success confirmation.** Announcing a *successful* conversion to a screen reader user is a
+  real gap and a sibling of this one, but it is its own decision about live regions.
+- **Error counts** — "There is 1 problem" versus "There are 3 problems". GOV.UK uses fixed
+  wording; pluralising is a later refinement.
+- **Anything in the results panel.**
+
+## Open Questions
+
+1. **Does `role="alert"` on the nested region actually announce, given focus also moves?** GOV.UK
+   ships both mechanisms together. Belt and braces, or a double announcement? This cannot be
+   settled from source — it needs VoiceOver, which the operator has.
+2. **Should the summary persist after the user starts fixing things, or clear on edit?** GOV.UK
+   does not say. Persisting risks a stale list; clearing risks removing the thing the user is
+   reading. The safer default is to persist until the next submit, and that is what this spec
+   assumes.
