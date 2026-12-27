@@ -302,12 +302,14 @@ function Form({ onSubmit }: FormProps) {
 				});
 
 				if (result.success) {
+					setBackendErrors([]);
 					return;
 				}
 
 				const reported = result.errors ?? [];
 
 				if (reported.length === 0) {
+					setBackendErrors([]);
 					setSubmissionError(result.error);
 					return;
 				}
@@ -522,7 +524,6 @@ function Form({ onSubmit }: FormProps) {
 			onSubmit={event => {
 				event.preventDefault();
 				setSubmissionError(null);
-				setBackendErrors([]);
 				void form.handleSubmit();
 			}}
 		>

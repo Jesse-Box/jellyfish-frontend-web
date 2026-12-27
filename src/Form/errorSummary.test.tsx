@@ -472,3 +472,145 @@ it('gives the no-format state the same affordance', async () => {
 	expect(warningIconFor(input)).not.toBeNull();
 	expect(input).toHaveAccessibleName('Color 1');
 });
+
+it('keeps a foreground finding when a later submit fails on the background', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await addForegrounds(user, 2);
+
+	for (const name of ['Color', 'Color 1', 'Color 2']) {
+		for (const [label, glyph] of [
+			['red', 'R'],
+			['green', 'G'],
+			['blue', 'B'],
+		]) {
+			await user.type(channel(name, label ?? '', glyph ?? ''), '255');
+		}
+	}
+
+	failWith([
+		{
+			field: 'foregroundColor',
+			index: 1,
+			message: 'Invalid foregroundColor format: nope',
+		},
+	]);
+	await user.click(submit());
+
+	await screen.findByRole('link', {
+		name: 'Color 2: Invalid foregroundColor format: nope',
+	});
+
+	await user.clear(channel('Color', 'green', 'G'));
+	await user.click(submit());
+
+	await waitFor(() =>
+		expect(
+			screen.getByRole('link', { name: /^Color: / })
+		).toBeInTheDocument()
+	);
+
+	expect(
+		screen.getByRole('link', {
+			name: 'Color 2: Invalid foregroundColor format: nope',
+		})
+	).toBeInTheDocument();
+	expect(channel('Color 2', 'red', 'R')).toHaveAccessibleDescription(
+		'Invalid foregroundColor format: nope'
+	);
+});
+
+async function fillRgb(user: UserEvent, names: string[]) {
+	for (const name of names) {
+		for (const [label, glyph] of [
+			['red', 'R'],
+			['green', 'G'],
+			['blue', 'B'],
+		]) {
+			await user.type(channel(name, label ?? '', glyph ?? ''), '255');
+		}
+	}
+}
+
+it('clears only the edited colour own backend finding', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await addForegrounds(user, 2);
+	await fillRgb(user, ['Color', 'Color 1', 'Color 2']);
+
+	failWith([
+		{ field: 'foregroundColor', index: 0, message: 'first is wrong' },
+		{ field: 'foregroundColor', index: 1, message: 'second is wrong' },
+	]);
+	await user.click(submit());
+
+	await screen.findByRole('link', { name: 'Color 1: first is wrong' });
+	expect(
+		screen.getByRole('link', { name: 'Color 2: second is wrong' })
+	).toBeInTheDocument();
+
+	await user.type(channel('Color 1', 'red', 'R'), '1');
+
+	await waitFor(() =>
+		expect(
+			screen.queryByRole('link', { name: 'Color 1: first is wrong' })
+		).not.toBeInTheDocument()
+	);
+	expect(
+		screen.getByRole('link', { name: 'Color 2: second is wrong' })
+	).toBeInTheDocument();
+});
+
+it('clears every backend finding once a submit succeeds', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await fillRgb(user, ['Color', 'Color 1']);
+
+	failWith([
+		{ field: 'foregroundColor', index: 0, message: 'first is wrong' },
+	]);
+	await user.click(submit());
+
+	await screen.findByRole('link', { name: 'Color 1: first is wrong' });
+
+	onSubmit.mockResolvedValue({ success: true });
+	await user.click(submit());
+
+	await waitFor(() =>
+		expect(
+			screen.queryByRole('heading', { name: 'There is a problem' })
+		).not.toBeInTheDocument()
+	);
+	expect(channel('Color 1', 'red', 'R')).toHaveAccessibleDescription('');
+	expect(channel('Color 1', 'red', 'R')).toBeValid();
+});
+
+it('leaves backend findings in place when no response arrives', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await fillRgb(user, ['Color', 'Color 1']);
+
+	failWith([
+		{ field: 'foregroundColor', index: 0, message: 'first is wrong' },
+	]);
+	await user.click(submit());
+
+	await screen.findByRole('link', { name: 'Color 1: first is wrong' });
+
+	onSubmit.mockRejectedValue(new Error('network down'));
+	await user.click(submit());
+
+	await waitFor(() =>
+		expect(summary()).toHaveTextContent('Submission failed: network down')
+	);
+	expect(
+		screen.getByRole('link', { name: 'Color 1: first is wrong' })
+	).toBeInTheDocument();
+	expect(channel('Color 1', 'red', 'R')).toHaveAccessibleDescription(
+		'first is wrong'
+	);
+});
