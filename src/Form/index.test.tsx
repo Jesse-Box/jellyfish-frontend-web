@@ -57,6 +57,11 @@ const foreground = (position: number) =>
 		name: singleFieldName(`Color ${position}`),
 	});
 
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
+
 const submitButton = () =>
 	screen.getByRole('button', { name: /Create Transparent Colors|Sending/ });
 
@@ -332,9 +337,7 @@ it('renders a failed submission at form level, not as a field error', async () =
 	await user.type(foreground(1), '#000000');
 	await user.click(submitButton());
 
-	const formLevelAlert = await screen.findByRole('alert', {
-		name: 'Submission error',
-	});
+	const formLevelAlert = await waitFor(() => errorSummary());
 	expect(formLevelAlert).toHaveTextContent(failure);
 
 	expect(background()).not.toHaveAccessibleDescription(failure);
@@ -355,9 +358,7 @@ it('surfaces a rejected onSubmit rather than swallowing it', async () => {
 	await user.type(foreground(1), '#000000');
 	await user.click(submitButton());
 
-	const formLevelAlert = await screen.findByRole('alert', {
-		name: 'Submission error',
-	});
+	const formLevelAlert = await waitFor(() => errorSummary());
 	expect(formLevelAlert).toHaveTextContent('Submission failed: network down');
 	expect(background()).toBeValid();
 });

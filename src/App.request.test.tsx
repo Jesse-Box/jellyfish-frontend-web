@@ -28,6 +28,11 @@ function jsonResponse(body: unknown, status: number) {
 	});
 }
 
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
+
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(screen.getByRole('combobox'));
 	await user.click(await screen.findByRole('option', { name: label }));
@@ -135,9 +140,7 @@ it('renders a backend 400 at form level, not as a field validation error', async
 
 	await submitColors(user, 'Hex', '#ff0000');
 
-	const formLevelAlert = await screen.findByRole('alert', {
-		name: 'Submission error',
-	});
+	const formLevelAlert = await waitFor(() => errorSummary());
 	expect(formLevelAlert).toHaveTextContent(
 		"backgroundColor does not match colorFormat 'hex': red"
 	);

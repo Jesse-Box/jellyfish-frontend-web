@@ -40,6 +40,11 @@ const addButton = () =>
 const clearButton = () =>
 	screen.getByRole('button', { name: 'Clear the form' });
 
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
+
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
 
@@ -206,13 +211,13 @@ it('clears a submission error', async () => {
 	await user.type(foreground(1), 'red');
 	await user.click(submitButton());
 
-	await screen.findByRole('alert', { name: 'Submission error' });
+	await waitFor(() => errorSummary());
 
 	await user.click(clearButton());
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('alert', { name: 'Submission error' })
+			screen.queryByRole('heading', { name: 'There is a problem' })
 		).not.toBeInTheDocument()
 	);
 });

@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
-import { useForm } from '@tanstack/react-form';
-import { Plus, TriangleAlert } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useForm, useStore } from '@tanstack/react-form';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -15,7 +14,10 @@ import {
 } from '@/components/ui/select';
 import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
+import ErrorSummary from './ErrorSummary';
+import type { ErrorSummaryProblem } from './ErrorSummary';
 import { errorMessage } from '../errorMessage';
+import { COLOR_FORMAT_SHAPES } from '../api/channels';
 import {
 	COLOR_FORMAT_EXAMPLES,
 	COLOR_FORMAT_LABELS,
@@ -79,6 +81,25 @@ interface ResolvedForegroundErrors {
 
 function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
 	return { id: crypto.randomUUID(), ...emptyChannelValues(format) };
+}
+
+function faultingChannelId(
+	idPrefix: string,
+	format: ColorFormat | null,
+	invalidChannels: readonly string[]
+) {
+	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
+
+	if (!shape || shape.kind !== 'channels') {
+		return `${idPrefix}-value`;
+	}
+
+	const faulting = shape.channels.filter(definition =>
+		invalidChannels.includes(definition.key)
+	);
+	const target = faulting[0] ?? shape.channels[0];
+
+	return target ? `${idPrefix}-${target.key}` : `${idPrefix}-value`;
 }
 
 function rowControls(row: HTMLElement) {
@@ -173,6 +194,7 @@ function Form({ onSubmit }: FormProps) {
 
 	const foregroundListRef = useRef<HTMLDivElement | null>(null);
 	const formActionsRef = useRef<HTMLDivElement | null>(null);
+	const summaryRef = useRef<HTMLDivElement | null>(null);
 	const [highlightedColor, setHighlightedColor] = useState(0);
 
 	const colorHeadings = () =>
@@ -372,6 +394,128 @@ function Form({ onSubmit }: FormProps) {
 		error => error.field === 'backgroundColor'
 	);
 
+	const fieldMeta = useStore(form.store, state => state.fieldMeta);
+	const formValues = useStore(form.store, state => state.values);
+
+	const foregroundTargets = resolveForegroundErrors(
+		backendErrors,
+		formValues.foregroundColors
+	).targets;
+
+	const backgroundMessage =
+		firstErrorMessage(fieldMeta.backgroundColor?.errors ?? []) ??
+		backgroundBackendErrors[0]?.message;
+
+	const foregroundMessage = (index: number, entryId: string) =>
+		firstErrorMessage(
+			fieldMeta[`foregroundColors[${index}]`]?.errors ?? []
+		) ??
+		foregroundTargets.find(target => target.entryId === entryId)?.message;
+
+	const colorProblems = (
+		idPrefix: string,
+		colorName: string,
+		value: ColorChannelValues,
+		clientError: string | undefined,
+		findings: readonly { message: string; channel?: string | undefined }[]
+	): ErrorSummaryProblem[] => {
+		const linkTo = (channels: readonly string[]) =>
+			faultingChannelId(idPrefix, formValues.colorFormat, channels);
+
+		if (clientError) {
+			return [
+				{
+					id: idPrefix,
+					message: `${colorName}: ${clientError}`,
+					fieldId: linkTo(faultingChannels(clientError, value, [])),
+				},
+			];
+		}
+
+		return findings.map((finding, position) => ({
+			id: `${idPrefix}-${position}`,
+			message: `${colorName}: ${finding.message}`,
+			fieldId: linkTo(
+				knownChannelKeys(formValues.colorFormat, [finding.channel])
+			),
+		}));
+	};
+
+	const problems: ErrorSummaryProblem[] = [];
+
+	const formatMessage = firstErrorMessage(
+		fieldMeta.colorFormat?.errors ?? []
+	);
+
+	if (formatMessage) {
+		problems.push({
+			id: 'colorFormat',
+			message: formatMessage,
+			fieldId: 'colorFormat',
+		});
+	}
+
+	problems.push(
+		...colorProblems(
+			'backgroundInput',
+			'Color',
+			formValues.backgroundColor,
+			firstErrorMessage(fieldMeta.backgroundColor?.errors ?? []),
+			backgroundBackendErrors
+		)
+	);
+
+	for (const [index, entry] of formValues.foregroundColors.entries()) {
+		problems.push(
+			...colorProblems(
+				`foregroundInput-${entry.id}`,
+				foregroundLabel(index + 1),
+				entry,
+				firstErrorMessage(
+					fieldMeta[`foregroundColors[${index}]`]?.errors ?? []
+				),
+				foregroundTargets.filter(target => target.entryId === entry.id)
+			)
+		);
+	}
+
+	if (submissionError) {
+		problems.push({ id: 'submission', message: submissionError });
+	}
+
+	const problemCount = problems.length;
+	const announcedAttempt = useRef(0);
+	const submissionAttempts = useStore(
+		form.store,
+		state => state.submissionAttempts
+	);
+
+	useEffect(() => {
+		if (problemCount === 0) {
+			return;
+		}
+
+		if (announcedAttempt.current === submissionAttempts) {
+			return;
+		}
+
+		announcedAttempt.current = submissionAttempts;
+		summaryRef.current?.focus();
+	}, [problemCount, submissionAttempts]);
+
+	useEffect(() => {
+		if (problemCount === 0) {
+			return;
+		}
+
+		const restored = document.title;
+		document.title = `Error: ${restored}`;
+
+		return () => {
+			document.title = restored;
+		};
+	}, [problemCount]);
+
 	return (
 		<form
 			className="flex flex-col gap-2"
@@ -382,12 +526,7 @@ function Form({ onSubmit }: FormProps) {
 				void form.handleSubmit();
 			}}
 		>
-			{submissionError && (
-				<Alert variant="destructive" aria-label="Submission error">
-					<TriangleAlert />
-					<AlertTitle>{submissionError}</AlertTitle>
-				</Alert>
-			)}
+			<ErrorSummary problems={problems} summaryRef={summaryRef} />
 
 			<Card>
 				<CardHeader>
@@ -476,32 +615,6 @@ function Form({ onSubmit }: FormProps) {
 									</CardTitle>
 								</CardHeader>
 								<CardContent className="flex flex-col gap-2">
-									{backgroundBackendErrors.length > 0 && (
-										<Alert
-											variant="destructive"
-											aria-label="Background color errors"
-										>
-											<TriangleAlert />
-											<AlertTitle>
-												Background color needs attention
-											</AlertTitle>
-											<AlertDescription>
-												<ul>
-													{backgroundBackendErrors.map(
-														error => (
-															<li
-																key={
-																	error.message
-																}
-															>
-																{error.message}
-															</li>
-														)
-													)}
-												</ul>
-											</AlertDescription>
-										</Alert>
-									)}
 									<form.Field
 										name="backgroundColor"
 										validators={{
@@ -531,7 +644,7 @@ function Form({ onSubmit }: FormProps) {
 														);
 														clearBackgroundBackendErrors();
 													}}
-													error={clientError}
+													error={backgroundMessage}
 													invalid={
 														backgroundBackendErrors.length >
 														0
@@ -573,34 +686,6 @@ function Form({ onSubmit }: FormProps) {
 												</CardTitle>
 											</CardHeader>
 											<CardContent className="flex flex-col gap-2">
-												{targets.length > 0 && (
-													<Alert
-														variant="destructive"
-														aria-label="Foreground color errors"
-													>
-														<TriangleAlert />
-														<AlertTitle>
-															These foreground
-															colors need
-															attention
-														</AlertTitle>
-														<AlertDescription>
-															<ul>
-																{targets.map(
-																	target => (
-																		<li
-																			key={
-																				target.entryId
-																			}
-																		>
-																			{`${foregroundLabel(target.position)}: ${target.message}`}
-																		</li>
-																	)
-																)}
-															</ul>
-														</AlertDescription>
-													</Alert>
-												)}
 												<CompositeRoot
 													orientation="vertical"
 													loopFocus={false}
@@ -680,9 +765,10 @@ function Form({ onSubmit }: FormProps) {
 																					entry.id
 																				);
 																			}}
-																			error={
-																				clientError
-																			}
+																			error={foregroundMessage(
+																				index,
+																				entry.id
+																			)}
 																			invalid={failingIds.has(
 																				entry.id
 																			)}
