@@ -114,6 +114,39 @@ so leaving focus to fall to the document body is the failure this rule exists to
 Renumbering follows: removing `Color 1` of three leaves `Color 1` and `Color 2`, and focus sits
 on the new `Color 1`.
 
+### The background heading stays invisible, and that is accepted
+
+This module made the foreground headings visible — they became the circled numerals — while the
+background's heading stayed `sr-only`, because the background has no numeral to show. The
+asymmetry is created here, so the decision is recorded here.
+
+**Consequence, reported by the operator after driving it:** a sighted VoiceOver user gets no
+visible cursor on the background's heading. VoiceOver draws its cursor around an element's
+rendered box, and an `sr-only` element is clipped to 1px. No CSS can fix it — VoiceOver's
+browse cursor does not move DOM focus, so `focus:not-sr-only` and every `:focus` variant are
+inert against it. The only fix would be rendering something visible there.
+
+**Operator decision: keep the heading, accept the invisible cursor.** The reason is heading
+navigation. With the background's `h3` present, screen-reader heading navigation walks every
+colour uniformly — `Color`, `Color 1`, `Color 2`, `Color 3`. Without it the background becomes
+the one colour reached a different way, through its card's `h2`. Consistency of the navigation
+model was judged worth more than cursor visibility on one row.
+
+Three alternatives were considered and rejected:
+
+- **Deleting the background's `h3`** so its card `h2` names the section. Saves a step and removes
+  the invisible element, but breaks the uniform `h3`-per-colour model above. This was the
+  recommendation; the operator overruled it, correctly.
+- **An empty circle, a bullet, or any placeholder glyph.** Arbitrary — a marker with nothing to
+  mark.
+- **A swatch of the background colour.** Duplicates the results panel and has no sensible
+  rendering when the value is empty or invalid.
+
+**Which population this serves, stated precisely because the distinction has been muddled in this
+initiative before:** the `h3` serves **screen-reader** users through heading navigation. It does
+**not** serve speech-input users, who target controls by visible label and reach the background's
+channels by their accessible names instead. Do not cite voice control as a reason to keep it.
+
 ### Scoping the composite
 
 Only the foreground list supplies a `CompositeRoot`. `ColorFields` always wraps its heading in a

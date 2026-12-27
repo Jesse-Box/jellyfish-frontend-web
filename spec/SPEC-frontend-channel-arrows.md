@@ -87,9 +87,25 @@ the forward and backward keys resolve to ArrowDown and ArrowUp, so a bubbled Arr
 swallowed whenever the caret is not at the end of the value.
 
 So the input's own `onKeyDown` must `preventDefault()` **and `stopPropagation()`** on ArrowUp and
-ArrowDown, so the root's handler never sees them and the caret guard never applies. Verify this
-rather than assuming it: a test that types `255`, places the caret mid-value and presses
-ArrowDown is the guard, and it is the single most likely thing to be got wrong here.
+ArrowDown, so the root's handler never sees them and the caret guard never applies.
+
+**The guard test is the caret AT THE END of the value, not mid-value.** An earlier draft of this
+spec nominated the mid-value case and called it "the single most likely thing to be got wrong".
+That was wrong, and measured: with `stopPropagation` removed, **the mid-value case still
+passes**. Tracing `useCompositeRoot.js:173-176` with `orientation="vertical"`, where `forwardKey`
+is ArrowDown and `backwardKey` is ArrowUp:
+
+| Caret | Guard behaviour | Without `stopPropagation` |
+|---|---|---|
+| Short of the end | check 2 returns early — the root does nothing | **Safe.** Our move stands unopposed |
+| **At the end** | check 2 falls through, check 3 is skipped since `key === forwardKey` | **Broken.** The root navigates and moves focus to a *heading* on top of our move |
+
+Swallowed means the root does nothing, which is precisely when our handler wins anyway. The
+danger is where the guard *passes*. And the end of the value is the commonest caret position in
+this module's own workflow — it is where the caret sits the moment a channel has been typed.
+
+Cover every position (`0`, mid-value, end) rather than one, and name the end-of-value test for
+the mechanism so the next reader is not misled.
 
 ### Why this is safe for vertical keys and would not be for horizontal
 
@@ -149,6 +165,11 @@ src/Form/ColorFields.tsx             the per-input onKeyDown
 src/Form/index.tsx                   the column resolver and the end-of-column destinations
 src/Form/channelArrows.test.tsx      NEW
 ```
+
+**The seam between the two files is a new optional prop** — `onColumnMove?: (direction: number,
+control: HTMLElement) => void`. `ColorFields` calls it; `index.tsx` resolves the destination from
+the DOM. The background does not pass it, exactly as it does not pass `marker`, so
+`src/Form/colorGroups.test.tsx:393`'s structural-identity assertion still holds.
 
 ## Testing Strategy
 
@@ -259,12 +280,28 @@ and measure, not to delete it now on an argument.
 
 ## Open Questions
 
-1. **Does `stopPropagation` on the input interfere with anything else the root does?** The root
-   also manages the entry reset via `onBlur` and the highlighted index via item focus events.
-   Neither is a keydown, so it should be clean — verify rather than assume, and check that
-   arrowing from an input into a different colour still leaves the heading composite's
-   `highlightedIndex` coherent, since focus has moved to a row the composite does not track.
-2. **Should the heading's highlighted index follow a vertical move made from an input?** If a
-   user arrows from colour 1's green to colour 3's green and then Shift+Tabs, they will reach
-   colour 3's heading by DOM order regardless — but the composite's own index may still say
-   colour 1. Establish whether that is observable before deciding it matters.
+Both were answered during implementation and are kept here rather than deleted, because the
+second one's phrasing was wrong in a way that would have buried a real defect.
+
+1. **Does `stopPropagation` on the input interfere with anything else the root does?** **No.**
+   It stops only that `keydown`; the entry reset is an `onBlur` and the highlighted index tracks
+   `onFocus`, neither reachable from a keydown. Verified rather than reasoned — the entry reset,
+   removal focus, and Home/End were each exercised *after* a vertical move from an input, and all
+   three still behave.
+
+2. **Does the heading composite's `highlightedIndex` stay coherent after a vertical move from an
+   input?** **No — and it was already incoherent before this module, so it is fixed here.** This
+   spec's original phrasing claimed the user "will reach colour 3's heading by DOM order
+   regardless". **That is false**: DOM order is irrelevant when a heading carries
+   `tabindex="-1"`, because Tab and Shift+Tab skip it outright. Probed against `7ed990b`, a user
+   standing in colour 3's inputs could not Shift+Tab to colour 3's own heading — focus skipped
+   past it into colour 2.
+
+   The fix is one line: set the highlighted index to the destination row after a vertical move.
+   Doing so while an input holds focus does not steal focus, because `CompositeRoot` moves DOM
+   focus only inside its own keydown handler and otherwise uses `highlightedIndex` solely to
+   compute each item's `tabIndex`.
+
+   **The lesson worth keeping:** a question phrased with its own answer embedded invites the
+   embedded answer. "Establish whether that is observable" was a fair ask; "they will reach it by
+   DOM order regardless" was not.
