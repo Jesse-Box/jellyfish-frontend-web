@@ -301,12 +301,60 @@ Match the existing components. Annotate props; no `any`. No code comments.
   wording; pluralising is a later refinement.
 - **Anything in the results panel.**
 
+## Answered
+
+### The nested live region does double-announce — observed, remedy still open
+
+**The operator drove this with VoiceOver and reports: "the validation Message is repeated
+twice."** That settles the observation half of the original open question. GOV.UK ships the
+focus move and the live region together, and here they compound rather than reinforce: the
+problem list is announced once by `role="alert"` and once when focus lands on the summary and
+the screen reader reads its subtree. The heading is not duplicated, which fits — it sits outside
+the live region, so only the list is in both paths.
+
+**Do not re-add or re-justify a live region here on the strength of the GOV.UK pattern alone.**
+The pattern's authority was the reason it was built this way, and it has now been contradicted by
+direct observation in this app.
+
+**The remedy is not yet decided, and one premise must be checked before removing anything.**
+Removing `role="alert"` leaves the focus move as the only announcement, which assumes that
+focusing the summary causes its contents to be read. That assumption cannot be verified from the
+DOM — it is screen-reader behaviour, not markup — and the summary's focus target is a generic
+`<div>` with no role and no accessible name, which is the weakest case for focus-based
+announcement. If the assumption is wrong, the result is silence, which is the exact defect this
+module exists to prevent and strictly worse than hearing the message twice.
+
+Three options, in increasing order of risk:
+
+1. **Move focus to the `<h2>` instead of the summary root.** The live region still announces the
+   list exactly once; focus announces the heading, which is a named element and the reliable case
+   for focus announcement. The list is no longer inside the focused element, so it is not read
+   twice. This removes the duplication **without** betting on the unverified premise, and it is
+   the recommended option.
+2. **Remove `role="alert"` and rely on the focus move.** Correct if, and only if, focusing the
+   container does announce its contents. Verify first: temporarily remove the attribute, submit
+   with something invalid, and confirm the list is still spoken. If it is silent, revert.
+3. **Keep both.** Costs a duplicate announcement on every failed submit; nothing else.
+
+### The `"Error: "` page-title prefix is implemented, and argued against
+
+Implemented, and the operator has not ruled on it. Recorded here so the reasoning is in the repo
+rather than only in a report.
+
+**The view from implementing it: it is inert in this app, not merely low-value.** The prefix earns
+its place in a multi-page service because screen readers announce the document title on
+navigation — which is precisely when a user lands on a re-rendered page carrying errors. This
+application has no navigation. The title changes beneath a user who has *already* been moved to
+the summary by the focus call and *already* been told the same thing by the live region, making
+it a third delivery of information that has been given twice, surfacing only in a browser tab they
+may never look at.
+
+It costs one `useEffect` and nothing depends on it, so it is cheap to keep and cheap to drop. If
+it is ever judged noise, there is no argument for retaining it.
+
 ## Open Questions
 
-1. **Does `role="alert"` on the nested region actually announce, given focus also moves?** GOV.UK
-   ships both mechanisms together. Belt and braces, or a double announcement? This cannot be
-   settled from source — it needs VoiceOver, which the operator has.
-2. **Should the summary persist after the user starts fixing things, or clear on edit?** GOV.UK
+1. **Should the summary persist after the user starts fixing things, or clear on edit?** GOV.UK
    does not say. Persisting risks a stale list; clearing risks removing the thing the user is
    reading. The safer default is to persist until the next submit, and that is what this spec
    assumes.
