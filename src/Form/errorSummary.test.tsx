@@ -614,3 +614,91 @@ it('leaves backend findings in place when no response arrives', async () => {
 		'first is wrong'
 	);
 });
+
+const invalidLabels = () =>
+	Array.from(document.querySelectorAll('[aria-invalid="true"]')).map(
+		element => element.getAttribute('aria-label')
+	);
+
+it('clears a client validation error when the format changes', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'Hex');
+	await user.type(screen.getByLabelText('Color hex'), 'ffffff');
+	await user.type(screen.getByLabelText('Color 1 hex'), 'Hello World');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(invalidLabels()).toContain('Color 1 hex');
+
+	await chooseFormat(user, 'OKLCH');
+
+	expect(
+		screen.queryByRole('heading', { name: 'There is a problem' })
+	).not.toBeInTheDocument();
+	expect(invalidLabels()).toEqual([]);
+	expect(channel('Color 1', 'lightness', 'L')).toHaveAccessibleDescription(
+		''
+	);
+	expect(warningIconFor(channel('Color 1', 'lightness', 'L'))).toBeNull();
+});
+
+it('clears a backend finding when the format changes', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await fillRgb(user, ['Color', 'Color 1']);
+
+	failWith([
+		{ field: 'foregroundColor', index: 0, message: 'first is wrong' },
+	]);
+	await user.click(submit());
+
+	await screen.findByRole('link', { name: 'Color 1: first is wrong' });
+
+	await chooseFormat(user, 'OKLCH');
+
+	expect(
+		screen.queryByRole('heading', { name: 'There is a problem' })
+	).not.toBeInTheDocument();
+	expect(invalidLabels()).toEqual([]);
+	expect(channel('Color 1', 'lightness', 'L')).toHaveAccessibleDescription(
+		''
+	);
+});
+
+it('still clears the values themselves when the format changes', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await fillRgb(user, ['Color', 'Color 1']);
+
+	expect(channel('Color 1', 'red', 'R')).toHaveValue('255');
+
+	await chooseFormat(user, 'OKLCH');
+
+	expect(channel('Color', 'lightness', 'L')).toHaveValue('');
+	expect(channel('Color 1', 'lightness', 'L')).toHaveValue('');
+	expect(channel('Color 1', 'chroma', 'C')).toHaveValue('');
+	expect(channel('Color 1', 'hue', 'H')).toHaveValue('');
+});
+
+it('clears a network failure on a format change, value-independent though it is', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await fillRgb(user, ['Color', 'Color 1']);
+
+	onSubmit.mockRejectedValue(new Error('network down'));
+	await user.click(submit());
+
+	await waitFor(() =>
+		expect(summary()).toHaveTextContent('Submission failed: network down')
+	);
+
+	await chooseFormat(user, 'OKLCH');
+
+	expect(
+		screen.queryByRole('heading', { name: 'There is a problem' })
+	).not.toBeInTheDocument();
+});

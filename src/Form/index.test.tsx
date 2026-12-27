@@ -287,12 +287,13 @@ it('adds and removes foreground entries', async () => {
 it('clears only the edited field error when the user types', async () => {
 	const { user } = renderForm();
 
+	await chooseFormat(user, 'Hex');
 	await user.click(submitButton());
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE)
 	);
+	expect(foreground(1)).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE);
 
-	await chooseFormat(user, 'Hex');
 	await user.type(background(), '#ffffff');
 
 	await waitFor(() => expect(background()).toHaveAccessibleDescription(''));

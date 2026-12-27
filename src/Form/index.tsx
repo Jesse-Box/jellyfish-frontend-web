@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, KeyboardEvent } from 'react';
 import { useForm, useStore } from '@tanstack/react-form';
+import type { DeepKeys } from '@tanstack/react-form';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -358,15 +359,34 @@ function Form({ onSubmit }: FormProps) {
 		];
 	};
 
+	const clearFieldErrors = (field: DeepKeys<ColorFormState>) => {
+		form.setFieldMeta(field, meta => ({
+			...meta,
+			errorMap: {},
+			errorSourceMap: {},
+		}));
+	};
+
 	const clearChannelsForFormat = (next: ColorFormat | null) => {
+		const entries = form.state.values.foregroundColors;
+
 		form.setFieldValue('backgroundColor', emptyChannelValues(next));
 		form.setFieldValue(
 			'foregroundColors',
-			form.state.values.foregroundColors.map(entry => ({
+			entries.map(entry => ({
 				id: entry.id,
 				...emptyChannelValues(next),
 			}))
 		);
+
+		setSubmissionError(null);
+		setBackendErrors([]);
+		clearFieldErrors('colorFormat');
+		clearFieldErrors('backgroundColor');
+
+		for (const [index] of entries.entries()) {
+			clearFieldErrors(`foregroundColors[${index}]`);
+		}
 	};
 
 	const clearBackgroundBackendErrors = () => {
