@@ -131,6 +131,33 @@ the same colour; conversely an API finding only exists because client validation
 This is also what makes "identical wording" true rather than aspirational — the summary entry's
 message and the inline message become the same string by construction, read from the same place.
 
+### The warning icon moves from the colour to the field
+
+Operator decision, added after the summary was built. Today one `TriangleAlert` renders per
+*colour* when anything in it is invalid (`src/Form/ColorFields.tsx:101-106`, placed at
+`:163`). It says something in this colour is wrong without saying what.
+
+**Each invalid input gets its own trailing warning icon instead, and the per-colour triangle
+goes.** The per-channel information already exists — `channelInvalid` is computed per channel
+from `invalidChannels` — so this is a relocation, not new logic.
+
+- The icon is a trailing `InputGroupAddon` with `align="inline-end"`, which
+  `src/components/ui/input-group.tsx:30` already supports.
+- It stays `aria-hidden`. `aria-invalid` on the input already conveys invalidity to assistive
+  technology, and the inline message already carries the reason; the icon is a sighted-user
+  affordance and must not announce.
+- It is **additive to styling that already exists**: `InputGroup` turns its border and ring
+  destructive when it contains `[aria-invalid=true]` (`input-group.tsx:15`). The icon makes
+  explicit what was previously inferable from colour alone — which matters for SC 1.4.1, since
+  colour was doing that work unaided.
+
+**The bare-`Input` branches need handling, and this is the only fiddly part.** The `named` format
+and the no-format-chosen state render a plain `<Input>` rather than an `InputGroup`
+(`src/Form/ColorFields.tsx`'s non-channels branch), so they have no addon slot. Either wrap them
+in an `InputGroup` so every branch has the same trailing affordance, or position the icon
+without one — **wrapping is preferred**, because it makes all three branches consistent and reuses
+the destructive border styling they currently miss. Do not leave those branches without an icon.
+
 ### The page title
 
 Prefix `document.title` with `"Error: "` while a summary is shown, and restore it when it
@@ -196,6 +223,11 @@ Required coverage:
 - **The link targets the *faulting* channel**, not the colour's first channel, when only one
   channel is at fault.
 - **An unmappable API error appears as text with no link.**
+- **Each invalid channel carries its own trailing icon**, and no per-colour triangle remains.
+  Assert per channel: with only green at fault, green has the icon and red and blue do not.
+- **The icon does not announce** — it is `aria-hidden`, and the input's accessible name and
+  description are unchanged by its presence.
+- **Every input branch has the affordance**, including `named` and the no-format state.
 - **Inline messages appear for API errors too, not only client ones.** Mock an API finding for
   colour 2 and assert its message renders in colour 2's inline `<p>`, not merely in the summary.
   This is the behaviour change in this module and the easiest thing to leave undone, because the
@@ -256,7 +288,9 @@ Match the existing components. Annotate props; no `any`. No code comments.
    region.
 8. Entries mirror form order.
 9. A successful submit changes nothing.
-10. All four gates pass and CI is green.
+10. Each invalid input carries a trailing `aria-hidden` warning icon, the per-colour triangle is
+    gone, and every branch including `named` has the affordance.
+11. All four gates pass and CI is green.
 
 ## Out of Scope (Deferred)
 
