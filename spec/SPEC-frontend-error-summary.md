@@ -103,7 +103,33 @@ programmatic focus without becoming a tab stop.
 - Moving focus out of the foreground list triggers `resetColorListEntry` from
   `frontend-color-navigation`, which is correct — the colour list's entry point resets to the
   first colour. Assert it rather than discovering it.
-- The inline messages keep appearing exactly as they do now, unchanged.
+- The inline messages keep appearing — but see *Inline messages must cover API errors too*,
+  which is a change, not a continuation.
+
+### Inline messages must cover API errors too
+
+**This is a behaviour change, and an earlier draft of this spec got it wrong by calling the
+inline messages "unchanged".** They are not currently sufficient.
+
+Today the inline `<p>` is fed by `error={clientError}` alone (`src/Form/index.tsx:534`, `:683`).
+API findings feed `invalid` and `invalidChannels` instead, which drive `aria-invalid` styling and
+nothing else — **an API error's message appears only in the card alert**. Remove those alerts
+without changing this and an API message would exist only in the summary, which breaks the
+pattern's "both" requirement and loses the message from beside the field it concerns.
+
+So the `error` prop must carry an API finding's message when there is no client error for that
+colour:
+
+- For a foreground colour, the message from its entry in `targets`.
+- For the background, the message from `backgroundBackendErrors`.
+- Client error takes precedence where both somehow exist.
+
+**The two sources cannot collide in practice**, which is why the precedence is a formality: a
+client-side failure rejects the submit, so no request is sent and no API finding can arrive for
+the same colour; conversely an API finding only exists because client validation passed.
+
+This is also what makes "identical wording" true rather than aspirational — the summary entry's
+message and the inline message become the same string by construction, read from the same place.
 
 ### The page title
 
@@ -170,7 +196,12 @@ Required coverage:
 - **The link targets the *faulting* channel**, not the colour's first channel, when only one
   channel is at fault.
 - **An unmappable API error appears as text with no link.**
-- **Inline messages still appear**, with message text identical to the summary entry's suffix.
+- **Inline messages appear for API errors too, not only client ones.** Mock an API finding for
+  colour 2 and assert its message renders in colour 2's inline `<p>`, not merely in the summary.
+  This is the behaviour change in this module and the easiest thing to leave undone, because the
+  summary alone looks correct.
+- **The summary entry and the inline message carry the same message string**, asserted for both a
+  client failure and an API finding.
 - **Order mirrors the form**: format, background, then foreground colours in display order.
 - **A successful submit shows nothing** and does not move focus or touch the title.
 - **`role="alert"` is on the nested region, not the root** — assert the root is not an alert, so
@@ -204,6 +235,8 @@ Match the existing components. Annotate props; no `any`. No code comments.
 - Open, merge, or close a pull request unless explicitly asked for that action.
 - Put `role="alert"` on the summary root.
 - Remove the inline per-field messages. The pattern requires **both**.
+- Leave API findings without an inline message. That is the state this module exists to fix, and
+  the summary alone looks right while it is still broken.
 - Move focus on a successful submit.
 - Distinguish client from API failures in the UI.
 - Use `any`, `@ts-ignore` or `@ts-expect-error`.
@@ -217,7 +250,8 @@ Match the existing components. Annotate props; no `any`. No code comments.
 3. Client-side and API failures are presented identically.
 4. Every field-mappable entry links to its faulting field, and following the link focuses it.
 5. Unmappable API errors appear as text without a link.
-6. Inline per-field messages remain, with identical message wording.
+6. Inline per-field messages remain **and now cover API findings as well as client failures**,
+   carrying the same message string as the corresponding summary entry.
 7. The heading is a real `<h2>` reading "There is a problem"; `role="alert"` sits on a nested
    region.
 8. Entries mirror form order.
