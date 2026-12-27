@@ -206,11 +206,18 @@ it('gives each colour a level three heading under the card headings', async () =
 	await chooseFormat(user, 'RGB');
 	await addForegrounds(user, 3);
 
-	const headings = screen
-		.getAllByRole('heading', { level: 3 })
-		.map(heading => heading.textContent);
+	const headings = screen.getAllByRole('heading', { level: 3 });
 
-	expect(headings).toEqual(['Color', 'Color 1', 'Color 2', 'Color 3']);
+	expect(headings).toHaveLength(4);
+
+	for (const [position, name] of [
+		'Color',
+		'Color 1',
+		'Color 2',
+		'Color 3',
+	].entries()) {
+		expect(headings[position]).toHaveAccessibleName(name);
+	}
 
 	const cardHeadings = screen
 		.getAllByRole('heading', { level: 2 })
@@ -425,6 +432,7 @@ it('leaves the tab order through the colours unchanged', async () => {
 		screen.getByRole('textbox', { name: 'Color channel red R' }),
 		screen.getByRole('textbox', { name: 'Color channel green G' }),
 		screen.getByRole('textbox', { name: 'Color channel blue B' }),
+		screen.getByRole('heading', { level: 3, name: 'Color 1' }),
 		screen.getByRole('textbox', { name: 'Color 1 channel red R' }),
 		screen.getByRole('textbox', { name: 'Color 1 channel green G' }),
 		screen.getByRole('textbox', { name: 'Color 1 channel blue B' }),
@@ -450,15 +458,27 @@ it('leaves the tab order through the colours unchanged', async () => {
 	expect(document.body).toHaveFocus();
 });
 
-it('adds no tabindex and no grid roles to the colour sections', async () => {
+it('roves one tabindex over the headings and adds no grid roles', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 	await addForegrounds(user, 2);
 
-	for (const group of screen.getAllByRole('group')) {
-		expect(group).not.toHaveAttribute('tabindex');
-	}
+	const headings = screen.getAllByRole('heading', { level: 3 });
+	const foregroundHeadings = headings.slice(1);
+
+	expect(foregroundHeadings).toHaveLength(2);
+	expect(
+		foregroundHeadings.filter(
+			heading => heading.getAttribute('tabindex') === '0'
+		)
+	).toHaveLength(1);
+	expect(
+		foregroundHeadings.filter(
+			heading => heading.getAttribute('tabindex') === '-1'
+		)
+	).toHaveLength(1);
+	expect(headings[0]).not.toHaveAttribute('tabindex');
 
 	expect(screen.queryByRole('grid')).not.toBeInTheDocument();
 	expect(screen.queryByRole('row')).not.toBeInTheDocument();

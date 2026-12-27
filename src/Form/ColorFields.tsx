@@ -1,4 +1,4 @@
-import type { ClipboardEvent } from 'react';
+import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,7 @@ import {
 	InputGroupAddon,
 	InputGroupInput,
 } from '@/components/ui/input-group';
-import { Label } from '@/components/ui/label';
+import { CompositeItem } from '@base-ui/react/internals/composite';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
@@ -31,6 +31,7 @@ interface ColorFieldsProps {
 	invalidChannels?: readonly string[];
 	showRemoveButton?: boolean;
 	onRemove?: () => void;
+	onColumnMove?: (direction: number, control: HTMLElement) => void;
 }
 
 function ColorFields({
@@ -45,6 +46,7 @@ function ColorFields({
 	invalidChannels = [],
 	showRemoveButton = false,
 	onRemove,
+	onColumnMove,
 }: ColorFieldsProps) {
 	const errorId = `${idPrefix}-error`;
 	const headingId = `${idPrefix}-heading`;
@@ -57,6 +59,20 @@ function ColorFields({
 		const channels = [...value.channels];
 		channels[index] = next;
 		onValueChange({ channels });
+	};
+
+	const handleColumnKeys = (event: KeyboardEvent<HTMLElement>) => {
+		if (!onColumnMove) {
+			return;
+		}
+
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+			return;
+		}
+
+		event.preventDefault();
+		event.stopPropagation();
+		onColumnMove(event.key === 'ArrowDown' ? 1 : -1, event.currentTarget);
 	};
 
 	const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
@@ -75,6 +91,7 @@ function ColorFields({
 			variant="secondary"
 			size="icon"
 			onClick={onRemove}
+			onKeyDown={handleColumnKeys}
 			aria-label={`Remove ${colorName}`}
 		>
 			<X />
@@ -88,14 +105,20 @@ function ColorFields({
 		/>
 	) : null;
 
-	const numberMarker =
-		marker === undefined ? null : (
-			<span
-				aria-hidden="true"
-				className="w-4 shrink-0 text-right text-sm tabular-nums text-muted-foreground"
+	const heading =
+		marker === undefined ? (
+			<h3 id={headingId} className="sr-only">
+				{colorName}
+			</h3>
+		) : (
+			<CompositeItem
+				tag="h3"
+				className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-sm font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				props={[{ id: headingId }]}
 			>
-				{marker}
-			</span>
+				<span className="sr-only">{colorName}</span>
+				<span aria-hidden="true">{marker}</span>
+			</CompositeItem>
 		);
 
 	const singleId = `${idPrefix}-value`;
@@ -104,11 +127,6 @@ function ColorFields({
 	const controls =
 		!shape || shape.kind !== 'channels' ? (
 			<div className="flex flex-1 items-center gap-2">
-				{numberMarker && (
-					<Label htmlFor={singleId} className="shrink-0">
-						{numberMarker}
-					</Label>
-				)}
 				{shape?.kind === 'hex' ? (
 					<InputGroup>
 						<InputGroupAddon aria-hidden="true">
@@ -117,6 +135,7 @@ function ColorFields({
 						<InputGroupInput
 							id={singleId}
 							aria-label={`${colorName} hex`}
+							onKeyDown={handleColumnKeys}
 							value={single}
 							onChange={event =>
 								setChannel(0, event.target.value)
@@ -130,6 +149,7 @@ function ColorFields({
 					<Input
 						id={singleId}
 						aria-label={colorName}
+						onKeyDown={handleColumnKeys}
 						value={single}
 						onChange={event => setChannel(0, event.target.value)}
 						onPaste={handlePaste}
@@ -145,7 +165,6 @@ function ColorFields({
 			</div>
 		) : (
 			<div className="flex flex-1 items-center gap-2">
-				{numberMarker}
 				<div className="flex flex-1 items-center gap-1">
 					{shape.channels.map((definition, index) => {
 						const channelId = `${idPrefix}-${definition.key}`;
@@ -165,6 +184,7 @@ function ColorFields({
 											colorName,
 											definition
 										)}
+										onKeyDown={handleColumnKeys}
 										inputMode="decimal"
 										value={value.channels[index] ?? ''}
 										onChange={event =>
@@ -192,16 +212,16 @@ function ColorFields({
 		);
 
 	return (
-		<div className="flex flex-col gap-1">
-			<h3 id={headingId} className="sr-only">
-				{colorName}
-			</h3>
-			{controls}
-			{error && (
-				<p id={errorId} className="text-sm text-destructive">
-					{error}
-				</p>
-			)}
+		<div className="flex items-start gap-2">
+			{heading}
+			<div className="flex flex-1 flex-col gap-1">
+				{controls}
+				{error && (
+					<p id={errorId} className="text-sm text-destructive">
+						{error}
+					</p>
+				)}
+			</div>
 		</div>
 	);
 }

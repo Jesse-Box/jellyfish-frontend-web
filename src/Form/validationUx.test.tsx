@@ -433,11 +433,13 @@ it('announces each foreground number exactly once', async () => {
 	expect(background()).toHaveAccessibleName('Color');
 });
 
-it('focuses the input when its number is clicked', async () => {
+it('focuses the colour heading when its number is clicked', async () => {
 	const { user } = renderForm();
 
 	await addForegrounds(user, 2);
 	await user.click(screen.getByText('2'));
 
-	expect(foreground(2)).toHaveFocus();
+	expect(
+		screen.getByRole('heading', { level: 3, name: 'Color 2' })
+	).toHaveFocus();
 });

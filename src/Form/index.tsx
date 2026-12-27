@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +13,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select';
+import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import { errorMessage } from '../errorMessage';
 import {
@@ -77,6 +79,10 @@ interface ResolvedForegroundErrors {
 
 function createEntry(format: ColorFormat | null): ForegroundChannelEntry {
 	return { id: crypto.randomUUID(), ...emptyChannelValues(format) };
+}
+
+function rowControls(row: HTMLElement) {
+	return Array.from(row.querySelectorAll<HTMLElement>('input, button'));
 }
 
 function foregroundLabel(position: number) {
@@ -164,6 +170,86 @@ function Form({ onSubmit }: FormProps) {
 		[]
 	);
 	const formatOptions = useColorFormats();
+
+	const foregroundListRef = useRef<HTMLDivElement | null>(null);
+	const formActionsRef = useRef<HTMLDivElement | null>(null);
+	const [highlightedColor, setHighlightedColor] = useState(0);
+
+	const colorHeadings = () =>
+		Array.from(
+			foregroundListRef.current?.querySelectorAll<HTMLElement>('h3') ?? []
+		);
+
+	const focusColorHeading = (position: number) => {
+		queueMicrotask(() => {
+			colorHeadings()[position]?.focus();
+		});
+	};
+
+	const colorRows = () =>
+		colorHeadings()
+			.map(heading => heading.parentElement)
+			.filter((row): row is HTMLElement => row !== null);
+
+	const moveColorColumn = (direction: number, control: HTMLElement) => {
+		const rows = colorRows();
+		const from = rows.findIndex(row => row.contains(control));
+		const origin = rows[from];
+
+		if (!origin) {
+			return;
+		}
+
+		const column = rowControls(origin).indexOf(control);
+		const target = rows[from + direction];
+
+		if (!target) {
+			if (direction > 0) {
+				focusAddColorButton();
+			} else {
+				colorHeadings()[from]?.focus();
+			}
+
+			return;
+		}
+
+		const destination = rowControls(target)[column];
+
+		if (!destination) {
+			return;
+		}
+
+		destination.focus();
+		setHighlightedColor(from + direction);
+	};
+
+	const focusLastColorHeading = () => {
+		const headings = colorHeadings();
+
+		headings[headings.length - 1]?.focus();
+	};
+
+	const focusAddColorButton = () => {
+		formActionsRef.current?.querySelector('button')?.focus();
+	};
+
+	const leaveColorListForward = (event: KeyboardEvent<HTMLDivElement>) => {
+		const headings = colorHeadings();
+
+		if (
+			event.key === 'ArrowDown' &&
+			event.target === headings[headings.length - 1]
+		) {
+			event.preventDefault();
+			focusAddColorButton();
+		}
+	};
+
+	const resetColorListEntry = (event: FocusEvent<HTMLDivElement>) => {
+		if (!event.currentTarget.contains(event.relatedTarget)) {
+			setHighlightedColor(0);
+		}
+	};
 
 	const [defaultValues] = useState<ColorFormState>(() => ({
 		colorFormat: null,
@@ -515,104 +601,138 @@ function Form({ onSubmit }: FormProps) {
 														</AlertDescription>
 													</Alert>
 												)}
-												{entries.map((entry, index) => (
-													<form.Field
-														key={entry.id}
-														name={`foregroundColors[${index}]`}
-														validators={{
-															onSubmit: ({
-																value,
-																fieldApi,
-															}) =>
-																colorFieldError(
-																	value,
-																	fieldApi
-																		.form
-																		.state
-																		.values
-																		.colorFormat
-																),
-														}}
-													>
-														{field => {
-															const clientError =
-																firstErrorMessage(
-																	field.state
-																		.meta
-																		.errors
-																);
+												<CompositeRoot
+													orientation="vertical"
+													loopFocus={false}
+													enableHomeAndEndKeys
+													rootRef={foregroundListRef}
+													highlightedIndex={
+														highlightedColor
+													}
+													onHighlightedIndexChange={
+														setHighlightedColor
+													}
+													className="flex flex-col gap-2"
+													props={[
+														{
+															onBlur: resetColorListEntry,
+															onKeyDown:
+																leaveColorListForward,
+														},
+													]}
+												>
+													{entries.map(
+														(entry, index) => (
+															<form.Field
+																key={entry.id}
+																name={`foregroundColors[${index}]`}
+																validators={{
+																	onSubmit: ({
+																		value,
+																		fieldApi,
+																	}) =>
+																		colorFieldError(
+																			value,
+																			fieldApi
+																				.form
+																				.state
+																				.values
+																				.colorFormat
+																		),
+																}}
+															>
+																{field => {
+																	const clientError =
+																		firstErrorMessage(
+																			field
+																				.state
+																				.meta
+																				.errors
+																		);
 
-															return (
-																<ColorFields
-																	idPrefix={`foregroundInput-${entry.id}`}
-																	colorName={foregroundLabel(
-																		index +
-																			1
-																	)}
-																	format={
-																		colorFormat
-																	}
-																	marker={
-																		index +
-																		1
-																	}
-																	value={
-																		field
-																			.state
-																			.value
-																	}
-																	onValueChange={next => {
-																		field.handleChange(
-																			{
-																				id: entry.id,
-																				...next,
+																	return (
+																		<ColorFields
+																			idPrefix={`foregroundInput-${entry.id}`}
+																			colorName={foregroundLabel(
+																				index +
+																					1
+																			)}
+																			format={
+																				colorFormat
 																			}
-																		);
-																		clearForegroundBackendErrors(
-																			entry.id
-																		);
-																	}}
-																	error={
-																		clientError
-																	}
-																	invalid={failingIds.has(
-																		entry.id
-																	)}
-																	invalidChannels={faultingChannels(
-																		clientError,
-																		field
-																			.state
-																			.value,
-																		targets
-																			.filter(
-																				target =>
-																					target.entryId ===
+																			marker={
+																				index +
+																				1
+																			}
+																			value={
+																				field
+																					.state
+																					.value
+																			}
+																			onValueChange={next => {
+																				field.handleChange(
+																					{
+																						id: entry.id,
+																						...next,
+																					}
+																				);
+																				clearForegroundBackendErrors(
 																					entry.id
-																			)
-																			.map(
-																				target =>
-																					target.channel
-																			)
-																	)}
-																	showRemoveButton={
-																		entries.length >
-																		1
-																	}
-																	onRemove={() => {
-																		if (
-																			entries.length >
-																			1
-																		) {
-																			foregroundList.removeValue(
-																				index
-																			);
-																		}
-																	}}
-																/>
-															);
-														}}
-													</form.Field>
-												))}
+																				);
+																			}}
+																			error={
+																				clientError
+																			}
+																			invalid={failingIds.has(
+																				entry.id
+																			)}
+																			invalidChannels={faultingChannels(
+																				clientError,
+																				field
+																					.state
+																					.value,
+																				targets
+																					.filter(
+																						target =>
+																							target.entryId ===
+																							entry.id
+																					)
+																					.map(
+																						target =>
+																							target.channel
+																					)
+																			)}
+																			showRemoveButton={
+																				entries.length >
+																				1
+																			}
+																			onColumnMove={
+																				moveColorColumn
+																			}
+																			onRemove={() => {
+																				if (
+																					entries.length >
+																					1
+																				) {
+																					foregroundList.removeValue(
+																						index
+																					);
+																					focusColorHeading(
+																						Math.max(
+																							0,
+																							index -
+																								1
+																						)
+																					);
+																				}
+																			}}
+																		/>
+																	);
+																}}
+															</form.Field>
+														)
+													)}
+												</CompositeRoot>
 											</CardContent>
 										</Card>
 									);
@@ -623,7 +743,7 @@ function Form({ onSubmit }: FormProps) {
 				}}
 			</form.Subscribe>
 
-			<div className="flex flex-col gap-2">
+			<div ref={formActionsRef} className="flex flex-col gap-2">
 				<Button
 					type="button"
 					variant="secondary"
@@ -634,6 +754,12 @@ function Form({ onSubmit }: FormProps) {
 							createEntry(form.state.values.colorFormat)
 						)
 					}
+					onKeyDown={event => {
+						if (event.key === 'ArrowUp') {
+							event.preventDefault();
+							focusLastColorHeading();
+						}
+					}}
 				>
 					<Plus aria-hidden="true" />
 					Add foreground color
