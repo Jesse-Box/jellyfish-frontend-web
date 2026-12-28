@@ -61,14 +61,20 @@ function failWith(errors: ColorError[]) {
 	onSubmit.mockResolvedValue({ success: false, error: 'rejected', errors });
 }
 
-it('moves focus to the summary when a submit fails', async () => {
+it('announces a failed submit by moving focus, the only mechanism left', async () => {
 	const { user } = renderForm();
 
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	expect(summary()).toHaveFocus();
+
+	const root = summary();
+
+	expect(root).toHaveFocus();
 	expect(document.body).not.toHaveFocus();
+	expect(root).toContainElement(summaryHeading());
+	expect(within(root).getByRole('list')).toBeInTheDocument();
+	expect(root.querySelectorAll('[role="alert"]')).toHaveLength(0);
 });
 
 it('announces a client failure and an API failure the same way', async () => {
@@ -270,7 +276,7 @@ it('lists problems in form order', async () => {
 	]);
 });
 
-it('puts role=alert on the nested region and never on the root', async () => {
+it('keeps the live region absent, because it double-announced', async () => {
 	const { user } = renderForm();
 
 	await user.click(submit());
@@ -281,13 +287,8 @@ it('puts role=alert on the nested region and never on the root', async () => {
 
 	expect(root).not.toHaveAttribute('role', 'alert');
 	expect(root).toHaveAttribute('tabindex', '-1');
-
-	const region = within(root).getByRole('alert');
-
-	expect(region).not.toBe(root);
-	expect(root).toContainElement(region);
-	expect(within(region).getByRole('list')).toBeInTheDocument();
-	expect(region).not.toContainElement(summaryHeading());
+	expect(root.querySelectorAll('[role="alert"]')).toHaveLength(0);
+	expect(within(root).queryAllByRole('alert')).toHaveLength(0);
 });
 
 it('keeps the heading a real level two heading', async () => {

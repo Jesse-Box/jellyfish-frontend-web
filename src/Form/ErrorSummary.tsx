@@ -29,7 +29,7 @@ function ErrorSummary({ problems, summaryRef }: ErrorSummaryProps) {
 			/>
 			<div className="flex flex-col gap-0.5">
 				<h2 className="font-medium">There is a problem</h2>
-				<div role="alert">
+				<div>
 					<ul className="flex flex-col gap-0.5">
 						{problems.map(problem => (
 							<li key={problem.id}>
