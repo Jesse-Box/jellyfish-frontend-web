@@ -2,6 +2,7 @@ import type { ColorFormat } from './colorFormat';
 
 export interface ChannelDefinition {
 	key: string;
+	marker: string;
 	shortLabel: string;
 	label: string;
 	fullScale: number | null;
@@ -10,10 +11,10 @@ export interface ChannelDefinition {
 	percentageSlot: boolean;
 }
 
-export type ColorInputKind = 'text' | 'hex' | 'channels';
+export type ColorSyntax = 'bare' | 'hash' | 'function';
 
 export interface ColorFormatShape {
-	kind: ColorInputKind;
+	syntax: ColorSyntax;
 	channels: readonly ChannelDefinition[];
 }
 
@@ -24,6 +25,7 @@ function hue(
 ): ChannelDefinition {
 	return {
 		key,
+		marker: shortLabel,
 		shortLabel,
 		label,
 		fullScale: null,
@@ -33,9 +35,14 @@ function hue(
 	};
 }
 
-function wholeColor(shortLabel: string, label: string): ChannelDefinition {
+function wholeColor(
+	marker: string,
+	shortLabel: string,
+	label: string
+): ChannelDefinition {
 	return {
 		key: 'value',
+		marker,
 		shortLabel,
 		label,
 		fullScale: null,
@@ -58,6 +65,7 @@ function valueChannel(
 ): ChannelDefinition {
 	return {
 		key,
+		marker: shortLabel,
 		shortLabel,
 		label,
 		fullScale,
@@ -68,10 +76,10 @@ function valueChannel(
 }
 
 export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
-	named: { kind: 'text', channels: [wholeColor('Name', 'color name')] },
-	hex: { kind: 'hex', channels: [wholeColor('Hex', 'hex value')] },
+	named: { syntax: 'bare', channels: [wholeColor('', '', 'color name')] },
+	hex: { syntax: 'hash', channels: [wholeColor('#', 'hex', 'hex value')] },
 	rgb: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			valueChannel('r', 'R', 'red', 255),
 			valueChannel('g', 'G', 'green', 255),
@@ -79,7 +87,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	hsl: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			hue('h', 'H', 'hue'),
 			valueChannel('s', 'S', 'saturation', 100, {
@@ -91,7 +99,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	hwb: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			hue('h', 'H', 'hue'),
 			valueChannel('w', 'W', 'whiteness', 100, {
@@ -103,7 +111,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	lab: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 100),
 			valueChannel('a', 'a', 'a axis', 125, { signed: true }),
@@ -111,7 +119,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	lch: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 100),
 			valueChannel('c', 'C', 'chroma', 150, {
@@ -121,7 +129,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	oklab: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 1),
 			valueChannel('a', 'a', 'a axis', 0.4, { signed: true }),
@@ -129,7 +137,7 @@ export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
 		],
 	},
 	oklch: {
-		kind: 'channels',
+		syntax: 'function',
 		channels: [
 			valueChannel('l', 'L', 'lightness', 1),
 			valueChannel('c', 'C', 'chroma', 0.4, {
@@ -153,7 +161,7 @@ export function isHueChannel(definition: ChannelDefinition): boolean {
 }
 
 export function channelMarker(definition: ChannelDefinition): string {
-	return definition.shortLabel;
+	return definition.marker;
 }
 
 function formatNumber(value: number): string {
@@ -201,67 +209,61 @@ export function channelLabel(
 	return `${colorName} channel ${definition.label} ${definition.shortLabel}`;
 }
 
+function bareSpelling(channels: readonly string[]): string {
+	const [first = ''] = channels;
+
+	return first.trim();
+}
+
+function hashSpelling(channels: readonly string[]): string {
+	const digits = bareSpelling(channels).replace(/^#/, '');
+
+	return digits ? `#${digits}` : '';
+}
+
+function functionSpelling(
+	format: ColorFormat,
+	shape: ColorFormatShape,
+	channels: readonly string[]
+): string {
+	const parts = shape.channels
+		.map((_definition, index) => (channels[index] ?? '').trim())
+		.filter(raw => raw);
+
+	return parts.length === 0 ? '' : `${format}(${parts.join(' ')})`;
+}
+
 export function assembleColor(
 	format: ColorFormat | null,
 	value: ColorChannelValues
 ): string {
-	const [first = ''] = value.channels;
-
 	if (!format) {
-		return first.trim();
+		return bareSpelling(value.channels);
 	}
 
 	const shape = COLOR_FORMAT_SHAPES[format];
 
-	if (shape.kind === 'text') {
-		return first.trim();
+	switch (shape.syntax) {
+		case 'bare':
+			return bareSpelling(value.channels);
+		case 'hash':
+			return hashSpelling(value.channels);
+		case 'function':
+			return functionSpelling(format, shape, value.channels);
 	}
-
-	if (shape.kind === 'hex') {
-		const digits = first.trim().replace(/^#/, '');
-
-		return digits ? `#${digits}` : '';
-	}
-
-	const parts: string[] = [];
-
-	shape.channels.forEach((_definition, index) => {
-		const raw = (value.channels[index] ?? '').trim();
-
-		if (raw) {
-			parts.push(raw);
-		}
-	});
-
-	if (parts.length === 0) {
-		return '';
-	}
-
-	return `${format}(${parts.join(' ')})`;
 }
 
-export function parseColorPaste(
-	text: string,
-	format: ColorFormat | null
+function parseHashPaste(trimmed: string): ColorChannelValues | null {
+	const digits = trimmed.replace(/^#/, '');
+
+	return HEX_DIGITS.test(digits) ? { channels: [digits] } : null;
+}
+
+function parseFunctionPaste(
+	trimmed: string,
+	format: ColorFormat,
+	shape: ColorFormatShape
 ): ColorChannelValues | null {
-	const trimmed = text.trim();
-
-	if (!trimmed || !format) {
-		return null;
-	}
-
-	const shape = COLOR_FORMAT_SHAPES[format];
-
-	if (shape.kind === 'text') {
-		return null;
-	}
-
-	if (shape.kind === 'hex') {
-		const digits = trimmed.replace(/^#/, '');
-
-		return HEX_DIGITS.test(digits) ? { channels: [digits] } : null;
-	}
-
 	const match = COLOR_FUNCTION.exec(trimmed);
 
 	if (!match) {
@@ -284,6 +286,28 @@ export function parseColorPaste(
 	}
 
 	return { channels: tokens.slice(0, expected) };
+}
+
+export function parseColorPaste(
+	text: string,
+	format: ColorFormat | null
+): ColorChannelValues | null {
+	const trimmed = text.trim();
+
+	if (!trimmed || !format) {
+		return null;
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	switch (shape.syntax) {
+		case 'bare':
+			return null;
+		case 'hash':
+			return parseHashPaste(trimmed);
+		case 'function':
+			return parseFunctionPaste(trimmed, format, shape);
+	}
 }
 
 export function channelIndex(

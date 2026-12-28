@@ -32,7 +32,7 @@ function definitionFor(format: (typeof COLOR_FORMATS)[number], key: string) {
 }
 
 const CHANNEL_FORMATS = COLOR_FORMATS.filter(
-	format => COLOR_FORMAT_SHAPES[format].kind === 'channels'
+	format => COLOR_FORMAT_SHAPES[format].channels.length > 1
 );
 
 describe('the shape table', () => {
@@ -98,9 +98,30 @@ describe('the shape table', () => {
 		expect(channelCount('hex')).toBe(1);
 	});
 
-	it('keeps named and hex on their own input kinds, one channel or not', () => {
-		expect(COLOR_FORMAT_SHAPES.named.kind).toBe('text');
-		expect(COLOR_FORMAT_SHAPES.hex.kind).toBe('hex');
+	it('keeps named and hex on their own spellings, one channel or not', () => {
+		expect(
+			Object.fromEntries(
+				COLOR_FORMATS.map(format => [
+					format,
+					COLOR_FORMAT_SHAPES[format].syntax,
+				])
+			)
+		).toEqual({
+			named: 'bare',
+			hex: 'hash',
+			rgb: 'function',
+			hsl: 'function',
+			hwb: 'function',
+			lab: 'function',
+			lch: 'function',
+			oklab: 'function',
+			oklch: 'function',
+		});
+		expect(
+			COLOR_FORMATS.filter(
+				format => !('kind' in COLOR_FORMAT_SHAPES[format])
+			)
+		).toEqual([...COLOR_FORMATS]);
 	});
 
 	it('leaves no format without a channel to name', () => {

@@ -29,7 +29,7 @@ function renderForm() {
 
 const CHANNEL_FORMATS = (
 	Object.keys(COLOR_FORMAT_SHAPES) as ColorFormat[]
-).filter(format => COLOR_FORMAT_SHAPES[format].kind === 'channels');
+).filter(format => COLOR_FORMAT_SHAPES[format].channels.length > 1);
 
 const colorHeading = (name: string) =>
 	screen.getByRole('heading', { level: 3, name });
