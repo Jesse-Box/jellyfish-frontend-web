@@ -34,13 +34,15 @@ than by anything the user cares about.
 ## The pattern this follows
 
 [GOV.UK Design System error summary](https://design-system.service.gov.uk/components/error-summary/),
-which the operator named. Its requirements, as read from that page:
+which the operator named. Its requirements, as read from that page. One of them — the live
+region — this app deliberately departs from on the evidence of a VoiceOver session; the table
+records the pattern, not our final markup:
 
 | Requirement | Quoted or paraphrased |
 |---|---|
 | Placement | "at the top of the `main` container … above the `<h1>`" |
 | Heading | `<h2>` reading **"There is a problem"** |
-| Announcement | "GOV.UK Frontend will automatically move keyboard focus to the Error summary component", with `role="alert"` on a **nested** div, not the root |
+| Announcement | "GOV.UK Frontend will automatically move keyboard focus to the Error summary component", with `role="alert"` on a **nested** div, not the root — **this app diverges: the live region was removed after it double-announced, see *Answered*** |
 | Links | "You must link the errors in the error summary to the answer they relate to" |
 | Inline messages | **Both**: "you must show both an error summary and an error message next to each answer that contains an error", and they "must use identical wording" |
 | Always | "Always show an error summary when there is a validation error, even if there's only one" |
@@ -56,9 +58,9 @@ Format card.
 
 - `<h2>There is a problem</h2>` as its accessible name. Not `aria-label` — a real heading, so it
   joins the heading navigation `frontend-color-groups` established.
-- A nested `role="alert"` region containing the list, per the pattern. **The root must not carry
-  `role="alert"`** — announcing the whole component including its heading on every re-render is
-  the failure mode that nesting avoids.
+- **No `role="alert"` anywhere** — not on the root, not nested. The pattern ships one; it
+  double-announced here and was removed after VoiceOver testing. See *Answered*. The focus move
+  is the sole announcement mechanism.
 - One `<li>` per problem, each an `<a href="#fieldId">`.
 - Shown only after a submit attempt. Never during typing — this is not live validation, and the
   existing `onSubmit` validators stay as they are.
@@ -236,8 +238,9 @@ Required coverage:
   client failure and an API finding.
 - **Order mirrors the form**: format, background, then foreground colours in display order.
 - **A successful submit shows nothing** and does not move focus or touch the title.
-- **`role="alert"` is on the nested region, not the root** — assert the root is not an alert, so
-  nobody "simplifies" it onto the wrapper.
+- **No `role="alert"` anywhere in the summary**, root or descendant, so nobody reinstates the
+  live region on the strength of the pattern alone. The focus-on-failed-submit test is the only
+  guard on the announcement now, so it stands alone and is named for that.
 - **The colour list's entry point resets** when focus moves to the summary.
 - Every assertion from `frontend-color-groups`, `frontend-color-navigation` and
   `frontend-channel-arrows` still passes unmodified.
@@ -265,7 +268,7 @@ Match the existing components. Annotate props; no `any`. No code comments.
 **Never**
 - Push `main`, or force-push a branch with an open PR.
 - Open, merge, or close a pull request unless explicitly asked for that action.
-- Put `role="alert"` on the summary root.
+- Add `role="alert"` anywhere in the summary. It double-announced; see *Answered*.
 - Remove the inline per-field messages. The pattern requires **both**.
 - Leave API findings without an inline message. That is the state this module exists to fix, and
   the summary alone looks right while it is still broken.
@@ -284,8 +287,8 @@ Match the existing components. Annotate props; no `any`. No code comments.
 5. Unmappable API errors appear as text without a link.
 6. Inline per-field messages remain **and now cover API findings as well as client failures**,
    carrying the same message string as the corresponding summary entry.
-7. The heading is a real `<h2>` reading "There is a problem"; `role="alert"` sits on a nested
-   region.
+7. The heading is a real `<h2>` reading "There is a problem", and no `role="alert"` appears
+   anywhere in the summary.
 8. Entries mirror form order.
 9. A successful submit changes nothing.
 10. Each invalid input carries a trailing `aria-hidden` warning icon, the per-colour triangle is
@@ -316,25 +319,31 @@ the live region, so only the list is in both paths.
 The pattern's authority was the reason it was built this way, and it has now been contradicted by
 direct observation in this app.
 
-**The remedy is not yet decided, and one premise must be checked before removing anything.**
-Removing `role="alert"` leaves the focus move as the only announcement, which assumes that
-focusing the summary causes its contents to be read. That assumption cannot be verified from the
-DOM — it is screen-reader behaviour, not markup — and the summary's focus target is a generic
-`<div>` with no role and no accessible name, which is the weakest case for focus-based
-announcement. If the assumption is wrong, the result is silence, which is the exact defect this
-module exists to prevent and strictly worse than hearing the message twice.
+**Resolved: the live region is gone, and the premise behind removing it was verified rather than
+argued.** Removing `role="alert"` leaves the focus move as the only announcement, which assumes
+that focusing the summary causes a screen reader to read its contents. That assumption could not
+be verified from the DOM — it is screen-reader behaviour, not markup — and the focus target is a
+generic `<div>` with no role and no accessible name, which is the weakest case for focus-based
+announcement. If the assumption had been wrong the result would have been silence: the exact
+defect this module exists to prevent, and strictly worse than hearing the message twice.
 
-Three options, in increasing order of risk:
+So it was checked before anything was removed. **The operator removed the attribute and drove it
+with VoiceOver: the duplication went away and the list is still spoken.** Focusing a role-less,
+name-less container does announce its subtree. That is now an observation, not an argument.
 
-1. **Move focus to the `<h2>` instead of the summary root.** The live region still announces the
-   list exactly once; focus announces the heading, which is a named element and the reliable case
-   for focus announcement. The list is no longer inside the focused element, so it is not read
-   twice. This removes the duplication **without** betting on the unverified premise, and it is
-   the recommended option.
-2. **Remove `role="alert"` and rely on the focus move.** Correct if, and only if, focusing the
-   container does announce its contents. Verify first: temporarily remove the attribute, submit
-   with something invalid, and confirm the list is still spoken. If it is silent, revert.
-3. **Keep both.** Costs a duplicate announcement on every failed submit; nothing else.
+The check cost one VoiceOver session and settled a question that reading the source could not.
+The next person facing a similar choice should take the same route rather than reasoning from the
+pattern: GOV.UK ships the focus move and the live region together, and in this app they compounded.
+
+**Fallback if the focus announcement ever proves unreliable on another screen reader:** move focus
+to the `<h2>` instead of the summary root. The heading is a named element, which is the reliable
+case for focus announcement, and the list would no longer sit inside the focused element — so the
+duplication would not return even if a live region were reinstated alongside it. Nothing in the
+current structure forecloses that change.
+
+The wrapper `<div>` that carried `role="alert"` was removed with it. It had no class and no
+purpose beyond holding the attribute, and Tailwind's preflight zeroes list margins, so the `<ul>`
+stretches as the flex item exactly as the wrapper did.
 
 ### The `"Error: "` page-title prefix is implemented, and argued against
 

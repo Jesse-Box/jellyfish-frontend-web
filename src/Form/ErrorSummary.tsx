@@ -29,24 +29,22 @@ function ErrorSummary({ problems, summaryRef }: ErrorSummaryProps) {
 			/>
 			<div className="flex flex-col gap-0.5">
 				<h2 className="font-medium">There is a problem</h2>
-				<div>
-					<ul className="flex flex-col gap-0.5">
-						{problems.map(problem => (
-							<li key={problem.id}>
-								{problem.fieldId ? (
-									<a
-										href={`#${problem.fieldId}`}
-										className="underline underline-offset-3"
-									>
-										{problem.message}
-									</a>
-								) : (
-									problem.message
-								)}
-							</li>
-						))}
-					</ul>
-				</div>
+				<ul className="flex flex-col gap-0.5">
+					{problems.map(problem => (
+						<li key={problem.id}>
+							{problem.fieldId ? (
+								<a
+									href={`#${problem.fieldId}`}
+									className="underline underline-offset-3"
+								>
+									{problem.message}
+								</a>
+							) : (
+								problem.message
+							)}
+						</li>
+					))}
+				</ul>
 			</div>
 		</div>
 	);
