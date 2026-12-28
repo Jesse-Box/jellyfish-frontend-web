@@ -12,11 +12,27 @@ import {
 	channelLabel,
 	parseColorPaste,
 	channelMarker,
+	type ChannelDefinition,
 	type ColorChannelValues,
 } from '../api/channels';
 import type { ColorFormat } from '../api/colorFormat';
 
-const HEX_MARKER = '#';
+function leadingMarker(definition: ChannelDefinition | undefined) {
+	const glyph = definition ? channelMarker(definition) : '';
+
+	return glyph ? (
+		<InputGroupAddon aria-hidden="true">{glyph}</InputGroupAddon>
+	) : null;
+}
+
+function wholeColorLabel(
+	colorName: string,
+	definition: ChannelDefinition | undefined
+) {
+	const suffix = definition?.shortLabel ?? '';
+
+	return suffix ? `${colorName} ${suffix}` : colorName;
+}
 
 function fieldWarning(faulting: boolean) {
 	return faulting ? (
@@ -123,46 +139,25 @@ function ColorFields({
 
 	const singleId = `${idPrefix}-value`;
 	const single = value.channels[0] ?? '';
+	const only = shape?.channels.length === 1 ? shape.channels[0] : undefined;
 
 	const controls =
-		!shape || shape.kind !== 'channels' ? (
+		!shape || only ? (
 			<div className="flex flex-1 items-center gap-2">
-				{shape?.kind === 'hex' ? (
-					<InputGroup>
-						<InputGroupAddon aria-hidden="true">
-							{HEX_MARKER}
-						</InputGroupAddon>
-						<InputGroupInput
-							id={singleId}
-							aria-label={`${colorName} hex`}
-							onKeyDown={handleColumnKeys}
-							value={single}
-							onChange={event =>
-								setChannel(0, event.target.value)
-							}
-							onPaste={handlePaste}
-							aria-invalid={isInvalid}
-							aria-describedby={describedBy}
-						/>
-						{fieldWarning(isInvalid)}
-					</InputGroup>
-				) : (
-					<InputGroup>
-						<InputGroupInput
-							id={singleId}
-							aria-label={colorName}
-							onKeyDown={handleColumnKeys}
-							value={single}
-							onChange={event =>
-								setChannel(0, event.target.value)
-							}
-							onPaste={handlePaste}
-							aria-invalid={isInvalid}
-							aria-describedby={describedBy}
-						/>
-						{fieldWarning(isInvalid)}
-					</InputGroup>
-				)}
+				<InputGroup>
+					{leadingMarker(only)}
+					<InputGroupInput
+						id={singleId}
+						aria-label={wholeColorLabel(colorName, only)}
+						onKeyDown={handleColumnKeys}
+						value={single}
+						onChange={event => setChannel(0, event.target.value)}
+						onPaste={handlePaste}
+						aria-invalid={isInvalid}
+						aria-describedby={describedBy}
+					/>
+					{fieldWarning(isInvalid)}
+				</InputGroup>
 				{removeButton}
 			</div>
 		) : (
@@ -177,9 +172,7 @@ function ColorFields({
 						return (
 							<div key={definition.key} className="flex-1">
 								<InputGroup>
-									<InputGroupAddon aria-hidden="true">
-										{channelMarker(definition)}
-									</InputGroupAddon>
+									{leadingMarker(definition)}
 									<InputGroupInput
 										id={channelId}
 										aria-label={channelLabel(
