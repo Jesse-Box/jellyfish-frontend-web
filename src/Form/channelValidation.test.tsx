@@ -197,7 +197,7 @@ it('faults a space in the single-channel hex field', async () => {
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
 	expect(summary()).toHaveTextContent(
-		'Color: A color value cannot contain a space'
+		'Color: A hex value cannot contain a space'
 	);
 	expect(screen.getByLabelText('Color hex')).toBeInvalid();
 	expect(onSubmit).not.toHaveBeenCalled();
@@ -214,9 +214,7 @@ it('marks the blank hex channel and clears it when that channel is edited', asyn
 		const input = screen.getByLabelText(label);
 
 		expect(input).toBeInvalid();
-		expect(input).toHaveAccessibleDescription(
-			'Please enter a color value!'
-		);
+		expect(input).toHaveAccessibleDescription('A hex value is required');
 		expect(warningIconFor(input)).not.toBeNull();
 	}
 
@@ -230,18 +228,16 @@ it('marks the blank hex channel and clears it when that channel is edited', asyn
 	expect(warningIconFor(fixed)).toBeNull();
 	expect(
 		screen.queryByRole('link', {
-			name: 'Color: Please enter a color value!',
+			name: 'Color: A hex value is required',
 		})
 	).not.toBeInTheDocument();
 
 	const untouched = screen.getByLabelText('Color 1 hex');
 
 	expect(untouched).toBeInvalid();
-	expect(untouched).toHaveAccessibleDescription(
-		'Please enter a color value!'
-	);
+	expect(untouched).toHaveAccessibleDescription('A hex value is required');
 	expect(warningIconFor(untouched)).not.toBeNull();
-	expect(entry('Color 1: Please enter a color value!')).toBeInTheDocument();
+	expect(entry('Color 1: A hex value is required')).toBeInTheDocument();
 });
 
 it('marks the blank named channel and clears it when that channel is edited', async () => {
@@ -256,9 +252,7 @@ it('marks the blank named channel and clears it when that channel is edited', as
 		const input = screen.getByLabelText(label);
 
 		expect(input).toBeInvalid();
-		expect(input).toHaveAccessibleDescription(
-			'Please enter a color value!'
-		);
+		expect(input).toHaveAccessibleDescription('A color name is required');
 		expect(warningIconFor(input)).not.toBeNull();
 	}
 
@@ -272,18 +266,16 @@ it('marks the blank named channel and clears it when that channel is edited', as
 	expect(warningIconFor(fixed)).toBeNull();
 	expect(
 		screen.queryByRole('link', {
-			name: 'Color: Please enter a color value!',
+			name: 'Color: A color name is required',
 		})
 	).not.toBeInTheDocument();
 
 	const untouched = screen.getByLabelText('Color 1');
 
 	expect(untouched).toBeInvalid();
-	expect(untouched).toHaveAccessibleDescription(
-		'Please enter a color value!'
-	);
+	expect(untouched).toHaveAccessibleDescription('A color name is required');
 	expect(warningIconFor(untouched)).not.toBeNull();
-	expect(entry('Color 1: Please enter a color value!')).toBeInTheDocument();
+	expect(entry('Color 1: A color name is required')).toBeInTheDocument();
 });
 
 it('keeps a space fault on one hex colour while another is filled in', async () => {
@@ -293,9 +285,9 @@ it('keeps a space fault on one hex colour while another is filled in', async () 
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	expect(entry('Color: Please enter a color value!')).toBeInTheDocument();
+	expect(entry('Color: A hex value is required')).toBeInTheDocument();
 	expect(
-		entry('Color 1: A color value cannot contain a space')
+		entry('Color 1: A hex value cannot contain a space')
 	).toBeInTheDocument();
 
 	await user.type(screen.getByLabelText('Color hex'), 'ff0000');
@@ -303,7 +295,7 @@ it('keeps a space fault on one hex colour while another is filled in', async () 
 	await waitFor(() =>
 		expect(
 			screen.queryByRole('link', {
-				name: 'Color: Please enter a color value!',
+				name: 'Color: A hex value is required',
 			})
 		).not.toBeInTheDocument()
 	);
@@ -312,7 +304,7 @@ it('keeps a space fault on one hex colour while another is filled in', async () 
 
 	expect(spaced).toBeInvalid();
 	expect(spaced).toHaveAccessibleDescription(
-		'A color value cannot contain a space'
+		'A hex value cannot contain a space'
 	);
 	expect(warningIconFor(spaced)).not.toBeNull();
 	expect(onSubmit).not.toHaveBeenCalled();
@@ -395,6 +387,59 @@ it('clears a finding naming a channel the format has no field for', async () => 
 	expect(screen.getByLabelText('Color 1 hex')).toBeInvalid();
 });
 
+it('quotes a lone blank channel, because it has siblings to be told from', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.type(channel('Color', 'red', 'R'), '255');
+	await user.type(channel('Color', 'blue', 'B'), '0');
+	for (const [label, glyph] of [
+		['red', 'R'],
+		['green', 'G'],
+		['blue', 'B'],
+	] as const) {
+		await user.type(channel('Color 1', label, glyph), '1');
+	}
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry("Color: 'green' is required")).toBeInTheDocument();
+	expect(channel('Color', 'green', 'G')).toHaveAccessibleDescription(
+		"'green' is required"
+	);
+	expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('speaks declaratively for one channel and quotes once there are siblings', async () => {
+	const { user } = renderForm();
+
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry('Color: A hex value is required')).toBeInTheDocument();
+	expect(entry('Color 1: A hex value is required')).toBeInTheDocument();
+
+	await chooseFormat(user, 'RGB');
+	await user.type(channel('Color', 'red', 'R'), '255');
+	for (const [label, glyph] of [
+		['red', 'R'],
+		['green', 'G'],
+		['blue', 'B'],
+	] as const) {
+		await user.type(channel('Color 1', label, glyph), '1');
+	}
+	await user.click(submit());
+
+	await waitFor(() =>
+		expect(
+			entry("Color: 'green' and 'blue' are required")
+		).toBeInTheDocument()
+	);
+	expect(
+		screen.queryByRole('link', { name: /A hex value is required/ })
+	).not.toBeInTheDocument();
+});
+
 it('defaults the format to hex, so no format problem can arise', async () => {
 	const { user } = renderForm();
 
@@ -409,8 +454,8 @@ it('defaults the format to hex, so no format problem can arise', async () => {
 			.getAllByRole('listitem')
 			.map(item => item.textContent)
 	).toEqual([
-		'Color: Please enter a color value!',
-		'Color 1: Please enter a color value!',
+		'Color: A hex value is required',
+		'Color 1: A hex value is required',
 	]);
 });
 

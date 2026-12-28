@@ -333,6 +333,44 @@ function spaced(raw: string) {
 	return /\s/.test(raw.trim());
 }
 
+function soleChannel(shape: ColorFormatShape): ChannelDefinition | undefined {
+	return shape.channels.length === 1 ? shape.channels[0] : undefined;
+}
+
+function spacedMessage(
+	shape: ColorFormatShape,
+	faulting: readonly ChannelDefinition[]
+): string {
+	const only = soleChannel(shape);
+
+	if (only) {
+		return `A ${only.label} cannot contain a space`;
+	}
+
+	const names = faulting.map(definition => `'${definition.label}'`);
+
+	return `${listNames(names)} cannot contain a space`;
+}
+
+function requiredMessage(
+	shape: ColorFormatShape,
+	blank: readonly ChannelDefinition[]
+): string {
+	const only = soleChannel(shape);
+
+	if (only) {
+		return `A ${only.label} is required`;
+	}
+
+	if (blank.length === shape.channels.length) {
+		return EMPTY_COLOR_MESSAGE;
+	}
+
+	const names = blank.map(definition => `'${definition.label}'`);
+
+	return `${listNames(names)} ${blank.length === 1 ? 'is' : 'are'} required`;
+}
+
 export function findSpacedChannels(
 	format: ColorFormat | null,
 	value: ColorChannelValues
@@ -351,15 +389,10 @@ export function findSpacedChannels(
 		return null;
 	}
 
-	const keys = faulting.map(definition => definition.key);
-
-	if (shape.channels.length === 1) {
-		return { keys, message: 'A color value cannot contain a space' };
-	}
-
-	const names = faulting.map(definition => `'${definition.label}'`);
-
-	return { keys, message: `${listNames(names)} cannot contain a space` };
+	return {
+		keys: faulting.map(definition => definition.key),
+		message: spacedMessage(shape, faulting),
+	};
 }
 
 export function findBlankChannels(
@@ -380,16 +413,8 @@ export function findBlankChannels(
 		return null;
 	}
 
-	const keys = blank.map(definition => definition.key);
-
-	if (blank.length === shape.channels.length) {
-		return { keys, message: EMPTY_COLOR_MESSAGE };
-	}
-
-	const names = blank.map(definition => `'${definition.label}'`);
-
 	return {
-		keys,
-		message: `${listNames(names)} ${blank.length === 1 ? 'is' : 'are'} required`,
+		keys: blank.map(definition => definition.key),
+		message: requiredMessage(shape, blank),
 	};
 }

@@ -99,6 +99,10 @@ One message per colour, naming the channels currently at fault — the existing
 
 Each faulting channel's `aria-describedby` points at that one message, as today.
 
+A single-channel format names its channel without quoting it — `A hex value is required` rather
+than `'hex value' is required` — because quotes disambiguate among siblings and a lone channel
+has none. See *Resolved Questions* 2 for the ruling and the rule.
+
 ### Cases that delete themselves
 
 The operator reviewed the four client-side cases. Three stop existing:
@@ -264,12 +268,51 @@ Match the existing components. Annotate props; no `any`. No code comments.
   API findings. Real, and its own module.
 - **Live validation**, in any form.
 
-## Open Questions
+## Resolved Questions
 
 1. **Does modelling `named` and `hex` as single-channel shapes disturb anything downstream?**
-   `COLOR_FORMAT_SHAPES[format].kind` is read in several places, including `assembleColor`'s
-   `text` and `hex` branches which exist to *avoid* the channel path. Establish the blast radius
-   before changing the shape, and report it rather than discovering it mid-build.
-2. **What message does a single-channel blank produce?** `'hex' is required` reads badly where
-   `Please enter a color value!` reads well. The channel-count-dependent wording needs deciding,
-   and it is the one place this module touches prose.
+   **Answered: no, and the blast radius was measured before the change.** `kind` is read in
+   twelve places, and only six of them were asking about channel count — `channels.ts:176`,
+   `:289`, `:338`, `:370` and `index.tsx:89`, `:124`. Those six lost their branch. The other six
+   stayed untouched and still need the enum: `assembleColor` and `parseColorPaste`
+   (`channels.ts:206`, `:210`, `:245`, `:249`) ask **how the string is spelled**, and
+   `ColorFields` (`:128`, `:130`) asks **how it is presented**. `hex` needs its `#` prefix and
+   its `#` addon whether it has one channel or none. Splitting the enum is
+   `SPEC-frontend-format-shape.md`, and it does not belong to this module.
+
+2. **What message does a single-channel blank produce?**
+   **Operator ruling: declarative and unquoted for single-channel formats, unchanged for
+   multi-channel.**
+
+   | Shape | Message |
+   |---|---|
+   | one channel | `A hex value is required`, `A color name is required` |
+   | several channels, some blank | `'green' and 'blue' are required` — unchanged |
+   | several channels, all blank | `Please enter a color value!` — unchanged |
+
+   In the summary, with the colour prefix: `Color 2: A hex value is required` and
+   `Color 2: 'green' and 'blue' are required`.
+
+   **The reason, which is the principle rather than a taste call: the quotes exist to
+   disambiguate among siblings.** `'green' and 'blue'` tells you *which of three* channels is at
+   fault. With one channel there are no siblings, so quotes would identify a field the user
+   cannot confuse with anything, and do no work. One declarative voice throughout; quotes only
+   where they disambiguate.
+
+   **Do not "unify" this back into a single template.** The two forms are not an inconsistency
+   to be tidied — they are the same rule applied to two different situations.
+
+   The same rule governs the whitespace fault, so the two client-side faults speak with one
+   voice: `A hex value cannot contain a space` against
+   `'red' and 'blue' cannot contain a space`.
+
+   **The branch is on the shape's total channel count, never on how many channels are blank.**
+   A two-channel colour with one blank channel still quotes, because it still has a sibling.
+   Branching on the blank count instead is the obvious bug here and
+   `channels.test.ts` and `channelValidation.test.tsx` both pin against it.
+
+   **This is a message template, not a second code path.** Criterion 6 removed a branch that
+   returned a different fault *shape* (`keys: []`). What replaced it is one detection path, one
+   fault shape, one return type, with the wording chosen by a helper — `requiredMessage` and
+   `spacedMessage` in `src/api/channels.ts`. If a future change finds itself adding a second
+   return shape or a second early return to a finder, that is the thing this module deleted.

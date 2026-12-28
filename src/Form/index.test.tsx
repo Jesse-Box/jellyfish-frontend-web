@@ -6,7 +6,7 @@ import Form from './index';
 import type { SubmitResult } from './index';
 import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
-const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
+const HEX_REQUIRED = 'A hex value is required';
 
 const onSubmit = vi.fn<(values: unknown) => Promise<SubmitResult>>();
 
@@ -121,9 +121,9 @@ it('blocks an empty submission on every field', async () => {
 	await user.click(submitButton());
 
 	await waitFor(() =>
-		expect(background()).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE)
+		expect(background()).toHaveAccessibleDescription(HEX_REQUIRED)
 	);
-	expect(foreground(1)).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE);
+	expect(foreground(1)).toHaveAccessibleDescription(HEX_REQUIRED);
 	expect(onSubmit).toHaveBeenCalledTimes(0);
 });
 
@@ -191,7 +191,7 @@ it('clears the entered colors and their errors when the format changes', async (
 
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(
-			'A color value cannot contain a space'
+			'A hex value cannot contain a space'
 		)
 	);
 	expect(background()).toHaveValue('Hello World');
@@ -245,14 +245,14 @@ it('clears only the edited field error when the user types', async () => {
 	await chooseFormat(user, 'Hex');
 	await user.click(submitButton());
 	await waitFor(() =>
-		expect(background()).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE)
+		expect(background()).toHaveAccessibleDescription(HEX_REQUIRED)
 	);
-	expect(foreground(1)).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE);
+	expect(foreground(1)).toHaveAccessibleDescription(HEX_REQUIRED);
 
 	await user.type(background(), '#ffffff');
 
 	await waitFor(() => expect(background()).toHaveAccessibleDescription(''));
-	expect(foreground(1)).toHaveAccessibleDescription(EMPTY_COLOR_MESSAGE);
+	expect(foreground(1)).toHaveAccessibleDescription(HEX_REQUIRED);
 });
 
 it('disables the control and reads Sending... while in flight', async () => {

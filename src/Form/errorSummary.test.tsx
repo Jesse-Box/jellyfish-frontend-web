@@ -84,7 +84,7 @@ it('announces a client failure and an API failure the same way', async () => {
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	const clientEntry = entry('Color 1: Please enter a color value!');
+	const clientEntry = entry('Color 1: A color name is required');
 
 	expect(within(summary()).getByRole('list')).toContainElement(
 		clientEntry.closest('li')
@@ -233,9 +233,9 @@ it('carries the same message string inline and in the summary', async () => {
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	expect(entry('Color 1: Please enter a color value!')).toBeInTheDocument();
+	expect(entry('Color 1: A color name is required')).toBeInTheDocument();
 	expect(screen.getByLabelText('Color 1')).toHaveAccessibleDescription(
-		'Please enter a color value!'
+		'A color name is required'
 	);
 
 	await user.type(screen.getByLabelText('Color'), 'white');
@@ -270,10 +270,10 @@ it('lists problems in form order', async () => {
 		.map(item => item.textContent);
 
 	expect(items).toEqual([
-		'Color: Please enter a color value!',
-		'Color 1: Please enter a color value!',
-		'Color 2: Please enter a color value!',
-		'Color 3: Please enter a color value!',
+		'Color: A hex value is required',
+		'Color 1: A hex value is required',
+		'Color 2: A hex value is required',
+		'Color 3: A hex value is required',
 	]);
 });
 

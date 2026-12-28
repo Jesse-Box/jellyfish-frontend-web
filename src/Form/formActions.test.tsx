@@ -193,7 +193,7 @@ it('clears validation errors raised by a failed submission', async () => {
 
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(
-			'Please enter a color value!'
+			'A hex value is required'
 		)
 	);
 

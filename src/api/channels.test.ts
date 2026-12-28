@@ -533,21 +533,34 @@ describe('blank channels', () => {
 		expect(findBlankChannels(null, { channels: [''] })).toBeNull();
 	});
 
-	it.each(['hex', 'named'] as const)(
-		'names the %s channel when it is blank, in the same prose as before',
-		format => {
+	it.each([
+		['hex', 'A hex value is required'],
+		['named', 'A color name is required'],
+	] as const)(
+		'declares the %s channel required without quoting it',
+		(format, expected) => {
 			const fault = findBlankChannels(format, { channels: [''] });
 
 			expect(fault?.keys).toEqual(['value']);
-			expect(fault?.message).toBe('Please enter a color value!');
+			expect(fault?.message).toBe(expected);
+			expect(fault?.message).not.toContain("'");
 		}
 	);
+
+	it('keeps the quotes wherever a blank channel has a sibling to be told from', () => {
+		expect(
+			findBlankChannels('rgb', { channels: ['255', '', '0'] })?.message
+		).toBe("'green' is required");
+		expect(
+			findBlankChannels('oklch', { channels: ['0.7', '', ''] })?.message
+		).toBe("'chroma' and 'hue' are required");
+	});
 
 	it('treats a single channel of whitespace as blank, not as a space fault', () => {
 		const fault = findBlankChannels('hex', { channels: ['   '] });
 
 		expect(fault?.keys).toEqual(['value']);
-		expect(fault?.message).toBe('Please enter a color value!');
+		expect(fault?.message).toBe('A hex value is required');
 	});
 
 	it('names a channel for every fault a blank colour can raise', () => {
@@ -564,16 +577,21 @@ describe('blank channels', () => {
 });
 
 describe('spaced channels', () => {
-	it('names the one channel a single-channel format has', () => {
-		for (const format of ['hex', 'named'] as const) {
+	it.each([
+		['hex', 'A hex value cannot contain a space'],
+		['named', 'A color name cannot contain a space'],
+	] as const)(
+		'declares the %s channel unspaceable without quoting it',
+		(format, expected) => {
 			const fault = findSpacedChannels(format, {
 				channels: ['ff 0000'],
 			});
 
 			expect(fault?.keys).toEqual(['value']);
-			expect(fault?.message).toBe('A color value cannot contain a space');
+			expect(fault?.message).toBe(expected);
+			expect(fault?.message).not.toContain("'");
 		}
-	});
+	);
 
 	it('names the spaced channel alone and lists two together', () => {
 		expect(
