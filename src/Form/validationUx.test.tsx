@@ -31,19 +31,22 @@ function renderForm() {
 	};
 }
 
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex`;
+
 const foreground = (position: number) =>
 	screen.getByRole('textbox', { name: `Color ${position}` });
 
-const background = () => screen.getByRole('textbox', { name: 'Color' });
+const background = () =>
+	screen.getByRole('textbox', { name: singleFieldName('Color') });
+
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submit = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
-
-const foregroundAlert = () =>
-	screen.getByRole('alert', { name: 'Foreground color errors' });
-
-const backgroundAlert = () =>
-	screen.getByRole('alert', { name: 'Background color errors' });
 
 async function chooseNamed(user: UserEvent) {
 	await user.click(screen.getByRole('combobox'));
@@ -92,6 +95,7 @@ function idOf(position: number) {
 it('numbers each foreground input in its accessible name', async () => {
 	const { user } = renderForm();
 
+	await chooseNamed(user);
 	await addForegrounds(user, 3);
 
 	expect(foreground(1)).toBeInTheDocument();
@@ -118,9 +122,7 @@ it('names the failing input by number on the foreground card', async () => {
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 	expect(alert).toHaveTextContent(
 		'Color 2: Invalid foregroundColor format: burgundy'
 	);
@@ -150,9 +152,7 @@ it('names every failing foreground in one submission', async () => {
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 	const lines = within(alert).getAllByRole('listitem');
 
 	expect(lines.map(line => line.textContent)).toEqual([
@@ -188,9 +188,7 @@ it('matches errors by id when they arrive out of positional order', async () => 
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent('Color 3: third entry failed');
 	expect(alert).toHaveTextContent('Color 2: second entry failed');
@@ -214,9 +212,7 @@ it('prefers id over a contradictory index', async () => {
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent('Color 2: belongs to the second input');
 	expect(foreground(2)).toBeInvalid();
@@ -239,9 +235,7 @@ it('falls back to index when no id is supplied', async () => {
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent('Color 2: positional only');
 });
@@ -264,7 +258,7 @@ it('keeps an error with its input when an earlier input is removed', async () =>
 	await user.click(submit());
 
 	await waitFor(() =>
-		expect(foregroundAlert()).toHaveTextContent(
+		expect(errorSummary()).toHaveTextContent(
 			'Color 3: the third colour failed'
 		)
 	);
@@ -273,14 +267,14 @@ it('keeps an error with its input when an earlier input is removed', async () =>
 	await user.click(screen.getByRole('button', { name: 'Remove Color 1' }));
 
 	await waitFor(() => expect(foreground(2)).toHaveValue('notacolour'));
-	expect(foregroundAlert()).toHaveTextContent(
+	expect(errorSummary()).toHaveTextContent(
 		'Color 2: the third colour failed'
 	);
 	expect(foreground(2)).toBeInvalid();
 	expect(foreground(1)).toBeValid();
 });
 
-it('shows background and foreground errors on their own cards at once', async () => {
+it('shows background and foreground errors in the one summary at once', async () => {
 	const { user } = renderForm();
 
 	await fill(user, ['red', 'burgundy']);
@@ -302,16 +296,16 @@ it('shows background and foreground errors on their own cards at once', async ()
 	await user.click(submit());
 
 	await waitFor(() =>
-		expect(backgroundAlert()).toHaveTextContent(
+		expect(errorSummary()).toHaveTextContent(
 			'Invalid backgroundColor format: chartreusey'
 		)
 	);
-	expect(foregroundAlert()).toHaveTextContent('Color 2:');
-	expect(backgroundAlert()).not.toHaveTextContent('Color 2:');
+	expect(errorSummary()).toHaveTextContent('Color 2:');
+	expect(errorSummary()).toHaveTextContent(
+		'Color: Invalid backgroundColor format: chartreusey'
+	);
 	expect(background()).toBeInvalid();
-	expect(
-		screen.queryByRole('alert', { name: 'Submission error' })
-	).not.toBeInTheDocument();
+	expect(foreground(2)).toBeInvalid();
 });
 
 it('clears a card error once its own input is edited', async () => {
@@ -330,18 +324,18 @@ it('clears a card error once its own input is edited', async () => {
 		},
 	]);
 	await user.click(submit());
-	await waitFor(() => expect(foregroundAlert()).toBeInTheDocument());
+	await waitFor(() => expect(errorSummary()).toBeInTheDocument());
 
 	await user.type(foreground(2), 'x');
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('alert', { name: 'Foreground color errors' })
+			screen.queryByRole('heading', { name: 'There is a problem' })
 		).not.toBeInTheDocument()
 	);
 });
 
-it('keeps a network failure in the form-level alert', async () => {
+it('keeps a network failure unattached to any field', async () => {
 	const { user } = renderForm();
 
 	await fill(user, ['red']);
@@ -354,20 +348,19 @@ it('keeps a network failure in the form-level alert', async () => {
 	});
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Submission error',
-	});
+	const alert = await waitFor(() => errorSummary());
 	expect(alert).toHaveTextContent('network down');
 	expect(
-		screen.queryByRole('alert', { name: 'Foreground color errors' })
+		screen.queryByRole('link', {
+			name: /network down/,
+		})
 	).not.toBeInTheDocument();
-	expect(
-		screen.queryByRole('alert', { name: 'Background color errors' })
-	).not.toBeInTheDocument();
+	expect(alert).not.toHaveTextContent('Color:');
+	expect(alert).not.toHaveTextContent('Color 1:');
 	expect(foreground(1)).toBeValid();
 });
 
-it('keeps an unattributable error in the form-level alert', async () => {
+it('keeps an unattributable error unattached to any field', async () => {
 	const { user } = renderForm();
 
 	await fill(user, ['red']);
@@ -383,13 +376,12 @@ it('keeps an unattributable error in the form-level alert', async () => {
 	]);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Submission error',
-	});
+	const alert = await waitFor(() => errorSummary());
 	expect(alert).toHaveTextContent('orphaned failure');
 	expect(
-		screen.queryByRole('alert', { name: 'Foreground color errors' })
+		screen.queryByRole('link', { name: /orphaned failure/ })
 	).not.toBeInTheDocument();
+	expect(foreground(1)).toBeValid();
 });
 
 it('sends a stable id per foreground entry', async () => {
@@ -426,6 +418,7 @@ it('renders the number visibly, leading each foreground input', async () => {
 it('announces each foreground number exactly once', async () => {
 	const { user } = renderForm();
 
+	await chooseNamed(user);
 	await addForegrounds(user, 2);
 
 	expect(foreground(1)).toHaveAccessibleName('Color 1');

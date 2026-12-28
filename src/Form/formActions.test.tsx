@@ -29,16 +29,27 @@ function renderForm() {
 	};
 }
 
-const foreground = (position: number) =>
-	screen.getByRole('textbox', { name: `Color ${position}` });
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex`;
 
-const background = () => screen.getByRole('textbox', { name: 'Color' });
+const foreground = (position: number) =>
+	screen.getByRole('textbox', {
+		name: singleFieldName(`Color ${position}`),
+	});
+
+const background = () =>
+	screen.getByRole('textbox', { name: singleFieldName('Color') });
 
 const addButton = () =>
 	screen.getByRole('button', { name: 'Add foreground color' });
 
 const clearButton = () =>
 	screen.getByRole('button', { name: 'Clear the form' });
+
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
@@ -121,7 +132,7 @@ it('appends a row numbered next in sequence', async () => {
 	expect(foreground(3)).toBeInTheDocument();
 });
 
-it('clears the colours, the format and the extra rows', async () => {
+it('clears the colours and the extra rows, returning the format to hex', async () => {
 	const { user } = renderForm();
 
 	await chooseNamed(user);
@@ -137,7 +148,7 @@ it('clears the colours, the format and the extra rows', async () => {
 	expect(
 		screen.queryByRole('textbox', { name: 'Color 2' })
 	).not.toBeInTheDocument();
-	expect(formatControl()).toHaveTextContent('Choose a color format');
+	expect(formatControl()).toHaveTextContent('Hex');
 });
 
 it('leaves exactly one foreground row after clearing', async () => {
@@ -182,7 +193,7 @@ it('clears validation errors raised by a failed submission', async () => {
 
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(
-			'Please enter a color value!'
+			'A hex value is required'
 		)
 	);
 
@@ -206,13 +217,13 @@ it('clears a submission error', async () => {
 	await user.type(foreground(1), 'red');
 	await user.click(submitButton());
 
-	await screen.findByRole('alert', { name: 'Submission error' });
+	await waitFor(() => errorSummary());
 
 	await user.click(clearButton());
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('alert', { name: 'Submission error' })
+			screen.queryByRole('heading', { name: 'There is a problem' })
 		).not.toBeInTheDocument()
 	);
 });

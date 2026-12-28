@@ -49,6 +49,11 @@ const singleFieldName = (colorName: string) => (name: string) =>
 const single = (colorName: string) =>
 	screen.getByRole('textbox', { name: singleFieldName(colorName) });
 
+const errorSummary = () =>
+	screen
+		.getByRole('heading', { name: 'There is a problem' })
+		.closest('[tabindex="-1"]') as HTMLElement;
+
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
 
@@ -168,9 +173,7 @@ it('marks all three channels when three findings arrive', async () => {
 	]);
 	await submitOklch(user);
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Background color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent('Lightness is bad');
 	expect(alert).toHaveTextContent('Chroma is bad');
@@ -208,9 +211,9 @@ it('falls back to the whole card for a key the shape does not have', async () =>
 	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
 	expect(channel('Color', 'chroma')).toBeInvalid();
 	expect(channel('Color', 'hue')).toBeInvalid();
-	expect(
-		await screen.findByRole('alert', { name: 'Background color errors' })
-	).toHaveTextContent('Saturation is bad');
+	expect(await waitFor(() => errorSummary())).toHaveTextContent(
+		'Saturation is bad'
+	);
 });
 
 it('falls back without throwing when a channel arrives for hex', async () => {
@@ -230,9 +233,9 @@ it('falls back without throwing when a channel arrives for hex', async () => {
 	await user.click(submitButton());
 
 	await waitFor(() => expect(single('Color')).toBeInvalid());
-	expect(
-		await screen.findByRole('alert', { name: 'Background color errors' })
-	).toHaveTextContent('Hex digits are out of range');
+	expect(await waitFor(() => errorSummary())).toHaveTextContent(
+		'Hex digits are out of range'
+	);
 });
 
 it('renders a named finding and marks its single field', async () => {
@@ -252,9 +255,9 @@ it('renders a named finding and marks its single field', async () => {
 	await user.click(submitButton());
 
 	await waitFor(() => expect(single('Color')).toBeInvalid());
-	expect(
-		await screen.findByRole('alert', { name: 'Background color errors' })
-	).toHaveTextContent('"burgundy" is not a CSS color name');
+	expect(await waitFor(() => errorSummary())).toHaveTextContent(
+		'"burgundy" is not a CSS color name'
+	);
 });
 
 it('renders the message verbatim rather than composing one', async () => {
@@ -271,9 +274,7 @@ it('renders the message verbatim rather than composing one', async () => {
 	]);
 	await submitOklch(user);
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Background color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent(message);
 	expect(alert).not.toHaveTextContent('percentage-not-allowed');
@@ -293,9 +294,7 @@ it('renders the message for a reason it has never heard of', async () => {
 	]);
 	await submitOklch(user);
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Background color errors',
-	});
+	const alert = await waitFor(() => errorSummary());
 
 	expect(alert).toHaveTextContent('Chroma must be a number');
 	expect(channel('Color', 'chroma')).toBeInvalid();
@@ -317,9 +316,9 @@ it('marks the whole card for a wrong-value-count finding', async () => {
 	await waitFor(() => expect(channel('Color', 'lightness')).toBeInvalid());
 	expect(channel('Color', 'chroma')).toBeInvalid();
 	expect(channel('Color', 'hue')).toBeInvalid();
-	expect(
-		await screen.findByRole('alert', { name: 'Background color errors' })
-	).toHaveTextContent('oklch() needs 3 values, got 2');
+	expect(await waitFor(() => errorSummary())).toHaveTextContent(
+		'oklch() needs 3 values, got 2'
+	);
 });
 
 it('marks a blank chroma alone and never calls onSubmit', async () => {

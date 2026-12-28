@@ -65,7 +65,9 @@ it('keeps the results panel when the form is cleared', async () => {
 	await user.click(screen.getByRole('button', { name: 'Clear the form' }));
 
 	await waitFor(() =>
-		expect(screen.getByRole('textbox', { name: 'Color' })).toHaveValue('')
+		expect(screen.getByRole('textbox', { name: 'Color hex' })).toHaveValue(
+			''
+		)
 	);
 
 	expect(

@@ -33,6 +33,18 @@ function hue(
 	};
 }
 
+function wholeColor(shortLabel: string, label: string): ChannelDefinition {
+	return {
+		key: 'value',
+		shortLabel,
+		label,
+		fullScale: null,
+		signed: false,
+		openEnded: false,
+		percentageSlot: false,
+	};
+}
+
 function valueChannel(
 	key: string,
 	shortLabel: string,
@@ -56,8 +68,8 @@ function valueChannel(
 }
 
 export const COLOR_FORMAT_SHAPES: Record<ColorFormat, ColorFormatShape> = {
-	named: { kind: 'text', channels: [] },
-	hex: { kind: 'hex', channels: [] },
+	named: { kind: 'text', channels: [wholeColor('Name', 'color name')] },
+	hex: { kind: 'hex', channels: [wholeColor('Hex', 'hex value')] },
 	rgb: {
 		kind: 'channels',
 		channels: [
@@ -171,9 +183,7 @@ export function channelCount(format: ColorFormat | null): number {
 		return 1;
 	}
 
-	const shape = COLOR_FORMAT_SHAPES[format];
-
-	return shape.kind === 'channels' ? shape.channels.length : 1;
+	return COLOR_FORMAT_SHAPES[format].channels.length;
 }
 
 export function emptyChannelValues(
@@ -284,13 +294,9 @@ export function channelIndex(
 		return -1;
 	}
 
-	const shape = COLOR_FORMAT_SHAPES[format];
-
-	if (shape.kind !== 'channels') {
-		return -1;
-	}
-
-	return shape.channels.findIndex(definition => definition.key === channel);
+	return COLOR_FORMAT_SHAPES[format].channels.findIndex(
+		definition => definition.key === channel
+	);
 }
 
 export function knownChannelKeys(
@@ -308,6 +314,8 @@ export function knownChannelKeys(
 	return keys;
 }
 
+const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
+
 export interface BlankChannelFault {
 	keys: string[];
 	message: string;
@@ -321,6 +329,72 @@ function listNames(names: readonly string[]): string {
 	return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+function spaced(raw: string) {
+	return /\s/.test(raw.trim());
+}
+
+function soleChannel(shape: ColorFormatShape): ChannelDefinition | undefined {
+	return shape.channels.length === 1 ? shape.channels[0] : undefined;
+}
+
+function spacedMessage(
+	shape: ColorFormatShape,
+	faulting: readonly ChannelDefinition[]
+): string {
+	const only = soleChannel(shape);
+
+	if (only) {
+		return `A ${only.label} cannot contain a space`;
+	}
+
+	const names = faulting.map(definition => `'${definition.label}'`);
+
+	return `${listNames(names)} cannot contain a space`;
+}
+
+function requiredMessage(
+	shape: ColorFormatShape,
+	blank: readonly ChannelDefinition[]
+): string {
+	const only = soleChannel(shape);
+
+	if (only) {
+		return `A ${only.label} is required`;
+	}
+
+	if (blank.length === shape.channels.length) {
+		return EMPTY_COLOR_MESSAGE;
+	}
+
+	const names = blank.map(definition => `'${definition.label}'`);
+
+	return `${listNames(names)} ${blank.length === 1 ? 'is' : 'are'} required`;
+}
+
+export function findSpacedChannels(
+	format: ColorFormat | null,
+	value: ColorChannelValues
+): BlankChannelFault | null {
+	if (!format) {
+		return null;
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	const faulting = shape.channels.filter((_definition, index) =>
+		spaced(value.channels[index] ?? '')
+	);
+
+	if (faulting.length === 0) {
+		return null;
+	}
+
+	return {
+		keys: faulting.map(definition => definition.key),
+		message: spacedMessage(shape, faulting),
+	};
+}
+
 export function findBlankChannels(
 	format: ColorFormat | null,
 	value: ColorChannelValues
@@ -331,22 +405,16 @@ export function findBlankChannels(
 
 	const shape = COLOR_FORMAT_SHAPES[format];
 
-	if (shape.kind !== 'channels') {
-		return null;
-	}
-
 	const blank = shape.channels.filter(
 		(_definition, index) => !(value.channels[index] ?? '').trim()
 	);
 
-	if (blank.length === 0 || blank.length === shape.channels.length) {
+	if (blank.length === 0) {
 		return null;
 	}
 
-	const names = blank.map(definition => `'${definition.label}'`);
-
 	return {
 		keys: blank.map(definition => definition.key),
-		message: `${listNames(names)} ${blank.length === 1 ? 'is' : 'are'} required`,
+		message: requiredMessage(shape, blank),
 	};
 }

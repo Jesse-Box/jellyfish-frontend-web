@@ -1,7 +1,6 @@
 import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { TriangleAlert, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
 	InputGroup,
 	InputGroupAddon,
@@ -18,6 +17,14 @@ import {
 import type { ColorFormat } from '../api/colorFormat';
 
 const HEX_MARKER = '#';
+
+function fieldWarning(faulting: boolean) {
+	return faulting ? (
+		<InputGroupAddon align="inline-end" aria-hidden="true">
+			<TriangleAlert className="text-destructive" />
+		</InputGroupAddon>
+	) : null;
+}
 
 interface ColorFieldsProps {
 	idPrefix: string;
@@ -98,13 +105,6 @@ function ColorFields({
 		</Button>
 	) : null;
 
-	const warningIcon = isInvalid ? (
-		<TriangleAlert
-			aria-hidden
-			className="size-5 shrink-0 text-destructive"
-		/>
-	) : null;
-
 	const heading =
 		marker === undefined ? (
 			<h3 id={headingId} className="sr-only">
@@ -144,23 +144,25 @@ function ColorFields({
 							aria-invalid={isInvalid}
 							aria-describedby={describedBy}
 						/>
+						{fieldWarning(isInvalid)}
 					</InputGroup>
 				) : (
-					<Input
-						id={singleId}
-						aria-label={colorName}
-						onKeyDown={handleColumnKeys}
-						value={single}
-						onChange={event => setChannel(0, event.target.value)}
-						onPaste={handlePaste}
-						placeholder={
-							format ? undefined : 'Choose a color format first'
-						}
-						aria-invalid={isInvalid}
-						aria-describedby={describedBy}
-					/>
+					<InputGroup>
+						<InputGroupInput
+							id={singleId}
+							aria-label={colorName}
+							onKeyDown={handleColumnKeys}
+							value={single}
+							onChange={event =>
+								setChannel(0, event.target.value)
+							}
+							onPaste={handlePaste}
+							aria-invalid={isInvalid}
+							aria-describedby={describedBy}
+						/>
+						{fieldWarning(isInvalid)}
+					</InputGroup>
 				)}
-				{warningIcon}
 				{removeButton}
 			</div>
 		) : (
@@ -201,12 +203,12 @@ function ColorFields({
 												: undefined
 										}
 									/>
+									{fieldWarning(channelInvalid)}
 								</InputGroup>
 							</div>
 						);
 					})}
 				</div>
-				{warningIcon}
 				{removeButton}
 			</div>
 		);

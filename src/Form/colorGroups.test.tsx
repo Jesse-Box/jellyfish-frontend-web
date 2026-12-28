@@ -485,7 +485,7 @@ it('roves one tabindex over the headings and adds no grid roles', async () => {
 	expect(screen.queryByRole('gridcell')).not.toBeInTheDocument();
 });
 
-it('names the foreground alert entry by the shortened colour name', async () => {
+it('names the summary entry by the shortened colour name', async () => {
 	const { user } = renderForm();
 	const errors: ColorError[] = [
 		{
@@ -511,14 +511,14 @@ it('names the foreground alert entry by the shortened colour name', async () => 
 	);
 	await user.click(submit());
 
-	const alert = await screen.findByRole('alert', {
-		name: 'Foreground color errors',
+	const entry = await screen.findByRole('link', {
+		name: 'Color 2: Invalid foregroundColor format: burgundy',
 	});
 
-	expect(alert).toHaveTextContent(
-		'Color 2: Invalid foregroundColor format: burgundy'
-	);
-	expect(alert).not.toHaveTextContent('Color 1:');
+	expect(entry).toBeInTheDocument();
+	expect(
+		screen.queryByRole('link', { name: /^Color 1:/ })
+	).not.toBeInTheDocument();
 	expect(colorSection('Color 2')).toBeInTheDocument();
 });
 
@@ -574,13 +574,12 @@ it.each(CHANNEL_FORMATS)(
 	}
 );
 
-it('keeps the no-format instruction and drops every value-shape hint', async () => {
+it('drops every value-shape hint, and the no-format instruction with them', async () => {
 	const { user } = renderForm();
 
-	for (const name of ['Color', 'Color 1']) {
-		expect(screen.getByRole('textbox', { name })).toHaveAttribute(
-			'placeholder',
-			'Choose a color format first'
+	for (const name of ['Color hex', 'Color 1 hex']) {
+		expect(screen.getByRole('textbox', { name })).not.toHaveAttribute(
+			'placeholder'
 		);
 	}
 
