@@ -574,13 +574,12 @@ it.each(CHANNEL_FORMATS)(
 	}
 );
 
-it('keeps the no-format instruction and drops every value-shape hint', async () => {
+it('drops every value-shape hint, and the no-format instruction with them', async () => {
 	const { user } = renderForm();
 
-	for (const name of ['Color', 'Color 1']) {
-		expect(screen.getByRole('textbox', { name })).toHaveAttribute(
-			'placeholder',
-			'Choose a color format first'
+	for (const name of ['Color hex', 'Color 1 hex']) {
+		expect(screen.getByRole('textbox', { name })).not.toHaveAttribute(
+			'placeholder'
 		);
 	}
 

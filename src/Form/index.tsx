@@ -19,25 +19,20 @@ import ErrorSummary from './ErrorSummary';
 import type { ErrorSummaryProblem } from './ErrorSummary';
 import { errorMessage } from '../errorMessage';
 import { COLOR_FORMAT_SHAPES } from '../api/channels';
-import {
-	COLOR_FORMAT_EXAMPLES,
-	COLOR_FORMAT_LABELS,
-	matchesColorFormat,
-	type ColorFormat,
-} from '../api/colorFormat';
+import type { ColorFormat } from '../api/colorFormat';
 import { useColorFormats } from '../api/useColorFormats';
 import {
 	assembleColor,
 	emptyChannelValues,
 	findBlankChannels,
+	findSpacedChannels,
 	knownChannelKeys,
+	type BlankChannelFault,
 	type ColorChannelValues,
 } from '../api/channels';
 import type { ColorError } from '../api/types';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
-
-const MISSING_FORMAT_MESSAGE = 'Please choose a color format!';
 
 export interface ForegroundColorEntry {
 	id: string;
@@ -111,28 +106,59 @@ function foregroundLabel(position: number) {
 	return `Color ${position}`;
 }
 
-function validateColor(value: string, format: ColorFormat | null) {
-	const trimmed = value.trim();
+function clearsFinding(error: ColorError, editedChannels: readonly string[]) {
+	return (
+		editedChannels.length === 0 ||
+		error.channel === undefined ||
+		editedChannels.includes(error.channel)
+	);
+}
 
-	if (!trimmed) {
-		return EMPTY_COLOR_MESSAGE;
+function changedChannelKeys(
+	format: ColorFormat | null,
+	before: ColorChannelValues,
+	after: ColorChannelValues
+): string[] {
+	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
+
+	if (!shape || shape.kind !== 'channels') {
+		return [];
 	}
 
-	if (format && !matchesColorFormat(trimmed, format)) {
-		return `Please enter a ${COLOR_FORMAT_LABELS[format]} value, for example ${COLOR_FORMAT_EXAMPLES[format]}`;
+	return shape.channels
+		.filter(
+			(_definition, index) =>
+				(before.channels[index] ?? '') !== (after.channels[index] ?? '')
+		)
+		.map(definition => definition.key);
+}
+
+function colorFault(
+	format: ColorFormat | null,
+	value: ColorChannelValues
+): BlankChannelFault | null {
+	const blank = findBlankChannels(format, value);
+
+	if (blank) {
+		return blank;
 	}
 
-	return undefined;
+	const spaced = findSpacedChannels(format, value);
+
+	if (spaced) {
+		return spaced;
+	}
+
+	return assembleColor(format, value).trim()
+		? null
+		: { keys: [], message: EMPTY_COLOR_MESSAGE };
 }
 
 function colorFieldError(
 	value: ColorChannelValues,
 	format: ColorFormat | null
 ) {
-	return (
-		findBlankChannels(format, value)?.message ??
-		validateColor(assembleColor(format, value), format)
-	);
+	return colorFault(format, value)?.message;
 }
 
 function firstErrorMessage(errors: readonly unknown[]) {
@@ -275,7 +301,7 @@ function Form({ onSubmit }: FormProps) {
 	};
 
 	const [defaultValues] = useState<ColorFormState>(() => ({
-		colorFormat: null,
+		colorFormat: 'hex',
 		backgroundColor: emptyChannelValues(null),
 		foregroundColors: [createEntry(null)],
 	}));
@@ -336,27 +362,24 @@ function Form({ onSubmit }: FormProps) {
 	const clearForm = () => {
 		setSubmissionError(null);
 		setBackendErrors([]);
+		setSubmitAttempted(false);
 		form.reset({
-			colorFormat: null,
+			colorFormat: 'hex',
 			backgroundColor: emptyChannelValues(null),
 			foregroundColors: [createEntry(null)],
 		});
 	};
 
 	const faultingChannels = (
-		clientError: string | undefined,
 		value: ColorChannelValues,
 		reported: readonly (string | undefined)[]
 	) => {
-		const blank = clientError
-			? (findBlankChannels(form.state.values.colorFormat, value)?.keys ??
-				[])
+		const format = form.state.values.colorFormat;
+		const client = submitAttempted
+			? (colorFault(format, value)?.keys ?? [])
 			: [];
 
-		return [
-			...blank,
-			...knownChannelKeys(form.state.values.colorFormat, reported),
-		];
+		return [...client, ...knownChannelKeys(format, reported)];
 	};
 
 	const clearFieldErrors = (field: DeepKeys<ColorFormState>) => {
@@ -381,6 +404,7 @@ function Form({ onSubmit }: FormProps) {
 
 		setSubmissionError(null);
 		setBackendErrors([]);
+		setSubmitAttempted(false);
 		clearFieldErrors('colorFormat');
 		clearFieldErrors('backgroundColor');
 
@@ -389,13 +413,22 @@ function Form({ onSubmit }: FormProps) {
 		}
 	};
 
-	const clearBackgroundBackendErrors = () => {
+	const clearBackgroundBackendErrors = (
+		editedChannels: readonly string[]
+	) => {
 		setBackendErrors(current =>
-			current.filter(error => error.field !== 'backgroundColor')
+			current.filter(
+				error =>
+					error.field !== 'backgroundColor' ||
+					!clearsFinding(error, editedChannels)
+			)
 		);
 	};
 
-	const clearForegroundBackendErrors = (entryId: string) => {
+	const clearForegroundBackendErrors = (
+		entryId: string,
+		editedChannels: readonly string[]
+	) => {
 		setBackendErrors(current =>
 			current.filter(error => {
 				if (error.field !== 'foregroundColor') {
@@ -407,7 +440,11 @@ function Form({ onSubmit }: FormProps) {
 					form.state.values.foregroundColors
 				);
 
-				return targets[0]?.entryId !== entryId;
+				if (targets[0]?.entryId !== entryId) {
+					return true;
+				}
+
+				return !clearsFinding(error, editedChannels);
 			})
 		);
 	};
@@ -416,6 +453,11 @@ function Form({ onSubmit }: FormProps) {
 		error => error.field === 'backgroundColor'
 	);
 
+	const submissionAttempts = useStore(
+		form.store,
+		state => state.submissionAttempts
+	);
+	const [submitAttempted, setSubmitAttempted] = useState(false);
 	const fieldMeta = useStore(form.store, state => state.fieldMeta);
 	const formValues = useStore(form.store, state => state.values);
 
@@ -424,14 +466,17 @@ function Form({ onSubmit }: FormProps) {
 		formValues.foregroundColors
 	).targets;
 
+	const clientMessage = (value: ColorChannelValues) =>
+		submitAttempted
+			? colorFault(formValues.colorFormat, value)?.message
+			: undefined;
+
 	const backgroundMessage =
-		firstErrorMessage(fieldMeta.backgroundColor?.errors ?? []) ??
+		clientMessage(formValues.backgroundColor) ??
 		backgroundBackendErrors[0]?.message;
 
 	const foregroundMessage = (index: number, entryId: string) =>
-		firstErrorMessage(
-			fieldMeta[`foregroundColors[${index}]`]?.errors ?? []
-		) ??
+		clientMessage(formValues.foregroundColors[index] ?? { channels: [] }) ??
 		foregroundTargets.find(target => target.entryId === entryId)?.message;
 
 	const colorProblems = (
@@ -449,7 +494,7 @@ function Form({ onSubmit }: FormProps) {
 				{
 					id: idPrefix,
 					message: `${colorName}: ${clientError}`,
-					fieldId: linkTo(faultingChannels(clientError, value, [])),
+					fieldId: linkTo(faultingChannels(value, [])),
 				},
 			];
 		}
@@ -482,7 +527,7 @@ function Form({ onSubmit }: FormProps) {
 			'backgroundInput',
 			'Color',
 			formValues.backgroundColor,
-			firstErrorMessage(fieldMeta.backgroundColor?.errors ?? []),
+			clientMessage(formValues.backgroundColor),
 			backgroundBackendErrors
 		)
 	);
@@ -493,9 +538,7 @@ function Form({ onSubmit }: FormProps) {
 				`foregroundInput-${entry.id}`,
 				foregroundLabel(index + 1),
 				entry,
-				firstErrorMessage(
-					fieldMeta[`foregroundColors[${index}]`]?.errors ?? []
-				),
+				clientMessage(entry),
 				foregroundTargets.filter(target => target.entryId === entry.id)
 			)
 		);
@@ -507,10 +550,6 @@ function Form({ onSubmit }: FormProps) {
 
 	const problemCount = problems.length;
 	const announcedAttempt = useRef(0);
-	const submissionAttempts = useStore(
-		form.store,
-		state => state.submissionAttempts
-	);
 
 	useEffect(() => {
 		if (problemCount === 0) {
@@ -544,6 +583,7 @@ function Form({ onSubmit }: FormProps) {
 			onSubmit={event => {
 				event.preventDefault();
 				setSubmissionError(null);
+				setSubmitAttempted(true);
 				void form.handleSubmit();
 			}}
 		>
@@ -556,13 +596,7 @@ function Form({ onSubmit }: FormProps) {
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="flex flex-col gap-2">
-					<form.Field
-						name="colorFormat"
-						validators={{
-							onSubmit: ({ value }) =>
-								value ? undefined : MISSING_FORMAT_MESSAGE,
-						}}
-					>
+					<form.Field name="colorFormat">
 						{field => {
 							const error = firstErrorMessage(
 								field.state.meta.errors
@@ -648,11 +682,6 @@ function Form({ onSubmit }: FormProps) {
 										}}
 									>
 										{field => {
-											const clientError =
-												firstErrorMessage(
-													field.state.meta.errors
-												);
-
 											return (
 												<ColorFields
 													idPrefix="backgroundInput"
@@ -660,10 +689,17 @@ function Form({ onSubmit }: FormProps) {
 													format={colorFormat}
 													value={field.state.value}
 													onValueChange={next => {
+														clearBackgroundBackendErrors(
+															changedChannelKeys(
+																colorFormat,
+																field.state
+																	.value,
+																next
+															)
+														);
 														field.handleChange(
 															next
 														);
-														clearBackgroundBackendErrors();
 													}}
 													error={backgroundMessage}
 													invalid={
@@ -671,7 +707,6 @@ function Form({ onSubmit }: FormProps) {
 														0
 													}
 													invalidChannels={faultingChannels(
-														clientError,
 														field.state.value,
 														backgroundBackendErrors.map(
 															entry =>
@@ -748,14 +783,6 @@ function Form({ onSubmit }: FormProps) {
 																}}
 															>
 																{field => {
-																	const clientError =
-																		firstErrorMessage(
-																			field
-																				.state
-																				.meta
-																				.errors
-																		);
-
 																	return (
 																		<ColorFields
 																			idPrefix={`foregroundInput-${entry.id}`}
@@ -776,14 +803,21 @@ function Form({ onSubmit }: FormProps) {
 																					.value
 																			}
 																			onValueChange={next => {
+																				clearForegroundBackendErrors(
+																					entry.id,
+																					changedChannelKeys(
+																						colorFormat,
+																						field
+																							.state
+																							.value,
+																						next
+																					)
+																				);
 																				field.handleChange(
 																					{
 																						id: entry.id,
 																						...next,
 																					}
-																				);
-																				clearForegroundBackendErrors(
-																					entry.id
 																				);
 																			}}
 																			error={foregroundMessage(
@@ -794,7 +828,6 @@ function Form({ onSubmit }: FormProps) {
 																				entry.id
 																			)}
 																			invalidChannels={faultingChannels(
-																				clientError,
 																				field
 																					.state
 																					.value,

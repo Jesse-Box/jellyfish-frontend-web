@@ -31,10 +31,14 @@ function renderForm() {
 	};
 }
 
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex`;
+
 const foreground = (position: number) =>
 	screen.getByRole('textbox', { name: `Color ${position}` });
 
-const background = () => screen.getByRole('textbox', { name: 'Color' });
+const background = () =>
+	screen.getByRole('textbox', { name: singleFieldName('Color') });
 
 const errorSummary = () =>
 	screen
@@ -91,6 +95,7 @@ function idOf(position: number) {
 it('numbers each foreground input in its accessible name', async () => {
 	const { user } = renderForm();
 
+	await chooseNamed(user);
 	await addForegrounds(user, 3);
 
 	expect(foreground(1)).toBeInTheDocument();
@@ -413,6 +418,7 @@ it('renders the number visibly, leading each foreground input', async () => {
 it('announces each foreground number exactly once', async () => {
 	const { user } = renderForm();
 
+	await chooseNamed(user);
 	await addForegrounds(user, 2);
 
 	expect(foreground(1)).toHaveAccessibleName('Color 1');

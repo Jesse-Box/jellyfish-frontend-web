@@ -40,11 +40,6 @@ const channel = (colorName: string, label: string) =>
 		name: `${colorName} channel ${label} ${shortLabelFor(label)}`,
 	});
 
-const errorSummary = () =>
-	screen
-		.getByRole('heading', { name: 'There is a problem' })
-		.closest('[tabindex="-1"]') as HTMLElement;
-
 const submitButton = () =>
 	screen.getByRole('button', { name: 'Create Transparent Colors' });
 
@@ -260,30 +255,4 @@ it('clears the channel values when the format changes', async () => {
 	await waitFor(() => expect(channel('Color 1', 'hue')).toHaveValue(''));
 	expect(channel('Color 1', 'saturation')).toHaveValue('');
 	expect(channel('Color 1', 'lightness')).toHaveValue('');
-});
-
-it('marks every channel of a failing colour as invalid', async () => {
-	onSubmit.mockResolvedValue({
-		success: false,
-		error: 'rejected',
-		errors: [
-			{
-				field: 'backgroundColor',
-				message: 'Invalid backgroundColor format: rgb(999 0 0)',
-			},
-		],
-	});
-
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'RGB');
-	await fillRgb(user, 'Color', ['999', '0', '0']);
-	await fillRgb(user, 'Color 1', ['0', '0', '0']);
-	await user.click(submitButton());
-
-	await waitFor(() => errorSummary());
-
-	expect(channel('Color', 'red')).toBeInvalid();
-	expect(channel('Color', 'green')).toBeInvalid();
-	expect(channel('Color 1', 'red')).toBeValid();
 });

@@ -29,10 +29,16 @@ function renderForm() {
 	};
 }
 
-const foreground = (position: number) =>
-	screen.getByRole('textbox', { name: `Color ${position}` });
+const singleFieldName = (colorName: string) => (name: string) =>
+	name === colorName || name === `${colorName} hex`;
 
-const background = () => screen.getByRole('textbox', { name: 'Color' });
+const foreground = (position: number) =>
+	screen.getByRole('textbox', {
+		name: singleFieldName(`Color ${position}`),
+	});
+
+const background = () =>
+	screen.getByRole('textbox', { name: singleFieldName('Color') });
 
 const addButton = () =>
 	screen.getByRole('button', { name: 'Add foreground color' });
@@ -126,7 +132,7 @@ it('appends a row numbered next in sequence', async () => {
 	expect(foreground(3)).toBeInTheDocument();
 });
 
-it('clears the colours, the format and the extra rows', async () => {
+it('clears the colours and the extra rows, returning the format to hex', async () => {
 	const { user } = renderForm();
 
 	await chooseNamed(user);
@@ -142,7 +148,7 @@ it('clears the colours, the format and the extra rows', async () => {
 	expect(
 		screen.queryByRole('textbox', { name: 'Color 2' })
 	).not.toBeInTheDocument();
-	expect(formatControl()).toHaveTextContent('Choose a color format');
+	expect(formatControl()).toHaveTextContent('Hex');
 });
 
 it('leaves exactly one foreground row after clearing', async () => {

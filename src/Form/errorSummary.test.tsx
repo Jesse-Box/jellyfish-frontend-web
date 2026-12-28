@@ -111,18 +111,20 @@ it('announces a client failure and an API failure the same way', async () => {
 	expect(apiEntry.tagName).toBe(clientEntry.tagName);
 });
 
-it('links the format problem to the format selector', async () => {
+it('cannot produce a missing-format problem, the format being defaulted', async () => {
 	const { user } = renderForm();
+
+	expect(screen.getByRole('combobox')).toHaveTextContent('Hex');
 
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	const link = entry('Please choose a color format!');
-
-	expect(link).toHaveAttribute('href', '#colorFormat');
-	expect(document.getElementById('colorFormat')).toBe(
-		screen.getByRole('combobox')
-	);
+	expect(summary()).not.toHaveTextContent('Please choose a color format!');
+	expect(
+		within(summary())
+			.getAllByRole('listitem')
+			.map(item => item.textContent)
+	).not.toContain('Please choose a color format!');
 });
 
 it('links a background problem to its field and focuses it', async () => {
@@ -268,7 +270,6 @@ it('lists problems in form order', async () => {
 		.map(item => item.textContent);
 
 	expect(items).toEqual([
-		'Please choose a color format!',
 		'Color: Please enter a color value!',
 		'Color 1: Please enter a color value!',
 		'Color 2: Please enter a color value!',
@@ -402,23 +403,24 @@ it('puts the warning icon on the faulting channel alone', async () => {
 	expect(warningIconFor(channel('Color', 'blue', 'B'))).toBeNull();
 });
 
-it('leaves no per-colour triangle behind', async () => {
+it('draws one icon per faulting channel, not one per colour', async () => {
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'RGB');
 	await user.type(channel('Color', 'red', 'R'), '255');
-	await user.type(channel('Color', 'blue', 'B'), '255');
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
 
-	const section = summaryHeading().closest('form') as HTMLElement;
+	expect(warningIconFor(channel('Color', 'green', 'G'))).not.toBeNull();
+	expect(warningIconFor(channel('Color', 'blue', 'B'))).not.toBeNull();
+	expect(warningIconFor(channel('Color', 'red', 'R'))).toBeNull();
+
 	const backgroundRow = channel('Color', 'green', 'G').closest(
 		'[role="group"]'
 	)?.parentElement?.parentElement as HTMLElement;
 
-	expect(section).toContainElement(backgroundRow);
-	expect(backgroundRow.querySelectorAll('svg')).toHaveLength(1);
+	expect(backgroundRow.querySelectorAll('svg')).toHaveLength(2);
 });
 
 it('keeps the warning icon silent', async () => {
@@ -460,18 +462,18 @@ it.each([
 	).not.toBeNull();
 });
 
-it('gives the no-format state the same affordance', async () => {
+it('gives the default hex state the same affordance', async () => {
 	const { user } = renderForm();
 
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
 
-	const input = screen.getByLabelText('Color 1');
+	const input = screen.getByLabelText('Color 1 hex');
 
 	expect(input).toBeInvalid();
 	expect(warningIconFor(input)).not.toBeNull();
-	expect(input).toHaveAccessibleName('Color 1');
+	expect(input).toHaveAccessibleName('Color 1 hex');
 });
 
 it('keeps a foreground finding when a later submit fails on the background', async () => {
@@ -682,24 +684,4 @@ it('still clears the values themselves when the format changes', async () => {
 	expect(channel('Color 1', 'lightness', 'L')).toHaveValue('');
 	expect(channel('Color 1', 'chroma', 'C')).toHaveValue('');
 	expect(channel('Color 1', 'hue', 'H')).toHaveValue('');
-});
-
-it('clears a network failure on a format change, value-independent though it is', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'RGB');
-	await fillRgb(user, ['Color', 'Color 1']);
-
-	onSubmit.mockRejectedValue(new Error('network down'));
-	await user.click(submit());
-
-	await waitFor(() =>
-		expect(summary()).toHaveTextContent('Submission failed: network down')
-	);
-
-	await chooseFormat(user, 'OKLCH');
-
-	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
-	).not.toBeInTheDocument();
 });

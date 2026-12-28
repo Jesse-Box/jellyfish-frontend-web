@@ -157,11 +157,6 @@ function ColorFields({
 								setChannel(0, event.target.value)
 							}
 							onPaste={handlePaste}
-							placeholder={
-								format
-									? undefined
-									: 'Choose a color format first'
-							}
 							aria-invalid={isInvalid}
 							aria-describedby={describedBy}
 						/>

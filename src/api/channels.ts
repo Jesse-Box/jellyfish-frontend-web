@@ -321,6 +321,42 @@ function listNames(names: readonly string[]): string {
 	return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
+function spaced(raw: string) {
+	return /\s/.test(raw.trim());
+}
+
+export function findSpacedChannels(
+	format: ColorFormat | null,
+	value: ColorChannelValues
+): BlankChannelFault | null {
+	if (!format) {
+		return null;
+	}
+
+	const shape = COLOR_FORMAT_SHAPES[format];
+
+	if (shape.kind !== 'channels') {
+		return spaced(value.channels[0] ?? '')
+			? { keys: [], message: 'A color value cannot contain a space' }
+			: null;
+	}
+
+	const faulting = shape.channels.filter((_definition, index) =>
+		spaced(value.channels[index] ?? '')
+	);
+
+	if (faulting.length === 0) {
+		return null;
+	}
+
+	const names = faulting.map(definition => `'${definition.label}'`);
+
+	return {
+		keys: faulting.map(definition => definition.key),
+		message: `${listNames(names)} cannot contain a space`,
+	};
+}
+
 export function findBlankChannels(
 	format: ColorFormat | null,
 	value: ColorChannelValues

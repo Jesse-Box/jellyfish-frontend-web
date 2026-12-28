@@ -8,8 +8,6 @@ import { COLOR_FORMAT_SHAPES } from '../api/channels';
 
 const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
 
-const MISSING_FORMAT_MESSAGE = 'Please choose a color format!';
-
 const onSubmit = vi.fn<(values: unknown) => Promise<SubmitResult>>();
 
 beforeEach(() => {
@@ -100,19 +98,21 @@ it('offers exactly the nine formats and never rgba', async () => {
 	).not.toBeInTheDocument();
 });
 
-it('requires a format before a successful submit', async () => {
+it('defaults the format to hex, so none need be chosen', async () => {
 	const { user } = renderForm();
 
-	await user.type(background(), '#ff0000');
-	await user.type(foreground(1), '#00ff00');
+	expect(formatControl()).toHaveTextContent('Hex');
+
+	await user.type(background(), 'ff0000');
+	await user.type(foreground(1), '00ff00');
 	await user.click(submitButton());
 
-	await waitFor(() =>
-		expect(formatControl()).toHaveAccessibleDescription(
-			MISSING_FORMAT_MESSAGE
-		)
-	);
-	expect(onSubmit).not.toHaveBeenCalled();
+	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+	expect(onSubmit).toHaveBeenCalledWith({
+		colorFormat: 'hex',
+		backgroundColor: '#ff0000',
+		foregroundColors: [{ id: expect.any(String), value: '#00ff00' }],
+	});
 });
 
 it('blocks an empty submission on every field', async () => {
@@ -167,69 +167,6 @@ it('accepts a pasted rgba value under rgb, dropping its alpha', async () => {
 	expect(channel('Color', 'red')).toBeValid();
 });
 
-it('rejects a named value declared as hex, naming the declared format', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'Hex');
-	await user.type(background(), 'red');
-	await user.click(submitButton());
-
-	await waitFor(() =>
-		expect(background()).toHaveAccessibleDescription(
-			'Please enter a Hex value, for example #ff0000'
-		)
-	);
-	expect(onSubmit).not.toHaveBeenCalled();
-});
-
-it('rejects an rgb value declared as hex, naming the declared format', async () => {
-	const { user } = renderForm();
-
-	await chooseFormat(user, 'Hex');
-	await user.type(background(), 'rgb(255,0,0)');
-	await user.type(foreground(1), '#000000');
-	await user.click(submitButton());
-
-	await waitFor(() =>
-		expect(background()).toHaveAccessibleDescription(
-			'Please enter a Hex value, for example #ff0000'
-		)
-	);
-	expect(onSubmit).not.toHaveBeenCalled();
-});
-
-it('accepts red under named and rejects it under hex', async () => {
-	const { user, unmount } = renderForm();
-
-	await chooseFormat(user, 'Named');
-	await user.type(background(), 'red');
-	await user.type(foreground(1), 'blue');
-	await user.click(submitButton());
-
-	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-	expect(onSubmit).toHaveBeenCalledWith({
-		colorFormat: 'named',
-		backgroundColor: 'red',
-		foregroundColors: [{ id: expect.any(String), value: 'blue' }],
-	});
-
-	unmount();
-	onSubmit.mockClear();
-
-	const second = renderForm();
-	await chooseFormat(second.user, 'Hex');
-	await second.user.type(background(), 'red');
-	await second.user.type(foreground(1), '#000000');
-	await second.user.click(submitButton());
-
-	await waitFor(() =>
-		expect(background()).toHaveAccessibleDescription(
-			'Please enter a Hex value, for example #ff0000'
-		)
-	);
-	expect(onSubmit).not.toHaveBeenCalled();
-});
-
 it.each(['#abc', '#abcd', '#aabbcc', '#aabbccdd'])(
 	'accepts %s under hex',
 	async value => {
@@ -249,19 +186,37 @@ it('clears the entered colors and their errors when the format changes', async (
 	const { user } = renderForm();
 
 	await chooseFormat(user, 'Hex');
-	await user.type(background(), 'red');
+	await user.type(background(), 'Hello World');
 	await user.click(submitButton());
 
 	await waitFor(() =>
 		expect(background()).toHaveAccessibleDescription(
-			'Please enter a Hex value, for example #ff0000'
+			'A color value cannot contain a space'
 		)
 	);
+	expect(background()).toHaveValue('Hello World');
 
 	await chooseFormat(user, 'Named');
 
 	await waitFor(() => expect(background()).toHaveValue(''));
 	expect(background()).toHaveAccessibleDescription('');
+	expect(background()).toBeValid();
+});
+
+it('sends a bogus value to the API rather than rejecting it locally', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'Named');
+	await user.type(background(), 'burgundyish');
+	await user.type(foreground(1), 'not-a-colour');
+	await user.click(submitButton());
+
+	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+	expect(onSubmit).toHaveBeenCalledWith({
+		colorFormat: 'named',
+		backgroundColor: 'burgundyish',
+		foregroundColors: [{ id: expect.any(String), value: 'not-a-colour' }],
+	});
 	expect(background()).toBeValid();
 });
 
