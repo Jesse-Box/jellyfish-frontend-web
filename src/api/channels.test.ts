@@ -8,6 +8,7 @@ import {
 	channelPlaceholder,
 	emptyChannelValues,
 	findBlankChannels,
+	findSpacedChannels,
 	isHueChannel,
 	knownChannelKeys,
 	parseColorPaste,
@@ -86,11 +87,28 @@ describe('the shape table', () => {
 		expect(percentage).toEqual(['hsl.s', 'hsl.l', 'hwb.w', 'hwb.b']);
 	});
 
-	it('keeps named and hex free of channels', () => {
-		expect(COLOR_FORMAT_SHAPES.named.channels).toHaveLength(0);
-		expect(COLOR_FORMAT_SHAPES.hex.channels).toHaveLength(0);
+	it('gives named and hex one channel apiece, keyed to the whole value', () => {
+		expect(
+			COLOR_FORMAT_SHAPES.named.channels.map(definition => definition.key)
+		).toEqual(['value']);
+		expect(
+			COLOR_FORMAT_SHAPES.hex.channels.map(definition => definition.key)
+		).toEqual(['value']);
 		expect(channelCount('named')).toBe(1);
 		expect(channelCount('hex')).toBe(1);
+	});
+
+	it('keeps named and hex on their own input kinds, one channel or not', () => {
+		expect(COLOR_FORMAT_SHAPES.named.kind).toBe('text');
+		expect(COLOR_FORMAT_SHAPES.hex.kind).toBe('hex');
+	});
+
+	it('leaves no format without a channel to name', () => {
+		for (const format of COLOR_FORMATS) {
+			expect(COLOR_FORMAT_SHAPES[format].channels.length).toBeGreaterThan(
+				0
+			);
+		}
 	});
 
 	it('starts every format blank and assembling to nothing', () => {
@@ -416,7 +434,12 @@ describe('resolving a finding to a channel', () => {
 		expect(channelIndex('rgb', 'nonsense')).toBe(-1);
 	});
 
-	it('returns -1 for formats that have no channels at all', () => {
+	it('resolves the single-channel formats to their one field', () => {
+		expect(channelIndex('hex', 'value')).toBe(0);
+		expect(channelIndex('named', 'value')).toBe(0);
+	});
+
+	it('returns -1 for a key a single-channel format does not have', () => {
 		expect(channelIndex('hex', 'l')).toBe(-1);
 		expect(channelIndex('named', 'l')).toBe(-1);
 		expect(channelIndex(null, 'l')).toBe(-1);
@@ -485,10 +508,11 @@ describe('blank channels', () => {
 		expect(fault?.message).not.toContain('A axis');
 	});
 
-	it('reports nothing when every channel is blank', () => {
-		expect(
-			findBlankChannels('oklch', emptyChannelValues('oklch'))
-		).toBeNull();
+	it('names every channel when the whole colour is blank', () => {
+		const fault = findBlankChannels('oklch', emptyChannelValues('oklch'));
+
+		expect(fault?.keys).toEqual(['l', 'c', 'h']);
+		expect(fault?.message).toBe('Please enter a color value!');
 	});
 
 	it('reports nothing when every channel is filled', () => {
@@ -503,9 +527,71 @@ describe('blank channels', () => {
 		).toEqual(['c']);
 	});
 
-	it('reports nothing for formats without channels', () => {
+	it('reports nothing for a single-channel format that is filled', () => {
 		expect(findBlankChannels('hex', { channels: ['ff0000'] })).toBeNull();
 		expect(findBlankChannels('named', { channels: ['red'] })).toBeNull();
 		expect(findBlankChannels(null, { channels: [''] })).toBeNull();
+	});
+
+	it.each(['hex', 'named'] as const)(
+		'names the %s channel when it is blank, in the same prose as before',
+		format => {
+			const fault = findBlankChannels(format, { channels: [''] });
+
+			expect(fault?.keys).toEqual(['value']);
+			expect(fault?.message).toBe('Please enter a color value!');
+		}
+	);
+
+	it('treats a single channel of whitespace as blank, not as a space fault', () => {
+		const fault = findBlankChannels('hex', { channels: ['   '] });
+
+		expect(fault?.keys).toEqual(['value']);
+		expect(fault?.message).toBe('Please enter a color value!');
+	});
+
+	it('names a channel for every fault a blank colour can raise', () => {
+		for (const format of COLOR_FORMATS) {
+			const fault = findBlankChannels(format, emptyChannelValues(format));
+
+			expect(fault?.keys).toEqual(
+				COLOR_FORMAT_SHAPES[format].channels.map(
+					definition => definition.key
+				)
+			);
+		}
+	});
+});
+
+describe('spaced channels', () => {
+	it('names the one channel a single-channel format has', () => {
+		for (const format of ['hex', 'named'] as const) {
+			const fault = findSpacedChannels(format, {
+				channels: ['ff 0000'],
+			});
+
+			expect(fault?.keys).toEqual(['value']);
+			expect(fault?.message).toBe('A color value cannot contain a space');
+		}
+	});
+
+	it('names the spaced channel alone and lists two together', () => {
+		expect(
+			findSpacedChannels('rgb', { channels: ['255', '0 0', '0'] })
+		).toEqual({ keys: ['g'], message: "'green' cannot contain a space" });
+		expect(
+			findSpacedChannels('rgb', { channels: ['2 55', '0', '0 0'] })
+		).toEqual({
+			keys: ['r', 'b'],
+			message: "'red' and 'blue' cannot contain a space",
+		});
+	});
+
+	it('reports nothing when no channel carries an inner space', () => {
+		expect(
+			findSpacedChannels('rgb', { channels: [' 255 ', '0', '0'] })
+		).toBeNull();
+		expect(findSpacedChannels('hex', { channels: ['ff0000'] })).toBeNull();
+		expect(findSpacedChannels(null, { channels: ['a b'] })).toBeNull();
 	});
 });

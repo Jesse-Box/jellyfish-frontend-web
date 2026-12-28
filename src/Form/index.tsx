@@ -32,8 +32,6 @@ import {
 } from '../api/channels';
 import type { ColorError } from '../api/types';
 
-const EMPTY_COLOR_MESSAGE = 'Please enter a color value!';
-
 export interface ForegroundColorEntry {
 	id: string;
 	value: string;
@@ -84,16 +82,11 @@ function faultingChannelId(
 	format: ColorFormat | null,
 	invalidChannels: readonly string[]
 ) {
-	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
-
-	if (!shape || shape.kind !== 'channels') {
-		return `${idPrefix}-value`;
-	}
-
-	const faulting = shape.channels.filter(definition =>
+	const channels = format ? COLOR_FORMAT_SHAPES[format].channels : [];
+	const faulting = channels.filter(definition =>
 		invalidChannels.includes(definition.key)
 	);
-	const target = faulting[0] ?? shape.channels[0];
+	const target = faulting[0] ?? channels[0];
 
 	return target ? `${idPrefix}-${target.key}` : `${idPrefix}-value`;
 }
@@ -106,11 +99,15 @@ function foregroundLabel(position: number) {
 	return `Color ${position}`;
 }
 
-function clearsFinding(error: ColorError, editedChannels: readonly string[]) {
+function clearsFinding(
+	format: ColorFormat | null,
+	error: ColorError,
+	editedChannels: readonly string[]
+) {
+	const named = knownChannelKeys(format, [error.channel]);
+
 	return (
-		editedChannels.length === 0 ||
-		error.channel === undefined ||
-		editedChannels.includes(error.channel)
+		named.length === 0 || named.some(key => editedChannels.includes(key))
 	);
 }
 
@@ -119,13 +116,9 @@ function changedChannelKeys(
 	before: ColorChannelValues,
 	after: ColorChannelValues
 ): string[] {
-	const shape = format ? COLOR_FORMAT_SHAPES[format] : null;
+	const channels = format ? COLOR_FORMAT_SHAPES[format].channels : [];
 
-	if (!shape || shape.kind !== 'channels') {
-		return [];
-	}
-
-	return shape.channels
+	return channels
 		.filter(
 			(_definition, index) =>
 				(before.channels[index] ?? '') !== (after.channels[index] ?? '')
@@ -137,21 +130,9 @@ function colorFault(
 	format: ColorFormat | null,
 	value: ColorChannelValues
 ): BlankChannelFault | null {
-	const blank = findBlankChannels(format, value);
-
-	if (blank) {
-		return blank;
-	}
-
-	const spaced = findSpacedChannels(format, value);
-
-	if (spaced) {
-		return spaced;
-	}
-
-	return assembleColor(format, value).trim()
-		? null
-		: { keys: [], message: EMPTY_COLOR_MESSAGE };
+	return (
+		findBlankChannels(format, value) ?? findSpacedChannels(format, value)
+	);
 }
 
 function colorFieldError(
@@ -416,11 +397,13 @@ function Form({ onSubmit }: FormProps) {
 	const clearBackgroundBackendErrors = (
 		editedChannels: readonly string[]
 	) => {
+		const format = form.state.values.colorFormat;
+
 		setBackendErrors(current =>
 			current.filter(
 				error =>
 					error.field !== 'backgroundColor' ||
-					!clearsFinding(error, editedChannels)
+					!clearsFinding(format, error, editedChannels)
 			)
 		);
 	};
@@ -429,6 +412,8 @@ function Form({ onSubmit }: FormProps) {
 		entryId: string,
 		editedChannels: readonly string[]
 	) => {
+		const format = form.state.values.colorFormat;
+
 		setBackendErrors(current =>
 			current.filter(error => {
 				if (error.field !== 'foregroundColor') {
@@ -444,7 +429,7 @@ function Form({ onSubmit }: FormProps) {
 					return true;
 				}
 
-				return !clearsFinding(error, editedChannels);
+				return !clearsFinding(format, error, editedChannels);
 			})
 		);
 	};

@@ -203,6 +203,198 @@ it('faults a space in the single-channel hex field', async () => {
 	expect(onSubmit).not.toHaveBeenCalled();
 });
 
+it('marks the blank hex channel and clears it when that channel is edited', async () => {
+	const { user } = renderForm();
+
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	for (const label of ['Color hex', 'Color 1 hex']) {
+		const input = screen.getByLabelText(label);
+
+		expect(input).toBeInvalid();
+		expect(input).toHaveAccessibleDescription(
+			'Please enter a color value!'
+		);
+		expect(warningIconFor(input)).not.toBeNull();
+	}
+
+	await user.type(screen.getByLabelText('Color hex'), 'ff0000');
+
+	await waitFor(() => expect(screen.getByLabelText('Color hex')).toBeValid());
+
+	const fixed = screen.getByLabelText('Color hex');
+
+	expect(fixed).toHaveAccessibleDescription('');
+	expect(warningIconFor(fixed)).toBeNull();
+	expect(
+		screen.queryByRole('link', {
+			name: 'Color: Please enter a color value!',
+		})
+	).not.toBeInTheDocument();
+
+	const untouched = screen.getByLabelText('Color 1 hex');
+
+	expect(untouched).toBeInvalid();
+	expect(untouched).toHaveAccessibleDescription(
+		'Please enter a color value!'
+	);
+	expect(warningIconFor(untouched)).not.toBeNull();
+	expect(entry('Color 1: Please enter a color value!')).toBeInTheDocument();
+});
+
+it('marks the blank named channel and clears it when that channel is edited', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'Named');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+
+	for (const label of ['Color', 'Color 1']) {
+		const input = screen.getByLabelText(label);
+
+		expect(input).toBeInvalid();
+		expect(input).toHaveAccessibleDescription(
+			'Please enter a color value!'
+		);
+		expect(warningIconFor(input)).not.toBeNull();
+	}
+
+	await user.type(screen.getByLabelText('Color'), 'red');
+
+	await waitFor(() => expect(screen.getByLabelText('Color')).toBeValid());
+
+	const fixed = screen.getByLabelText('Color');
+
+	expect(fixed).toHaveAccessibleDescription('');
+	expect(warningIconFor(fixed)).toBeNull();
+	expect(
+		screen.queryByRole('link', {
+			name: 'Color: Please enter a color value!',
+		})
+	).not.toBeInTheDocument();
+
+	const untouched = screen.getByLabelText('Color 1');
+
+	expect(untouched).toBeInvalid();
+	expect(untouched).toHaveAccessibleDescription(
+		'Please enter a color value!'
+	);
+	expect(warningIconFor(untouched)).not.toBeNull();
+	expect(entry('Color 1: Please enter a color value!')).toBeInTheDocument();
+});
+
+it('keeps a space fault on one hex colour while another is filled in', async () => {
+	const { user } = renderForm();
+
+	await user.type(screen.getByLabelText('Color 1 hex'), 'ff 0000');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry('Color: Please enter a color value!')).toBeInTheDocument();
+	expect(
+		entry('Color 1: A color value cannot contain a space')
+	).toBeInTheDocument();
+
+	await user.type(screen.getByLabelText('Color hex'), 'ff0000');
+
+	await waitFor(() =>
+		expect(
+			screen.queryByRole('link', {
+				name: 'Color: Please enter a color value!',
+			})
+		).not.toBeInTheDocument()
+	);
+
+	const spaced = screen.getByLabelText('Color 1 hex');
+
+	expect(spaced).toBeInvalid();
+	expect(spaced).toHaveAccessibleDescription(
+		'A color value cannot contain a space'
+	);
+	expect(warningIconFor(spaced)).not.toBeNull();
+	expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('marks every channel of an all-blank colour, in the prose it always used', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry('Color: Please enter a color value!')).toBeInTheDocument();
+
+	for (const [label, glyph] of [
+		['red', 'R'],
+		['green', 'G'],
+		['blue', 'B'],
+	] as const) {
+		const input = channel('Color', label, glyph);
+
+		expect(input).toBeInvalid();
+		expect(input).toHaveAccessibleDescription(
+			'Please enter a color value!'
+		);
+		expect(warningIconFor(input)).not.toBeNull();
+	}
+});
+
+it('names the channels left over once an all-blank colour gets one value', async () => {
+	const { user } = renderForm();
+
+	await chooseFormat(user, 'RGB');
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry('Color: Please enter a color value!')).toBeInTheDocument();
+
+	await user.type(channel('Color', 'red', 'R'), '255');
+
+	await waitFor(() =>
+		expect(
+			entry("Color: 'green' and 'blue' are required")
+		).toBeInTheDocument()
+	);
+
+	const red = channel('Color', 'red', 'R');
+
+	expect(red).toBeValid();
+	expect(red).toHaveAccessibleDescription('');
+	expect(warningIconFor(red)).toBeNull();
+	expect(channel('Color', 'green', 'G')).toBeInvalid();
+	expect(channel('Color', 'blue', 'B')).toBeInvalid();
+});
+
+it('clears a finding naming a channel the format has no field for', async () => {
+	const { user } = renderForm();
+
+	await user.type(screen.getByLabelText('Color hex'), 'ff0000');
+	await user.type(screen.getByLabelText('Color 1 hex'), '00ff00');
+
+	failWith([
+		{ field: 'backgroundColor', channel: 'r', message: 'unplaceable' },
+		{ field: 'foregroundColor', index: 0, message: 'also bad' },
+	]);
+	await user.click(submit());
+
+	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
+	expect(entry('Color: unplaceable')).toBeInTheDocument();
+	expect(entry('Color 1: also bad')).toBeInTheDocument();
+
+	await user.type(screen.getByLabelText('Color hex'), '0');
+
+	await waitFor(() =>
+		expect(
+			screen.queryByRole('link', { name: 'Color: unplaceable' })
+		).not.toBeInTheDocument()
+	);
+	expect(entry('Color 1: also bad')).toBeInTheDocument();
+	expect(screen.getByLabelText('Color 1 hex')).toBeInvalid();
+});
+
 it('defaults the format to hex, so no format problem can arise', async () => {
 	const { user } = renderForm();
 
