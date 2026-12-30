@@ -5,5 +5,6 @@ export radius = tokens {
   xl: 14,
   radius-2xl: 18,
   radius-3xl: 22,
-  radius-4xl: 26
+  radius-4xl: 26,
+  rounded-full: 9999
 }

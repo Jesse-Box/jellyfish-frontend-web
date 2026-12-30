@@ -1,0 +1,39 @@
+// Tailwind v4 type scale. Font sizes are in points, line heights in px.
+export font-size = tokens {
+  text-xs: 12,
+  text-sm: 14,
+  text-base: 16,
+  text-lg: 18,
+  text-xl: 20,
+  text-2xl: 24,
+  text-3xl: 30,
+  text-4xl: 36,
+  text-5xl: 48,
+  text-6xl: 60,
+  text-7xl: 72,
+  text-8xl: 96,
+  text-9xl: 128
+}
+
+export line-height = tokens {
+  leading-none: 1,
+  leading-tight: 1.25,
+  leading-snug: 1.375,
+  leading-normal: 1.5,
+  leading-relaxed: 1.625,
+  leading-loose: 2,
+  leading-text-xs: 1.3333,
+  leading-text-sm: 1.4286
+}
+
+export font-family = tokens {
+  font-sans: "Inter",
+  font-mono: "Roboto Mono"
+}
+
+export font-weight = tokens {
+  font-normal: "Regular",
+  font-medium: "Medium",
+  font-semibold: "SemiBold",
+  font-bold: "Bold"
+}
