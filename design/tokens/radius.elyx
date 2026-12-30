@@ -1,0 +1,9 @@
+export radius = tokens {
+  sm: 6,
+  md: 8,
+  lg: 10,
+  xl: 14,
+  radius-2xl: 18,
+  radius-3xl: 22,
+  radius-4xl: 26
+}

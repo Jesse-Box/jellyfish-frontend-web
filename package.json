@@ -4,6 +4,13 @@
 	"description": "Simple React frontend for Jellyfish application",
 	"type": "module",
 	"main": "src/index.tsx",
+	"elyx": {
+		"root": "./src/elyx/RenderRoot.tsx#RenderRoot",
+		"adapters": [
+			"./src/elyx/colorsResponse.adapter.ts",
+			"./src/elyx/colorChannelValues.adapter.ts"
+		]
+	},
 	"scripts": {
 		"dev": "vite",
 		"start": "vite",

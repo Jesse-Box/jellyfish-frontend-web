@@ -1,0 +1,2251 @@
+import "design/tokens/colors.elyx" as colors
+import "design/assets/chevron-down.svg" as chevron-down
+import "design/tokens/radius.elyx" as radius
+import "design/assets/circle-check.svg" as circle-check
+import "design/assets/Pasted SVG.svg" as PastedSVG
+
+export app = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: -450px,
+  width: 966.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  Header = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: rgb(81.9018%, 83.5815%, 86.1009%), sides: .bottom},
+    padding: [12px, 16px],
+    children: [Jellyfish, span]
+  }
+
+  Jellyfish = text {
+    left: 16px,
+    top: 8px,
+    width: .auto,
+    height: .auto,
+    fill: rgb(3.9388%, 3.9388%, 3.9388%),
+    contents: "Jellyfish",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold",
+    line-height: 1.3333
+  }
+
+  span = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: vibez
+  }
+
+  vibez = text {
+    width: .auto,
+    height: .auto,
+    fill: rgb(28.8833%, 33.3546%, 39.6116%),
+    contents: "110% vibez",
+    font-size: 14,
+    font-family: "Geist Variable",
+    font-style: "Medium",
+    line-height: 1.4286
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: 0px,
+    children: [Aside, Main]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [32px, 16px],
+    children: Form
+  }
+
+  Main = frame {
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 32px}},
+    overflow: .clip,
+    padding: [32px, 16px],
+    children: [AlertSuccess, Swatches]
+  }
+
+  Form = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: 32px}},
+    fill: .white,
+    corner-radius: 14px,
+    overflow: .clip,
+    padding: 0px,
+    children: [
+      ErrorMessage,
+      Field,
+      FieldSet-Background,
+      FieldSet-Foreground,
+      ButtonGroup
+    ],
+
+    Field = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {direction: .column, align-items: .stretch, item-gap: 8px}
+      },
+      padding-left: 0px,
+      padding-right: 0px,
+      children: [FieldLabel, Select],
+
+      FieldLabel = text {
+        width: .auto,
+        height: .auto,
+        fill: rgb(3.9388%, 3.9388%, 3.9388%),
+        contents: "Format",
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "SemiBold",
+        line-height: 1.25
+      }
+    }
+  }
+
+  Select = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    border: rgb(89.8161%, 89.8161%, 89.8161%),
+    corner-radius: 10px,
+    padding: 8px,
+    children: [Value, chevron-downsvg],
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: rgb(3.9388%, 3.9388%, 3.9388%),
+      contents: "oklch()",
+      font-size: 16,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1
+    }
+  }
+
+  chevron-downsvg = asset {
+    left: -322.6885px,
+    top: -263.6482px,
+    width: 16px,
+    height: 16px,
+    contents: chevron-down
+  }
+
+  FieldSet-Background = frame {
+    top: 160.5px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    padding-left: 0px,
+    padding-right: 0px,
+    children: [FieldLegend, FieldGroup-Validation],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: rgb(3.9388%, 3.9388%, 3.9388%),
+      contents: "Background",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "SemiBold",
+      line-height: 1.25
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+  }
+
+  InputGroupAddon = frame {
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: [8px, 0px, 8px, 8px],
+    children: FieldSet-Background.InputGroup-Lightness.Value
+  }
+
+  Input = frame {
+    left: 0px,
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: 8px,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.primary,
+      contents: "100",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1
+    }
+  }
+
+  InputGroup-Chroma = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center}},
+    border: rgb(89.8161%, 89.8161%, 89.8161%),
+    corner-radius: radius.radius.md,
+    padding: 0px,
+    children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+    Value = text {
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.muted-foreground,
+      contents: "C",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1
+    }
+
+    Input-Group-Addon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "0",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+  }
+
+  InputGroup-Hue = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: 32px,
+    layout: {stack: {align-items: .center}},
+    border: rgb(89.8161%, 89.8161%, 89.8161%),
+    corner-radius: radius.radius.md,
+    padding: 0px,
+    children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.muted-foreground,
+      contents: "H",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1
+    }
+
+    Input-Group-Addon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "0",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+  }
+
+  FieldGroup = frame {
+    width: 100%,
+    layout: {stack: {align-items: .stretch, item-gap: 4px}},
+    children: [
+      FieldSet-Background.InputGroup-Lightness,
+      InputGroup-Chroma,
+      InputGroup-Hue
+    ]
+  }
+
+  FieldValidation = text {
+    top: 0px,
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.destructive,
+    contents: "Error Message",
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "Regular",
+    line-height: 1.25
+  }
+
+  InputGroupAddon-InlineEnd = frame {
+    left: 40.3333px,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: [8px, 8px, 8px, 0px],
+    children: Icon
+  }
+
+  Icon = shape {
+    left: -552px,
+    top: -370px,
+    width: 16px,
+    height: 16px,
+    fill: colors.colors.destructive,
+    type: .rect
+  }
+
+  InputGroupAddon-InlineEnd_2 = frame {
+    left: 3px,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: [8px, 8px, 8px, 0px],
+    children: Icon,
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  InputGroupAddon-InlineEnd_3 = frame {
+    left: 3px,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    padding: [8px, 8px, 8px, 0px],
+    children: Icon,
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  FieldSet-Foreground = frame {
+    top: 27px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    padding-left: 0px,
+    padding-right: 0px,
+    children: [
+      FieldLegend,
+      FieldGroup-Color1-Validation,
+      FieldGroup-Color2-Validation,
+      FieldGroup-Color1-Validation_3,
+      FieldGroup-Color1-Validation_2
+    ],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: rgb(3.9388%, 3.9388%, 3.9388%),
+      contents: "Foreground",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "SemiBold",
+      line-height: 1.25
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      children: [
+        frame1,
+        InputGroup-Lightness,
+        InputGroup-Chroma,
+        InputGroup-Hue
+      ]
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "Error Message",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.25
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroupAddon-InlineEnd = frame {
+      left: 40.3333px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon
+    }
+
+    InputGroupAddon-InlineEnd_2 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    InputGroupAddon-InlineEnd_3 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  FieldGroup-Validation = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [FieldGroup, FieldValidation]
+  }
+
+  FieldGroup-Color1-Validation = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [
+      FieldSet-Foreground.FieldGroup-Color1,
+      FieldSet-Foreground.FieldValidation
+    ]
+  }
+
+  FieldGroup-Color2-Validation = frame {
+    top: 46px,
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [FieldGroup-Color1, FieldValidation],
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {justify-content: .center, align-items: .center, item-gap: 4px}
+      },
+      children: [
+        frame3,
+        InputGroup-Lightness,
+        InputGroup-Chroma,
+        InputGroup-Hue
+      ]
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "Error Message",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.25
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroupAddon-InlineEnd = frame {
+      left: 40.3333px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon
+    }
+
+    InputGroupAddon-InlineEnd_2 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    InputGroupAddon-InlineEnd_3 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  Button = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: 32px,
+    layout: {
+      stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+    },
+    fill: .whitesmoke,
+    border: .transparent,
+    corner-radius: 8px,
+    padding: [1px, 11px],
+    children: CreateTransparentColors
+  }
+
+  CreateTransparentColors = text {
+    width: .auto,
+    height: .auto,
+    fill: rgb(9.0196%, 9.0196%, 9.0196%),
+    contents: "Add Foreground Color",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Medium",
+    line-height: 1,
+    align: .center
+  }
+
+  Button_4 = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: 32px,
+    layout: {
+      stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+    },
+    fill: rgb(9.0527%, 9.0527%, 9.0527%),
+    border: .transparent,
+    corner-radius: 8px,
+    padding: [1px, 11px],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: rgb(98.0256%, 98.0256%, 98.0256%),
+      contents: "Create Translucent Colors",
+      font-size: 16,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: 1,
+      align: .center
+    }
+  }
+
+  ButtonGroup = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: [Button, Button_4, Button_5]
+  }
+
+  Button_5 = frame {
+    left: 0px,
+    top: 473px,
+    width: 100%,
+    height: 32px,
+    layout: {
+      stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+    },
+    border: .transparent,
+    corner-radius: 8px,
+    padding: [1px, 11px],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: rgb(9.0196%, 9.0196%, 9.0196%),
+      contents: "Clear Form",
+      font-size: 16,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: 1,
+      align: .center
+    }
+  }
+
+  ErrorMessage = frame {
+    left: 8px,
+    top: 593px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .stretch}},
+    border: colors.colors.border,
+    corner-radius: radius.radius.md,
+    padding-left: 0px,
+    padding-right: 0px,
+    children: [IconWrapper, div_2]
+  }
+
+  IconWrapper = frame {
+    left: 0px,
+    top: 0px,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    padding: [12px, 0px, 12px, 8px],
+    children: Icon_2
+  }
+
+  Icon_2 = shape {
+    left: 8px,
+    top: 12px,
+    width: 16px,
+    height: 16px,
+    fill: colors.colors.destructive,
+    type: .rect
+  }
+
+  div_2 = frame {
+    left: 0px,
+    top: 48px,
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center}},
+    padding: 8px,
+    children: [AlertTitle, AlertDescription],
+
+    AlertTitle = text {
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Theres a problem",
+      font-size: 16,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: 1.5
+    }
+  }
+
+  AlertDescription = text {
+    width: 100%,
+    height: .auto,
+    fill: colors.colors.primary,
+    subrange: {range: [0, 30], underline: .single},
+    contents: "Color: 'lightness' is required",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Regular",
+    line-height: 1.5,
+    vertical-align: .center
+  }
+
+  ListItemSwatch = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    children: [Container-Legend, SwatchPair, Container-Button]
+  }
+
+  SwatchBefore = frame {
+    meta: {code: "src/SwatchPair/swatch.tsx#default"},
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: 40px,
+    layout: {stack: {align-items: .end}},
+    fill: rgb(97.2549%, 44.3137%, 44.3137%)
+  }
+
+  AlertSuccess = frame {
+    left: 8px,
+    top: 546px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .stretch}},
+    border: colors.colors.border,
+    corner-radius: radius.radius.md,
+    padding-left: 0px,
+    padding-right: 0px,
+    children: [IconWrapper, div_2],
+
+    IconWrapper = frame {
+      left: 0px,
+      top: 0px,
+      height: 100%,
+      layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+      padding: [12px, 0px, 12px, 8px],
+      children: CircleCheck_2
+    }
+
+    div_2 = frame {
+      left: 0px,
+      top: 48px,
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .center}},
+      padding: 8px,
+      children: AlertTitle,
+
+      AlertTitle = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "Colors generated successfully!",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: 1.5
+      }
+    }
+  }
+
+  CircleCheck_2 = asset {
+    width: 16px,
+    height: 16px,
+    contents: circle-check
+  }
+
+  frame1 = frame {
+    left: -717.5px,
+    top: -104px,
+    width: 24px,
+    height: 24px,
+    fill: colors.colors.background,
+    border: colors.colors.border,
+    corner-radius: 999px,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.muted-foreground,
+      contents: "1",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1,
+      align: .center
+    }
+  }
+
+  frame3 = frame {
+    left: -907.2298px,
+    top: -100px,
+    width: 24px,
+    height: 24px,
+    fill: colors.colors.background,
+    border: colors.colors.border,
+    corner-radius: 999px,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.muted-foreground,
+      contents: "2",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1,
+      align: .center
+    }
+  }
+
+  FieldGroup-Color1-Validation_2 = frame {
+    top: 79px,
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [FieldGroup-Color1, FieldValidation],
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      children: [
+        frame1,
+        InputGroup-Lightness,
+        InputGroup-Chroma,
+        InputGroup-Hue
+      ]
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "Error Message",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.25
+    }
+
+    frame1 = frame {
+      left: -717.5px,
+      top: -104px,
+      width: 24px,
+      height: 24px,
+      fill: colors.colors.background,
+      border: colors.colors.border,
+      corner-radius: 999px,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "3",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1,
+        align: .center
+      }
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroupAddon-InlineEnd = frame {
+      left: 40.3333px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon
+    }
+
+    InputGroupAddon-InlineEnd_2 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    InputGroupAddon-InlineEnd_3 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  FieldGroup-Color1-Validation_3 = frame {
+    left: 0px,
+    top: 224px,
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [FieldGroup-Color1, FieldValidation],
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 4px}},
+      children: [
+        frame1,
+        InputGroup-Lightness,
+        InputGroup-Chroma,
+        InputGroup-Hue
+      ]
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "Error Message",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.25
+    }
+
+    frame1 = frame {
+      left: -717.5px,
+      top: -104px,
+      width: 24px,
+      height: 24px,
+      fill: colors.colors.background,
+      border: colors.colors.border,
+      corner-radius: 999px,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "4",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1,
+        align: .center
+      }
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: 32px,
+      layout: {stack: {align-items: .center}},
+      border: rgb(89.8161%, 89.8161%, 89.8161%),
+      corner-radius: radius.radius.md,
+      padding: 0px,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
+
+      Input-Group-Addon = frame {
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: [8px, 0px, 8px, 8px],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {stack: {align-items: .center, item-gap: 8px}},
+        padding: 8px,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: 16px,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: 16,
+          font-family: "Roboto Mono",
+          font-style: "Regular",
+          line-height: 1
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 0px, 8px, 8px],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: 8px,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1
+      }
+    }
+
+    InputGroupAddon-InlineEnd = frame {
+      left: 40.3333px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon
+    }
+
+    InputGroupAddon-InlineEnd_2 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    InputGroupAddon-InlineEnd_3 = frame {
+      left: 3px,
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      padding: [8px, 8px, 8px, 0px],
+      children: Icon,
+
+      Icon = shape {
+        left: -552px,
+        top: -370px,
+        width: 16px,
+        height: 16px,
+        fill: colors.colors.destructive,
+        type: .rect
+      }
+    }
+
+    Icon = shape {
+      left: -552px,
+      top: -370px,
+      width: 16px,
+      height: 16px,
+      fill: colors.colors.destructive,
+      type: .rect
+    }
+  }
+
+  text1 = text {
+    left: 0px,
+    top: 149px,
+    width: 100%,
+    height: .auto,
+    fill: colors.colors.primary,
+    contents: "oklch(71% 0.166 22)",
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "Regular",
+    line-height: 1.5
+  }
+
+  GroupedStack = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [SwatchBefore, text1]
+  }
+
+  GroupedStack_3 = frame {
+    left: 369.75px,
+    top: 0px,
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [SwatchBefore, text1],
+
+    SwatchBefore = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: 40px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%)
+    }
+
+    text1 = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.5
+    }
+  }
+
+  frame5 = frame {
+    left: -952px,
+    top: -71px,
+    width: 24px,
+    height: 24px,
+    fill: colors.colors.background,
+    border: colors.colors.border,
+    corner-radius: 999px,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.muted-foreground,
+      contents: "1",
+      font-size: 16,
+      font-family: "Roboto Mono",
+      font-style: "Regular",
+      line-height: 1,
+      align: .center
+    }
+  }
+
+  SwatchPair = frame {
+    width: 100%,
+    layout: {stack: {}},
+    children: [GroupedStack, GroupedStack_3]
+  }
+
+  Container-Legend = frame {
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    padding-top: 8px,
+    padding-bottom: 8px,
+    children: frame5
+  }
+
+  ListSwatches = frame {
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [
+      ListItemSwatch,
+      ListItemSwatch_2,
+      ListItemSwatch_3,
+      ListItemSwatch_4
+    ]
+  }
+
+  FieldLabel = text {
+    top: 372.5px,
+    width: .auto,
+    height: .auto,
+    fill: rgb(3.9388%, 3.9388%, 3.9388%),
+    contents: "Before",
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "SemiBold",
+    line-height: 1.25
+  }
+
+  FieldLabel_2 = text {
+    top: 442px,
+    width: .auto,
+    height: .auto,
+    fill: rgb(3.9388%, 3.9388%, 3.9388%),
+    contents: "After",
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "SemiBold",
+    line-height: 1.25
+  }
+
+  ListHeader = frame {
+    left: 16px,
+    top: 104px,
+    layout: {
+      grid: {
+        columns: [.auto, 1fr, 1fr],
+        align-items: .center,
+        align-content: .center
+      }
+    },
+    children: [frame7, FieldLabel_2, FieldLabel]
+  }
+
+  frame7 = frame {
+    left: -102.1667px,
+    top: -617.5px,
+    width: 32px,
+    height: 17.5px
+  }
+
+  Swatches = frame {
+    layout: {stack: {direction: .column, align-items: .stretch, item-gap: 8px}},
+    children: [ListHeader, ListSwatches]
+  }
+
+  ListItemSwatch_2 = frame {
+    left: 0px,
+    top: -34.5px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    children: [Legend, SwatchPair, Container-Button_2],
+
+    Legend = frame {
+      height: .auto,
+      layout: {stack: {item-gap: 8px}},
+      padding-top: 8px,
+      padding-bottom: 8px,
+      children: frame5
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {}},
+      children: [GroupedStack, GroupedStack_3]
+    }
+
+    frame5 = frame {
+      left: -952px,
+      top: -71px,
+      width: 24px,
+      height: 24px,
+      fill: colors.colors.background,
+      border: colors.colors.border,
+      corner-radius: 999px,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "2",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1,
+        align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1]
+    }
+
+    GroupedStack_3 = frame {
+      left: 369.75px,
+      top: 0px,
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1],
+
+      SwatchBefore = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 40px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%)
+      }
+
+      text1 = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: 1.5
+      }
+    }
+
+    SwatchBefore = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: 40px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%)
+    }
+
+    text1 = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.5
+    }
+  }
+
+  ListItemSwatch_3 = frame {
+    left: 0px,
+    top: -103.5px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    children: [Legend, SwatchPair, Container-Button_3],
+
+    Legend = frame {
+      height: .auto,
+      layout: {stack: {item-gap: 8px}},
+      padding-top: 8px,
+      padding-bottom: 8px,
+      children: frame5
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {}},
+      children: [GroupedStack, GroupedStack_3]
+    }
+
+    frame5 = frame {
+      left: -952px,
+      top: -71px,
+      width: 24px,
+      height: 24px,
+      fill: colors.colors.background,
+      border: colors.colors.border,
+      corner-radius: 999px,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "3",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1,
+        align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1]
+    }
+
+    GroupedStack_3 = frame {
+      left: 369.75px,
+      top: 0px,
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1],
+
+      SwatchBefore = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 40px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%)
+      }
+
+      text1 = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: 1.5
+      }
+    }
+
+    SwatchBefore = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: 40px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%)
+    }
+
+    text1 = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.5
+    }
+  }
+
+  ListItemSwatch_4 = frame {
+    left: 0px,
+    top: -207px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    children: [Legend, SwatchPair, Container-Button_4],
+
+    Legend = frame {
+      height: .auto,
+      layout: {stack: {item-gap: 8px}},
+      padding-top: 8px,
+      padding-bottom: 8px,
+      children: frame5
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {}},
+      children: [GroupedStack, GroupedStack_3]
+    }
+
+    frame5 = frame {
+      left: -952px,
+      top: -71px,
+      width: 24px,
+      height: 24px,
+      fill: colors.colors.background,
+      border: colors.colors.border,
+      corner-radius: 999px,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.muted-foreground,
+        contents: "4",
+        font-size: 16,
+        font-family: "Roboto Mono",
+        font-style: "Regular",
+        line-height: 1,
+        align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1]
+    }
+
+    GroupedStack_3 = frame {
+      left: 369.75px,
+      top: 0px,
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [SwatchBefore, text1],
+
+      SwatchBefore = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 100%,
+        height: 40px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%)
+      }
+
+      text1 = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: 1.5
+      }
+    }
+
+    SwatchBefore = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: 40px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%)
+    }
+
+    text1 = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular",
+      line-height: 1.5
+    }
+  }
+
+  Container-Button = frame {
+    left: 267.5px,
+    top: 10.5px,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    padding-top: 4px,
+    padding-bottom: 4px,
+    children: Button_2
+  }
+
+  Button_2 = frame {
+    left: -16px,
+    top: 513px,
+    width: 100%,
+    height: 32px,
+    layout: {
+      stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+    },
+    fill: .whitesmoke,
+    border: .transparent,
+    corner-radius: 8px,
+    padding: [1px, 8px],
+    children: PastedSVGsvg
+  }
+
+  PastedSVGsvg = asset {
+    left: 224.8272px,
+    top: -146.3583px,
+    width: 16px,
+    height: 16px,
+    contents: PastedSVG
+  }
+
+  Container-Button_2 = frame {
+    left: 4px,
+    top: 31.5px,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    padding-top: 4px,
+    padding-bottom: 4px,
+    children: Button_2,
+
+    Button_2 = frame {
+      left: -16px,
+      top: 513px,
+      width: 100%,
+      height: 32px,
+      layout: {
+        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+      },
+      fill: .whitesmoke,
+      border: .transparent,
+      corner-radius: 8px,
+      padding: [1px, 8px],
+      children: PastedSVGsvg
+    }
+
+    PastedSVGsvg = asset {
+      left: 224.8272px,
+      top: -146.3583px,
+      width: 16px,
+      height: 16px,
+      contents: PastedSVG
+    }
+  }
+
+  Container-Button_3 = frame {
+    left: 4px,
+    top: 31.5px,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    padding-top: 4px,
+    padding-bottom: 4px,
+    children: Button_2,
+
+    Button_2 = frame {
+      left: -16px,
+      top: 513px,
+      width: 100%,
+      height: 32px,
+      layout: {
+        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+      },
+      fill: .whitesmoke,
+      border: .transparent,
+      corner-radius: 8px,
+      padding: [1px, 8px],
+      children: PastedSVGsvg
+    }
+
+    PastedSVGsvg = asset {
+      left: 224.8272px,
+      top: -146.3583px,
+      width: 16px,
+      height: 16px,
+      contents: PastedSVG
+    }
+  }
+
+  Container-Button_4 = frame {
+    left: 4px,
+    top: 31.5px,
+    height: .auto,
+    layout: {stack: {item-gap: 8px}},
+    padding-top: 4px,
+    padding-bottom: 4px,
+    children: Button_2,
+
+    Button_2 = frame {
+      left: -16px,
+      top: 513px,
+      width: 100%,
+      height: 32px,
+      layout: {
+        stack: {justify-content: .center, align-items: .center, item-gap: 6px}
+      },
+      fill: .whitesmoke,
+      border: .transparent,
+      corner-radius: 8px,
+      padding: [1px, 8px],
+      children: PastedSVGsvg
+    }
+
+    PastedSVGsvg = asset {
+      left: 224.8272px,
+      top: -146.3583px,
+      width: 16px,
+      height: 16px,
+      contents: PastedSVG
+    }
+  }
+}
