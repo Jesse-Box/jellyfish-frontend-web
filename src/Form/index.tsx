@@ -10,7 +10,7 @@ import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
 import type { ErrorSummaryProblem } from './ErrorSummary';
-import { errorMessage } from '../errorMessage';
+import { errorMessage } from '@/lib/errorMessage';
 import { COLOR_FORMAT_SHAPES } from '../api/channels';
 import type { ColorFormat } from '../api/colorFormat';
 import { useColorFormats } from '../api/useColorFormats';

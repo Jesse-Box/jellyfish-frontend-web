@@ -1,7 +1,7 @@
 import { Copy } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import Swatch from './swatch';
+import Swatch from './Swatch';
 
 interface SwatchPairProps {
 	position?: number;

@@ -8,7 +8,7 @@ import type { ColorFormValues, SubmitResult } from './Form';
 import Results from './Results';
 import type { ColorError, ColorsResponse } from './api/types';
 import { readColorErrors } from './api/types';
-import { errorMessage } from './errorMessage';
+import { errorMessage } from '@/lib/errorMessage';
 
 interface BackendFailure {
 	message: string;

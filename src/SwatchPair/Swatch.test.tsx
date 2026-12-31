@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import Swatch from './swatch';
+import Swatch from './Swatch';
 
 it('exposes its label and value as the accessible name', () => {
 	render(
