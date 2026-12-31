@@ -16,7 +16,6 @@
       "src/components/ui",
       "src/EmptyState",
       "src/Form",
-      "src/InputGroup",
       "src/Results",
       "src/SwatchPair"
     ]
