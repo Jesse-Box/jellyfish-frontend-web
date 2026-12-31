@@ -1,4 +1,4 @@
-import type { ErrorSummaryProblem } from '@/Form/ErrorSummary';
+import type { ErrorSummaryProblem } from '@/components/Form/ErrorSummary';
 
 interface ErrorSummaryProblemProps {
 	/** The message the summary shows for this problem. */

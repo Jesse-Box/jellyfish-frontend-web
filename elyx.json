@@ -16,7 +16,7 @@
       "src/components/ui",
       "src/components/EmptyState",
       "src/components/Header",
-      "src/Form",
+      "src/components/Form",
       "src/components/Results",
       "src/components/Select",
       "src/components/SwatchPair",

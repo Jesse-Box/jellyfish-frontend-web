@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 
-vi.mock('./Form', () => ({
+vi.mock('@/components/Form', () => ({
 	default: () => {
 		throw new Error('Form exploded');
 	},
