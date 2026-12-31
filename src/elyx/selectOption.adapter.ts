@@ -1,5 +1,5 @@
-import type { SelectOption } from '../Select';
-import { FALLBACK_COLOR_FORMAT_OPTIONS } from '../api/useColorFormats';
+import type { SelectOption } from '@/Select';
+import { FALLBACK_COLOR_FORMAT_OPTIONS } from '@/api/useColorFormats';
 
 /**
  * One option of the Select, for the colour formats. Elyx calls it once per

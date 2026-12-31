@@ -1,4 +1,4 @@
-import type { ColorResult, ColorsResponse } from '../api/types';
+import type { ColorResult, ColorsResponse } from '@/api/types';
 
 type Rgb = readonly [number, number, number];
 

@@ -1,6 +1,6 @@
-import SwatchPair from '../SwatchPair';
-import EmptyState from '../EmptyState';
-import type { ColorsResponse } from '../api/types';
+import SwatchPair from '@/SwatchPair';
+import EmptyState from '@/EmptyState';
+import type { ColorsResponse } from '@/api/types';
 
 interface ResultsProps {
 	response: ColorsResponse | null;
