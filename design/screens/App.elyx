@@ -1,0 +1,613 @@
+import "src/Results/index.tsx" as resultsCode
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/spacing.elyx" as spacing
+import "design/tokens/typography.elyx" as typography
+import "src/components/ui/button.tsx" as button
+import "src/Form/index.tsx" as form
+import "src/EmptyState/index.tsx" as emptyCode
+import "src/Form/ColorFields.tsx" as colorFields
+import "src/Header/index.tsx" as header
+import "src/Select/index.tsx" as select
+import "src/Form/ErrorSummary.tsx" as errorSummaryCode
+
+export app = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: -450px,
+  width: 780.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: spacing.spacing.spacing-0,
+    children: [Aside, Main]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Form
+  }
+
+  Main = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-8
+      }
+    },
+    overflow: .clip,
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Swatches
+  }
+
+  Swatches = frame {
+    top: 203px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: [h2, emptyState],
+
+    h2 = text {
+      left: 0px,
+      top: 88px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Output",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  Form = frame : form.Form {}
+
+  emptyState = frame : emptyCode.EmptyState {}
+
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
+}
+
+export app_2 = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: 365.8131px,
+  top: -473px,
+  width: 780.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: spacing.spacing.spacing-0,
+    children: [Aside, Main_2]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Form
+  }
+
+  Form = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-8}},
+    corner-radius: 0px,
+    overflow: .clip,
+    padding: spacing.spacing.spacing-0,
+    children: [
+      errorSummary,
+      Field,
+      FieldSet-Background,
+      FieldSet-Foreground,
+      ButtonGroup
+    ],
+
+    Field = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      padding-left: spacing.spacing.spacing-0,
+      padding-right: spacing.spacing.spacing-0,
+      children: [FieldLabel, Select],
+
+      FieldLabel = text {
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Format",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+  }
+
+  FieldSet-Background = frame {
+    top: 160.5px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, bgRow],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Background",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  FieldSet-Foreground = frame {
+    top: 27px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, fg1, fg2],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Foreground",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  ButtonGroup = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
+    children: [addColor, createColors, clearForm]
+  }
+
+  Main_2 = frame {
+    left: 288.75px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-8
+      }
+    },
+    overflow: .clip,
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Swatches,
+
+    Swatches = frame {
+      top: 203px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      children: [h2, emptyState],
+
+      h2 = text {
+        left: 0px,
+        top: 88px,
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Output",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+  }
+
+  addColor = frame : button.Button {
+    props: {
+      className: "w-full",
+      variant: "secondary",
+      children: "Add Foreground Color"
+    },
+    width: 100%
+  }
+
+  createColors = frame : button.Button {
+    props: {className: "w-full", children: "Create Translucent Colors"},
+    width: 100%
+  }
+
+  bgRow = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Background",
+      error: "",
+      format: "oklch",
+      idPrefix: "bg",
+      invalid: .false,
+      showRemoveButton: .false,
+      value: {typed: "100 0 0"}
+    }
+  }
+
+  fg1 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 1",
+      error: "'lightness' is required",
+      format: "oklch",
+      idPrefix: "fg1",
+      invalid: .true,
+      marker: 1,
+      showRemoveButton: .true,
+      value: {typed: ""}
+    }
+  }
+
+  fg2 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 2",
+      error: "'chroma' must be a number, but string \"Hello\" was sent.",
+      format: "oklch",
+      idPrefix: "fg2",
+      invalid: .true,
+      marker: 2,
+      showRemoveButton: .true,
+      value: {typed: "100 Hello 0"}
+    }
+  }
+
+  emptyState = frame : emptyCode.EmptyState {}
+
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
+
+  Select = frame : select.Select {
+    props: {
+      id: "colorFormat",
+      options: {length: 9},
+      placeholder: "Choose a color format",
+      value: "oklch"
+    }
+  }
+
+  clearForm = frame : button.Button {
+    props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+    width: 100%
+  }
+
+  errorSummary = frame : errorSummaryCode.ErrorSummary {
+    props: {
+      problems: {
+        fieldId: "fg1",
+        length: 1,
+        message: "Color 1: 'lightness' is required"
+      }
+    },
+    width: 100%
+  }
+}
+
+shape1 = shape {
+  left: 361px,
+  top: -15px,
+  width: 0px,
+  height: 0px,
+  fill: rgb(80%, 80%, 80%),
+  type: .rect
+}
+
+export app_3 = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: 1182px,
+  top: -473px,
+  width: 780.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: spacing.spacing.spacing-0,
+    children: [Aside, Main]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Form
+  }
+
+  Form = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-8}},
+    corner-radius: 0px,
+    overflow: .clip,
+    padding: spacing.spacing.spacing-0,
+    children: [Field, FieldSet-Background, FieldSet-Foreground, ButtonGroup],
+
+    Field = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      padding-left: spacing.spacing.spacing-0,
+      padding-right: spacing.spacing.spacing-0,
+      children: [FieldLabel, Select],
+
+      FieldLabel = text {
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Format",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+  }
+
+  FieldSet-Background = frame {
+    top: 160.5px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, bgRow],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Background",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  FieldSet-Foreground = frame {
+    top: 27px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, fg1, fg2, fg3, fg4],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Foreground",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  ButtonGroup = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
+    children: [addColor, createColors, clearForm]
+  }
+
+  Main = frame {
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-8
+      }
+    },
+    overflow: .clip,
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: results
+  }
+
+  results = frame : resultsCode.Results {
+    props: {backgroundColor: "#ffffff", response: {count: 4}}
+  }
+
+  addColor = frame : button.Button {
+    props: {
+      className: "w-full",
+      variant: "secondary",
+      children: "Add Foreground Color"
+    },
+    width: 100%
+  }
+
+  createColors = frame : button.Button {
+    props: {className: "w-full", children: "Create Translucent Colors"},
+    width: 100%
+  }
+
+  clearForm = frame : button.Button {
+    props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+    width: 100%
+  }
+
+  bgRow = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Background",
+      error: "",
+      format: "oklch",
+      idPrefix: "bg",
+      invalid: .false,
+      showRemoveButton: .false,
+      value: {typed: "100 0 0"}
+    }
+  }
+
+  fg1 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 1",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg1",
+      invalid: .false,
+      marker: 1,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg2 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 2",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg2",
+      invalid: .false,
+      marker: 2,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg3 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 3",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg3",
+      invalid: .false,
+      marker: 3,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg4 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 4",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg4",
+      invalid: .false,
+      marker: 4,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
+
+  Select = frame : select.Select {
+    props: {
+      id: "colorFormat",
+      options: {length: 9},
+      placeholder: "Choose a color format",
+      value: "oklch"
+    }
+  }
+}

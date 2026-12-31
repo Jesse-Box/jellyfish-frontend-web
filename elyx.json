@@ -1,0 +1,29 @@
+{
+  "name": "Jellyfish",
+  "assets": {
+    "include": [
+      "design/assets"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "design/assets",
+      "node_modules/@fontsource-variable/inter"
+    ]
+  },
+  "code": {
+    "include": [
+      "src/components/ui",
+      "src/EmptyState",
+      "src/Header",
+      "src/Form",
+      "src/Results",
+      "src/Select",
+      "src/SwatchPair",
+      "src/ThemeToggle"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

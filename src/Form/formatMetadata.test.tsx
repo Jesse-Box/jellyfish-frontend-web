@@ -141,7 +141,7 @@ it('allows submission while the metadata fetch is still pending', async () => {
 	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'white');
 	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'red');
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));

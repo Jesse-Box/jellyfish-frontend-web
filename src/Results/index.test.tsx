@@ -42,10 +42,14 @@ it('renders one swatch pair per result', () => {
 	).not.toBeInTheDocument();
 });
 
-it('paints the preview background from the response', () => {
+it('paints the response background behind each translucent colour', () => {
 	render(<Results response={response} backgroundColor="#FFFFFF" />);
 
-	expect(screen.getByRole('region', { name: 'Color preview' })).toHaveStyle({
+	const translucent = screen.getByRole('img', {
+		name: 'Translucent: rgba(255, 0, 0, 0.5)',
+	});
+
+	expect(translucent.parentElement).toHaveStyle({
 		backgroundColor: 'rgb(10, 20, 30)',
 	});
 });
@@ -54,10 +58,10 @@ it('labels the original swatch with the submitted colour string', () => {
 	render(<Results response={response} backgroundColor="#FFFFFF" />);
 
 	const originalSwatch = screen.getByRole('img', {
-		name: `Original: ${SUBMITTED_COLOR}`,
+		name: `Opaque: ${SUBMITTED_COLOR}`,
 	});
 
-	expect(originalSwatch).toHaveAccessibleName(`Original: ${SUBMITTED_COLOR}`);
+	expect(originalSwatch).toHaveAccessibleName(`Opaque: ${SUBMITTED_COLOR}`);
 	expect(originalSwatch.getAttribute('aria-label')).not.toMatch(
 		/undefined|:\s*$/
 	);

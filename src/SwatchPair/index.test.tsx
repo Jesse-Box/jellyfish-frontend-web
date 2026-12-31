@@ -8,9 +8,9 @@ it('renders an original and a transparent swatch', () => {
 	);
 
 	expect(
-		screen.getByRole('img', { name: 'Original: #FF0000' })
+		screen.getByRole('img', { name: 'Opaque: #FF0000' })
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('img', { name: 'Transparent: rgba(255, 0, 0, 0.5)' })
+		screen.getByRole('img', { name: 'Translucent: rgba(255, 0, 0, 0.5)' })
 	).toBeInTheDocument();
 });

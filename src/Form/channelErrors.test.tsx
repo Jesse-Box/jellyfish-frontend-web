@@ -51,11 +51,11 @@ const single = (colorName: string) =>
 
 const errorSummary = () =>
 	screen
-		.getByRole('heading', { name: 'There is a problem' })
+		.getByRole('heading', { name: "There's a problem" })
 		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submitButton = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(screen.getByRole('combobox'));
@@ -384,7 +384,7 @@ it('attributes a channel finding to the foreground entry that owns it', async ()
 	await chooseFormat(user, 'OKLCH');
 	await fillChannels(user, 'Color', OKLCH_FILLED);
 	await user.click(
-		screen.getByRole('button', { name: 'Add foreground color' })
+		screen.getByRole('button', { name: 'Add Foreground Color' })
 	);
 	await fillChannels(user, 'Color 1', OKLCH_FILLED);
 	await fillChannels(user, 'Color 2', OKLCH_FILLED);

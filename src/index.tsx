@@ -1,4 +1,5 @@
 import ReactDOM from 'react-dom/client';
+import { ThemeProvider } from 'next-themes';
 import './instrument';
 import './index.css';
 import App from './App';
@@ -10,4 +11,8 @@ if (!container) {
 }
 
 const root = ReactDOM.createRoot(container);
-root.render(<App />);
+root.render(
+	<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+		<App />
+	</ThemeProvider>
+);

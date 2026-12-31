@@ -41,18 +41,17 @@ const background = () =>
 	screen.getByRole('textbox', { name: singleFieldName('Color') });
 
 const addButton = () =>
-	screen.getByRole('button', { name: 'Add foreground color' });
+	screen.getByRole('button', { name: 'Add Foreground Color' });
 
-const clearButton = () =>
-	screen.getByRole('button', { name: 'Clear the form' });
+const clearButton = () => screen.getByRole('button', { name: 'Clear Form' });
 
 const errorSummary = () =>
 	screen
-		.getByRole('heading', { name: 'There is a problem' })
+		.getByRole('heading', { name: "There's a problem" })
 		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submitButton = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 const formatControl = () => screen.getByRole('combobox');
 
@@ -97,17 +96,17 @@ it('orders the controls add, submit, then clear', async () => {
 		.getAllByRole('button')
 		.filter(button =>
 			[
-				'Add foreground color',
-				'Create Transparent Colors',
-				'Clear the form',
+				'Add Foreground Color',
+				'Create Translucent Colors',
+				'Clear Form',
 			].includes(button.textContent?.trim() ?? '')
 		)
 		.map(button => button.textContent?.trim());
 
 	expect(order).toEqual([
-		'Add foreground color',
-		'Create Transparent Colors',
-		'Clear the form',
+		'Add Foreground Color',
+		'Create Translucent Colors',
+		'Clear Form',
 	]);
 });
 
@@ -223,7 +222,7 @@ it('clears a submission error', async () => {
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('heading', { name: 'There is a problem' })
+			screen.queryByRole('heading', { name: "There's a problem" })
 		).not.toBeInTheDocument()
 	);
 });

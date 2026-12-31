@@ -30,7 +30,7 @@ function jsonResponse(body: unknown, status: number) {
 
 const errorSummary = () =>
 	screen
-		.getByRole('heading', { name: 'There is a problem' })
+		.getByRole('heading', { name: "There's a problem" })
 		.closest('[tabindex="-1"]') as HTMLElement;
 
 async function chooseFormat(user: UserEvent, label: string) {
@@ -49,7 +49,7 @@ async function submitColors(user: UserEvent, format: string, value: string) {
 		value
 	);
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 }
 
@@ -113,7 +113,7 @@ it('sends the value exactly as typed, without prepending a hash', async () => {
 	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'red');
 	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'blue');
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 
 	await waitFor(() => expect(postCalls()).toHaveLength(1));
@@ -195,7 +195,7 @@ it('sends the assembled channel string and the declared format', async () => {
 	await user.type(channel('Color 1', 'chroma'), '0.2577');
 	await user.type(channel('Color 1', 'hue'), '29.23');
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 
 	await waitFor(() => expect(postCalls()).toHaveLength(1));
@@ -239,11 +239,11 @@ it('renders the transparent swatch from the translucent key', async () => {
 
 	expect(
 		await screen.findByRole('img', {
-			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+			name: 'Translucent: rgba(255, 0, 0, 0.5)',
 		})
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('img', { name: 'Original: #ff0000' })
+		screen.getByRole('img', { name: 'Opaque: #ff0000' })
 	).toBeInTheDocument();
 });
 
@@ -277,11 +277,11 @@ it('renders no colour for a response carrying only the old rgba key', async () =
 	await submitColors(user, 'Hex', '#ff0000');
 
 	expect(
-		await screen.findByRole('img', { name: 'Original: #ff0000' })
+		await screen.findByRole('img', { name: 'Opaque: #ff0000' })
 	).toBeInTheDocument();
 	expect(
 		screen.queryByRole('img', {
-			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+			name: 'Translucent: rgba(255, 0, 0, 0.5)',
 		})
 	).not.toBeInTheDocument();
 });

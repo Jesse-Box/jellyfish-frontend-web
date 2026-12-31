@@ -56,13 +56,13 @@ it('keeps the results panel when the form is cleared', async () => {
 	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'white');
 	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'red');
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 
-	const swatch = await screen.findByRole('img', { name: 'Original: red' });
+	const swatch = await screen.findByRole('img', { name: 'Opaque: red' });
 	expect(swatch).toBeInTheDocument();
 
-	await user.click(screen.getByRole('button', { name: 'Clear the form' }));
+	await user.click(screen.getByRole('button', { name: 'Clear Form' }));
 
 	await waitFor(() =>
 		expect(screen.getByRole('textbox', { name: 'Color hex' })).toHaveValue(
@@ -71,10 +71,10 @@ it('keeps the results panel when the form is cleared', async () => {
 	);
 
 	expect(
-		screen.getByRole('img', { name: 'Original: red' })
+		screen.getByRole('img', { name: 'Opaque: red' })
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('img', { name: 'Transparent: rgba(255, 0, 0, 0.5)' })
+		screen.getByRole('img', { name: 'Translucent: rgba(255, 0, 0, 0.5)' })
 	).toBeInTheDocument();
 	expect(
 		screen.queryByRole('heading', { name: 'No colors generated yet' })

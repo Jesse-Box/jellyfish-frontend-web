@@ -30,7 +30,7 @@ function renderForm() {
 }
 
 const summaryHeading = () =>
-	screen.getByRole('heading', { level: 2, name: 'There is a problem' });
+	screen.getByRole('heading', { level: 2, name: "There's a problem" });
 
 const summary = () =>
 	summaryHeading().closest('[tabindex="-1"]') as HTMLElement;
@@ -38,10 +38,10 @@ const summary = () =>
 const entry = (name: string) => screen.getByRole('link', { name });
 
 const submit = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 const addButton = () =>
-	screen.getByRole('button', { name: 'Add foreground color' });
+	screen.getByRole('button', { name: 'Add Foreground Color' });
 
 const channel = (colorName: string, label: string, glyph: string) =>
 	screen.getByLabelText(`${colorName} channel ${label} ${glyph}`);
@@ -347,7 +347,7 @@ it('changes nothing at all on a successful submit', async () => {
 	await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
 	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
+		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
 	expect(document.title).toBe(PAGE_TITLE);
 	expect(submit()).toHaveFocus();
@@ -358,14 +358,14 @@ it('shows no summary before any submit attempt', async () => {
 	const { user } = renderForm();
 
 	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
+		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
 
 	await chooseFormat(user, 'RGB');
 	await user.type(channel('Color', 'red', 'R'), '255');
 
 	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
+		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
 	expect(document.title).toBe(PAGE_TITLE);
 });
@@ -584,7 +584,7 @@ it('clears every backend finding once a submit succeeds', async () => {
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('heading', { name: 'There is a problem' })
+			screen.queryByRole('heading', { name: "There's a problem" })
 		).not.toBeInTheDocument()
 	);
 	expect(channel('Color 1', 'red', 'R')).toHaveAccessibleDescription('');
@@ -637,7 +637,7 @@ it('clears a client validation error when the format changes', async () => {
 	await chooseFormat(user, 'OKLCH');
 
 	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
+		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
 	expect(invalidLabels()).toEqual([]);
 	expect(channel('Color 1', 'lightness', 'L')).toHaveAccessibleDescription(
@@ -662,7 +662,7 @@ it('clears a backend finding when the format changes', async () => {
 	await chooseFormat(user, 'OKLCH');
 
 	expect(
-		screen.queryByRole('heading', { name: 'There is a problem' })
+		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
 	expect(invalidLabels()).toEqual([]);
 	expect(channel('Color 1', 'lightness', 'L')).toHaveAccessibleDescription(

@@ -35,7 +35,8 @@ const colorHeading = (name: string) =>
 	screen.getByRole('heading', { level: 3, name });
 
 const colorSection = (name: string) => {
-	const wrapper = colorHeading(name).parentElement;
+	// The heading's row sits inside the colour's own wrapper, which holds its error.
+	const wrapper = colorHeading(name).parentElement?.parentElement;
 
 	if (!wrapper) {
 		throw new Error(`The heading ${name} has no wrapper element`);
@@ -45,10 +46,10 @@ const colorSection = (name: string) => {
 };
 
 const submit = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 const addButton = () =>
-	screen.getByRole('button', { name: 'Add foreground color' });
+	screen.getByRole('button', { name: 'Add Foreground Color' });
 
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(screen.getByRole('combobox'));
@@ -223,11 +224,7 @@ it('gives each colour a level three heading under the card headings', async () =
 		.getAllByRole('heading', { level: 2 })
 		.map(heading => heading.textContent);
 
-	expect(cardHeadings).toEqual([
-		'Color Format',
-		'Background Color',
-		'Foreground Colors',
-	]);
+	expect(cardHeadings).toEqual(['Background', 'Foreground']);
 });
 
 it('announces each colour name once, as a heading and nowhere else', async () => {
@@ -443,7 +440,7 @@ it('leaves the tab order through the colours unchanged', async () => {
 		screen.getByRole('button', { name: 'Remove Color 2' }),
 		addButton(),
 		submit(),
-		screen.getByRole('button', { name: 'Clear the form' }),
+		screen.getByRole('button', { name: 'Clear Form' }),
 	];
 
 	sequence[0]?.focus();

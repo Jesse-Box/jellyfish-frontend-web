@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import * as Sentry from '@sentry/react';
 import Form from './Form';
+import Header from './Header';
 import type { ColorFormValues, SubmitResult } from './Form';
 import Results from './Results';
 import type { ColorError, ColorsResponse } from './api/types';
@@ -72,6 +75,7 @@ function App() {
 			const data: ColorsResponse = await apiResponse.json();
 			setResponse(data);
 			setBackgroundColor(formData.backgroundColor);
+			toast.success('Colors generated successfully!');
 
 			return { success: true };
 		} catch (error) {
@@ -85,28 +89,25 @@ function App() {
 	};
 
 	return (
-		<div>
-			<header className="px-6 py-4 border-b border-gray-300 flex items-center justify-between">
-				<h1 className="text-2xl font-bold text-left">Jellyfish</h1>
-				<span className="text-sm text-gray-600 font-medium">
-					110% vibez
-				</span>
-			</header>
+		<div className="flex min-h-screen flex-col">
+			<Header commit={__GIT_COMMIT__} />
 
-			<div className="flex flex-col lg:flex-row lg:h-screen gap-4 p-6">
+			<div className="flex flex-1 flex-col lg:flex-row">
 				{/* Form Sidebar */}
-				<div className="lg:w-80 lg:flex-shrink-0">
+				<aside className="border-b border-border px-4 pt-8 pb-8 lg:w-[375px] lg:shrink-0 lg:border-r lg:border-b-0">
 					<Form onSubmit={handleFormSubmit} />
-				</div>
+				</aside>
 
 				{/* Results Panel */}
-				<div className="lg:flex-1 lg:overflow-y-auto">
+				<main className="flex flex-1 flex-col gap-8 px-4 pt-8 pb-8 lg:overflow-y-auto">
 					<Results
 						response={response}
 						backgroundColor={backgroundColor}
 					/>
-				</div>
+				</main>
 			</div>
+
+			<Toaster />
 		</div>
 	);
 }

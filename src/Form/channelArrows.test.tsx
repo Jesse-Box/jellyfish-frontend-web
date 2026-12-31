@@ -36,7 +36,7 @@ const removeButton = (colorName: string) =>
 	screen.getByRole('button', { name: `Remove ${colorName}` });
 
 const addButton = () =>
-	screen.getByRole('button', { name: 'Add foreground color' });
+	screen.getByRole('button', { name: 'Add Foreground Color' });
 
 const foregroundHeadings = () =>
 	screen.getAllByRole('heading', { level: 3 }).slice(1);

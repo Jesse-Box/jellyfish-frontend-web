@@ -4,15 +4,8 @@ import { useForm, useStore } from '@tanstack/react-form';
 import type { DeepKeys } from '@tanstack/react-form';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select';
+import Select from '../Select';
 import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
@@ -564,7 +557,7 @@ function Form({ onSubmit }: FormProps) {
 
 	return (
 		<form
-			className="flex flex-col gap-2"
+			className="flex flex-col gap-8"
 			onSubmit={event => {
 				event.preventDefault();
 				setSubmissionError(null);
@@ -574,137 +567,97 @@ function Form({ onSubmit }: FormProps) {
 		>
 			<ErrorSummary problems={problems} summaryRef={summaryRef} />
 
-			<Card>
-				<CardHeader>
-					<CardTitle role="heading" aria-level={2}>
-						Color Format
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="flex flex-col gap-2">
-					<form.Field name="colorFormat">
-						{field => {
-							const error = firstErrorMessage(
-								field.state.meta.errors
-							);
+			<form.Field name="colorFormat">
+				{field => {
+					const error = firstErrorMessage(field.state.meta.errors);
 
-							return (
-								<div className="flex flex-col gap-1">
-									<Label
-										htmlFor="colorFormat"
-										className="sr-only"
-									>
-										Color format for every color in this
-										request
-									</Label>
-									<Select
-										value={field.state.value}
-										onValueChange={value => {
-											field.handleChange(value);
-											clearChannelsForFormat(value);
-										}}
-										items={formatOptions.map(option => ({
-											value: option.name,
-											label: option.label,
-										}))}
-									>
-										<SelectTrigger
-											id="colorFormat"
-											aria-invalid={Boolean(error)}
-											aria-describedby={
-												error
-													? 'colorFormat-error'
-													: undefined
-											}
-										>
-											<SelectValue placeholder="Choose a color format" />
-										</SelectTrigger>
-										<SelectContent>
-											{formatOptions.map(option => (
-												<SelectItem
-													key={option.name}
-													value={option.name}
-												>
-													{option.label}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									{error && (
-										<p
-											id="colorFormat-error"
-											className="text-sm text-destructive"
-										>
-											{error}
-										</p>
-									)}
-								</div>
-							);
-						}}
-					</form.Field>
-				</CardContent>
-			</Card>
-
+					return (
+						<div className="flex flex-col gap-2">
+							<Label
+								htmlFor="colorFormat"
+								className="text-sm leading-tight font-semibold"
+							>
+								Format
+							</Label>
+							<Select
+								id="colorFormat"
+								value={field.state.value}
+								placeholder="Choose a color format"
+								invalid={Boolean(error)}
+								describedBy={error ? 'colorFormat-error' : undefined}
+								options={formatOptions.map(option => ({
+									value: option.name,
+									label: option.label,
+								}))}
+								onValueChange={value => {
+									field.handleChange(value as ColorFormat);
+									clearChannelsForFormat(value as ColorFormat);
+								}}
+							/>
+							{error && (
+								<p
+									id="colorFormat-error"
+									className="text-sm text-destructive"
+								>
+									{error}
+								</p>
+							)}
+						</div>
+					);
+				}}
+			</form.Field>
 			<form.Subscribe selector={state => state.values.colorFormat}>
 				{colorFormat => {
 					return (
 						<>
-							<Card>
-								<CardHeader>
-									<CardTitle role="heading" aria-level={2}>
-										Background Color
-									</CardTitle>
-								</CardHeader>
-								<CardContent className="flex flex-col gap-2">
-									<form.Field
-										name="backgroundColor"
-										validators={{
-											onSubmit: ({ value, fieldApi }) =>
-												colorFieldError(
-													value,
-													fieldApi.form.state.values
-														.colorFormat
-												),
-										}}
-									>
-										{field => {
-											return (
-												<ColorFields
-													idPrefix="backgroundInput"
-													colorName="Color"
-													format={colorFormat}
-													value={field.state.value}
-													onValueChange={next => {
-														clearBackgroundBackendErrors(
-															changedChannelKeys(
-																colorFormat,
-																field.state
-																	.value,
-																next
-															)
-														);
-														field.handleChange(
+							<div className="flex flex-col gap-2">
+								<h2 className="text-sm leading-tight font-semibold">
+									Background
+								</h2>
+								<form.Field
+									name="backgroundColor"
+									validators={{
+										onSubmit: ({ value, fieldApi }) =>
+											colorFieldError(
+												value,
+												fieldApi.form.state.values
+													.colorFormat
+											),
+									}}
+								>
+									{field => {
+										return (
+											<ColorFields
+												idPrefix="backgroundInput"
+												colorName="Color"
+												format={colorFormat}
+												value={field.state.value}
+												onValueChange={next => {
+													clearBackgroundBackendErrors(
+														changedChannelKeys(
+															colorFormat,
+															field.state.value,
 															next
-														);
-													}}
-													error={backgroundMessage}
-													invalid={
-														backgroundBackendErrors.length >
-														0
-													}
-													invalidChannels={faultingChannels(
-														field.state.value,
-														backgroundBackendErrors.map(
-															entry =>
-																entry.channel
 														)
-													)}
-												/>
-											);
-										}}
-									</form.Field>
-								</CardContent>
-							</Card>
-
+													);
+													field.handleChange(next);
+												}}
+												error={backgroundMessage}
+												invalid={
+													backgroundBackendErrors.length >
+													0
+												}
+												invalidChannels={faultingChannels(
+													field.state.value,
+													backgroundBackendErrors.map(
+														entry => entry.channel
+													)
+												)}
+											/>
+										);
+									}}
+								</form.Field>
+							</div>
 							<form.Field name="foregroundColors" mode="array">
 								{foregroundList => {
 									const entries = foregroundList.state.value;
@@ -717,149 +670,140 @@ function Form({ onSubmit }: FormProps) {
 									);
 
 									return (
-										<Card>
-											<CardHeader>
-												<CardTitle
-													role="heading"
-													aria-level={2}
-												>
-													Foreground Colors
-												</CardTitle>
-											</CardHeader>
-											<CardContent className="flex flex-col gap-2">
-												<CompositeRoot
-													orientation="vertical"
-													loopFocus={false}
-													enableHomeAndEndKeys
-													rootRef={foregroundListRef}
-													highlightedIndex={
-														highlightedColor
-													}
-													onHighlightedIndexChange={
-														setHighlightedColor
-													}
-													className="flex flex-col gap-2"
-													props={[
-														{
-															onBlur: resetColorListEntry,
-															onKeyDown:
-																leaveColorListForward,
-														},
-													]}
-												>
-													{entries.map(
-														(entry, index) => (
-															<form.Field
-																key={entry.id}
-																name={`foregroundColors[${index}]`}
-																validators={{
-																	onSubmit: ({
-																		value,
-																		fieldApi,
-																	}) =>
-																		colorFieldError(
-																			value,
-																			fieldApi
-																				.form
-																				.state
-																				.values
-																				.colorFormat
-																		),
-																}}
-															>
-																{field => {
-																	return (
-																		<ColorFields
-																			idPrefix={`foregroundInput-${entry.id}`}
-																			colorName={foregroundLabel(
-																				index +
-																					1
-																			)}
-																			format={
-																				colorFormat
-																			}
-																			marker={
-																				index +
-																				1
-																			}
-																			value={
-																				field
-																					.state
-																					.value
-																			}
-																			onValueChange={next => {
-																				clearForegroundBackendErrors(
-																					entry.id,
-																					changedChannelKeys(
-																						colorFormat,
-																						field
-																							.state
-																							.value,
-																						next
-																					)
-																				);
-																				field.handleChange(
-																					{
-																						id: entry.id,
-																						...next,
-																					}
-																				);
-																			}}
-																			error={foregroundMessage(
-																				index,
-																				entry.id
-																			)}
-																			invalid={failingIds.has(
-																				entry.id
-																			)}
-																			invalidChannels={faultingChannels(
+										<div className="flex flex-col gap-2">
+											<h2 className="text-sm leading-tight font-semibold">
+												Foreground
+											</h2>
+											<CompositeRoot
+												orientation="vertical"
+												loopFocus={false}
+												enableHomeAndEndKeys
+												rootRef={foregroundListRef}
+												highlightedIndex={
+													highlightedColor
+												}
+												onHighlightedIndexChange={
+													setHighlightedColor
+												}
+												className="flex flex-col gap-2"
+												props={[
+													{
+														onBlur: resetColorListEntry,
+														onKeyDown:
+															leaveColorListForward,
+													},
+												]}
+											>
+												{entries.map((entry, index) => (
+													<form.Field
+														key={entry.id}
+														name={`foregroundColors[${index}]`}
+														validators={{
+															onSubmit: ({
+																value,
+																fieldApi,
+															}) =>
+																colorFieldError(
+																	value,
+																	fieldApi
+																		.form
+																		.state
+																		.values
+																		.colorFormat
+																),
+														}}
+													>
+														{field => {
+															return (
+																<ColorFields
+																	idPrefix={`foregroundInput-${entry.id}`}
+																	colorName={foregroundLabel(
+																		index +
+																			1
+																	)}
+																	format={
+																		colorFormat
+																	}
+																	marker={
+																		index +
+																		1
+																	}
+																	value={
+																		field
+																			.state
+																			.value
+																	}
+																	onValueChange={next => {
+																		clearForegroundBackendErrors(
+																			entry.id,
+																			changedChannelKeys(
+																				colorFormat,
 																				field
 																					.state
 																					.value,
-																				targets
-																					.filter(
-																						target =>
-																							target.entryId ===
-																							entry.id
-																					)
-																					.map(
-																						target =>
-																							target.channel
-																					)
-																			)}
-																			showRemoveButton={
-																				entries.length >
-																				1
+																				next
+																			)
+																		);
+																		field.handleChange(
+																			{
+																				id: entry.id,
+																				...next,
 																			}
-																			onColumnMove={
-																				moveColorColumn
-																			}
-																			onRemove={() => {
-																				if (
-																					entries.length >
-																					1
-																				) {
-																					foregroundList.removeValue(
-																						index
-																					);
-																					focusColorHeading(
-																						Math.max(
-																							0,
-																							index -
-																								1
-																						)
-																					);
-																				}
-																			}}
-																		/>
-																	);
-																}}
-															</form.Field>
-														)
-													)}
-												</CompositeRoot>
-											</CardContent>
-										</Card>
+																		);
+																	}}
+																	error={foregroundMessage(
+																		index,
+																		entry.id
+																	)}
+																	invalid={failingIds.has(
+																		entry.id
+																	)}
+																	invalidChannels={faultingChannels(
+																		field
+																			.state
+																			.value,
+																		targets
+																			.filter(
+																				target =>
+																					target.entryId ===
+																					entry.id
+																			)
+																			.map(
+																				target =>
+																					target.channel
+																			)
+																	)}
+																	showRemoveButton={
+																		entries.length >
+																		1
+																	}
+																	onColumnMove={
+																		moveColorColumn
+																	}
+																	onRemove={() => {
+																		if (
+																			entries.length >
+																			1
+																		) {
+																			foregroundList.removeValue(
+																				index
+																			);
+																			focusColorHeading(
+																				Math.max(
+																					0,
+																					index -
+																						1
+																				)
+																			);
+																		}
+																	}}
+																/>
+															);
+														}}
+													</form.Field>
+												))}
+											</CompositeRoot>
+										</div>
 									);
 								}}
 							</form.Field>
@@ -887,7 +831,7 @@ function Form({ onSubmit }: FormProps) {
 					}}
 				>
 					<Plus aria-hidden="true" />
-					Add foreground color
+					Add Foreground Color
 				</Button>
 
 				<form.Subscribe selector={state => state.isSubmitting}>
@@ -899,7 +843,7 @@ function Form({ onSubmit }: FormProps) {
 						>
 							{isSubmitting
 								? 'Sending...'
-								: 'Create Transparent Colors'}
+								: 'Create Translucent Colors'}
 						</Button>
 					)}
 				</form.Subscribe>
@@ -907,11 +851,10 @@ function Form({ onSubmit }: FormProps) {
 				<Button
 					type="button"
 					variant="ghost"
-					size="sm"
-					className="w-full text-muted-foreground"
+					className="w-full"
 					onClick={clearForm}
 				>
-					Clear the form
+					Clear Form
 				</Button>
 			</div>
 		</form>
