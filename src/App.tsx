@@ -5,7 +5,7 @@ import * as Sentry from '@sentry/react';
 import Form from './Form';
 import Header from '@/components/Header';
 import type { ColorFormValues, SubmitResult } from './Form';
-import Results from './Results';
+import Results from '@/components/Results';
 import type { ColorError, ColorsResponse } from './api/types';
 import { readColorErrors } from './api/types';
 import { errorMessage } from '@/lib/errorMessage';
