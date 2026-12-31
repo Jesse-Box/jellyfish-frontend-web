@@ -6,6 +6,7 @@ import "design/assets/Pasted SVG.svg" as PastedSVG
 import "design/assets/exclamation-triangle.svg" as exclamation-triangle
 import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
+import "design/components/EmptyState.elyx" as emptyLib
 
 export app = frame {
   meta: {code: "src/App.tsx#default"},
@@ -48,19 +49,7 @@ export app = frame {
   span = frame {
     width: .auto,
     height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}},
-    children: vibez
-  }
-
-  vibez = text {
-    width: .auto,
-    height: .auto,
-    fill: rgb(28.8833%, 33.3546%, 39.6116%),
-    contents: "110% vibez",
-    font-size: typography.font-size.text-sm,
-    font-family: "Inter",
-    font-style: "Regular",
-    line-height: typography.line-height.leading-text-sm
+    layout: {stack: {direction: .column, align-items: .stretch}}
   }
 
   div = frame {
@@ -92,7 +81,7 @@ export app = frame {
     },
     overflow: .clip,
     padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
-    children: [AlertSuccess, Swatches]
+    children: Swatches
   }
 
   Form = frame {
@@ -101,8 +90,531 @@ export app = frame {
     width: .auto,
     height: 100%,
     layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-8}},
-    fill: colors.colors.card,
-    corner-radius: radius.radius.xl,
+    corner-radius: 0px,
+    overflow: .clip,
+    padding: spacing.spacing.spacing-0,
+    children: [Field, FieldSet-Background, FieldSet-Foreground, ButtonGroup],
+
+    Field = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      padding-left: spacing.spacing.spacing-0,
+      padding-right: spacing.spacing.spacing-0,
+      children: [FieldLabel, Select],
+
+      FieldLabel = text {
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Format",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+  }
+
+  Select = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    border: colors.colors.input,
+    corner-radius: radius.radius.lg,
+    padding: spacing.spacing.spacing-2,
+    children: [Value, chevron-downsvg],
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.foreground,
+      contents: "Hex",
+      font-size: typography.font-size.text-base,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
+    }
+  }
+
+  chevron-downsvg = asset {
+    left: -322.6885px,
+    top: -263.6482px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    contents: chevron-down
+  }
+
+  FieldSet-Background = frame {
+    top: 160.5px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, FieldGroup-Validation],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Background",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+
+    InputGroup-hex = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "#",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none
+      }
+    }
+  }
+
+  InputGroupAddon = frame {
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    padding: [
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-0,
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-2
+    ],
+    children: FieldSet-Background.InputGroup-hex.Value
+  }
+
+  Input = frame {
+    left: 0px,
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    padding: spacing.spacing.spacing-2,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      display: .hidden,
+      fill: colors.colors.primary,
+      contents: "100",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none,
+      font-features: .tabular-figures
+    }
+  }
+
+  FieldGroup = frame {
+    width: 100%,
+    layout: {
+      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
+    },
+    children: FieldSet-Background.InputGroup-hex
+  }
+
+  InputGroupAddon-InlineEnd = frame {
+    left: 40.3333px,
+    display: .hidden,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    padding: [
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-0
+    ],
+    children: exclamation-trianglesvg_2
+  }
+
+  FieldSet-Foreground = frame {
+    top: 27px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, FieldGroup-Color1-Validation],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Foreground",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
+
+      Value = text {
+        width: .auto,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "#",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+    }
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness]
+    }
+
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        display: .hidden,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  FieldGroup-Validation = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldGroup
+  }
+
+  FieldGroup-Color1-Validation = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldSet-Foreground.FieldGroup-Color1
+  }
+
+  ButtonSecondary = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    fill: colors.colors.secondary,
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors
+  }
+
+  CreateTransparentColors = text {
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.primary,
+    contents: "Add Foreground Color",
+    font-size: typography.font-size.text-sm,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-medium,
+    line-height: typography.line-height.leading-none,
+    align: .center
+  }
+
+  Button = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    fill: colors.colors.primary,
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.primary-foreground,
+      contents: "Create Translucent Colors",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none,
+      align: .center
+    }
+  }
+
+  ButtonGroup = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
+    children: [ButtonSecondary, Button, ButtonGhost]
+  }
+
+  Tag1 = frame {
+    left: -717.5px,
+    top: -104px,
+    width: spacing.spacing.spacing-5,
+    height: spacing.spacing.spacing-5,
+    fill: colors.colors.secondary,
+    corner-radius: radius.radius.rounded-full,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.primary,
+      contents: "1",
+      font-size: typography.font-size.text-xs,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: typography.line-height.leading-text-xs,
+      font-features: .tabular-figures,
+      align: .center,
+      vertical-align: .center
+    }
+  }
+
+  exclamation-trianglesvg_2 = asset {
+    left: -337.1232px,
+    top: -334.1711px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    fill: colors.colors.destructive,
+    contents: exclamation-triangle
+  }
+
+  ButtonGhost = frame {
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Clear Form",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none,
+      align: .center
+    }
+  }
+
+  Swatches = frame {
+    top: 203px,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: [h2, emptyState],
+
+    h2 = text {
+      left: 0px,
+      top: 88px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Output",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  emptyState = frame : emptyLib.emptyState {
+    height: 100%,
+
+    emptyHeader {
+      emptyDescription {
+        contents: "Enter a background color and at least one foreground color, then click \"Create Translucent Colors\" to see your color palette with transparency applied.",
+        line-height: typography.line-height.leading-normal
+      }
+
+      emptyTitle {
+        font-size: typography.font-size.text-base,
+        font-style: "SemiBold"
+      }
+    }
+  }
+}
+
+export app_2 = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: 365.8131px,
+  top: -473px,
+  width: 780.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  Header = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: colors.colors.border, sides: .bottom},
+    padding: [spacing.spacing.spacing-3, spacing.spacing.spacing-4],
+    children: [Jellyfish, span]
+  }
+
+  Jellyfish = text {
+    left: 16px,
+    top: 8px,
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.foreground,
+    contents: "Jellyfish",
+    font-size: typography.font-size.text-base,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-bold,
+    line-height: typography.line-height.leading-text-xs
+  }
+
+  span = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}}
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: spacing.spacing.spacing-0,
+    children: [Aside, Main_2]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Form
+  }
+
+  Form = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-8}},
+    corner-radius: 0px,
     overflow: .clip,
     padding: spacing.spacing.spacing-0,
     children: [
@@ -112,6 +624,1144 @@ export app = frame {
       FieldSet-Foreground,
       ButtonGroup
     ],
+
+    Field = frame {
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      padding-left: spacing.spacing.spacing-0,
+      padding-right: spacing.spacing.spacing-0,
+      children: [FieldLabel, Select],
+
+      FieldLabel = text {
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Format",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+  }
+
+  ErrorMessage = frame {
+    left: 8px,
+    top: 593px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .stretch}},
+    border: colors.colors.border,
+    corner-radius: radius.radius.md,
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [IconWrapper, div_2]
+  }
+
+  IconWrapper = frame {
+    left: 0px,
+    top: 0px,
+    height: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding: [
+      spacing.spacing.spacing-3,
+      spacing.spacing.spacing-0,
+      spacing.spacing.spacing-3,
+      spacing.spacing.spacing-2
+    ],
+    children: exclamation-trianglesvg
+  }
+
+  div_2 = frame {
+    left: 0px,
+    top: 48px,
+    width: 100%,
+    layout: {stack: {direction: .column, align-items: .center}},
+    padding: spacing.spacing.spacing-2,
+    children: [AlertTitle, AlertDescription],
+
+    AlertTitle = text {
+      doc: "a",
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "Theres a problem",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-normal
+    }
+  }
+
+  AlertDescription = text {
+    width: 100%,
+    height: .auto,
+    fill: colors.colors.primary,
+    subrange: {range: [0, 32], underline: .single},
+    contents: "Color 1: 'lightness' is required",
+    font-size: typography.font-size.text-sm,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-normal,
+    line-height: typography.line-height.leading-normal,
+    vertical-align: .center
+  }
+
+  Select = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    border: colors.colors.input,
+    corner-radius: radius.radius.lg,
+    padding: spacing.spacing.spacing-2,
+    children: [Value, chevron-downsvg],
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.foreground,
+      contents: "oklch()",
+      font-size: typography.font-size.text-base,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
+    }
+  }
+
+  chevron-downsvg = asset {
+    left: -322.6885px,
+    top: -263.6482px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    contents: chevron-down
+  }
+
+  FieldSet-Background = frame {
+    top: 160.5px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [FieldLegend, FieldGroup-Validation],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Background",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none
+      }
+    }
+  }
+
+  FieldGroup-Validation = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldGroup
+  }
+
+  FieldGroup = frame {
+    width: 100%,
+    layout: {
+      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
+    },
+    children: [
+      FieldSet-Background.InputGroup-Lightness,
+      InputGroup-Chroma,
+      InputGroup-Hue
+    ]
+  }
+
+  InputGroupAddon = frame {
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    padding: [
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-0,
+      spacing.spacing.spacing-2,
+      spacing.spacing.spacing-2
+    ],
+    children: FieldSet-Background.InputGroup-Lightness.Value
+  }
+
+  Input = frame {
+    left: 0px,
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    padding: spacing.spacing.spacing-2,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.primary,
+      contents: "100",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none,
+      font-features: .tabular-figures
+    }
+  }
+
+  InputGroup-Chroma = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {stack: {align-items: .center}},
+    border: colors.colors.input,
+    corner-radius: radius.radius.md,
+    padding: spacing.spacing.spacing-0,
+    children: [Input-Group-Addon, Input],
+
+    Input-Group-Addon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: Value
+    }
+
+    Value = text {
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.muted-foreground,
+      contents: "C",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "0",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  InputGroup-Hue = frame {
+    left: 0px,
+    top: 38px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {stack: {align-items: .center}},
+    border: colors.colors.input,
+    corner-radius: radius.radius.md,
+    padding: spacing.spacing.spacing-0,
+    children: [Input-Group-Addon, Input],
+
+    Input-Group-Addon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: Value
+    }
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.muted-foreground,
+      contents: "H",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "0",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+  }
+
+  FieldSet-Foreground = frame {
+    top: 27px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    padding-left: spacing.spacing.spacing-0,
+    padding-right: spacing.spacing.spacing-0,
+    children: [
+      FieldLegend,
+      FieldGroup-Color1-Validation,
+      FieldGroup-Color2-Validation
+    ],
+
+    FieldLegend = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.foreground,
+      contents: "Foreground",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-semibold,
+      line-height: typography.line-height.leading-tight
+    }
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: " ",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+
+    InputGroupAddon-InlineEnd = frame {
+      left: 40.3333px,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0
+      ],
+      children: exclamation-trianglesvg_5
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "'lightness' is required",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  FieldGroup-Color1-Validation = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: [
+      FieldSet-Foreground.FieldGroup-Color1,
+      FieldSet-Foreground.FieldValidation
+    ]
+  }
+
+  FieldGroup-Color2-Validation = frame {
+    top: 46px,
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: [FieldGroup-Color1, FieldValidation],
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {
+          justify-content: .center,
+          align-items: .center,
+          item-gap: spacing.spacing.spacing-1
+        }
+      },
+      children: [Tag2, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "100",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "Hello",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    InputGroupAddon-InlineEnd_2 = frame {
+      left: 3px,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0
+      ],
+      children: exclamation-trianglesvg_9
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    FieldValidation = text {
+      top: 0px,
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.destructive,
+      contents: "'chroma' must be a number, but string \"Hello\" was sent.",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-tight
+    }
+  }
+
+  ButtonGroup = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
+    children: [ButtonSecondary, Button, ButtonGhost]
+  }
+
+  ButtonSecondary = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    fill: colors.colors.secondary,
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors
+  }
+
+  CreateTransparentColors = text {
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.primary,
+    contents: "Add Foreground Color",
+    font-size: typography.font-size.text-sm,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-medium,
+    line-height: typography.line-height.leading-none,
+    align: .center
+  }
+
+  Button = frame {
+    left: 0px,
+    top: 513px,
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    fill: colors.colors.primary,
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.primary-foreground,
+      contents: "Create Translucent Colors",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none,
+      align: .center
+    }
+  }
+
+  Tag1 = frame {
+    left: -717.5px,
+    top: -104px,
+    width: spacing.spacing.spacing-5,
+    height: spacing.spacing.spacing-5,
+    fill: colors.colors.secondary,
+    corner-radius: radius.radius.rounded-full,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.primary,
+      contents: "1",
+      font-size: typography.font-size.text-xs,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: typography.line-height.leading-text-xs,
+      font-features: .tabular-figures,
+      align: .center,
+      vertical-align: .center
+    }
+  }
+
+  exclamation-trianglesvg = asset {
+    left: -329.1232px,
+    top: -334.1711px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    fill: colors.colors.destructive,
+    contents: exclamation-triangle
+  }
+
+  exclamation-trianglesvg_5 = asset {
+    left: -337.1232px,
+    top: -334.1711px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    fill: colors.colors.destructive,
+    contents: exclamation-triangle
+  }
+
+  exclamation-trianglesvg_9 = asset {
+    left: -373.1232px,
+    top: -334.1711px,
+    width: spacing.spacing.spacing-4,
+    height: spacing.spacing.spacing-4,
+    fill: colors.colors.destructive,
+    contents: exclamation-triangle
+  }
+
+  ButtonGhost = frame {
+    width: 100%,
+    height: spacing.spacing.spacing-8,
+    layout: {
+      stack: {
+        justify-content: .center,
+        align-items: .center,
+        item-gap: spacing.spacing.spacing-1-5
+      }
+    },
+    border: .transparent,
+    corner-radius: radius.radius.md,
+    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
+    children: CreateTransparentColors,
+
+    CreateTransparentColors = text {
+      width: .auto,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Clear Form",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none,
+      align: .center
+    }
+  }
+
+  Tag2 = frame {
+    left: -879px,
+    top: -104px,
+    width: spacing.spacing.spacing-5,
+    height: spacing.spacing.spacing-5,
+    fill: colors.colors.secondary,
+    corner-radius: radius.radius.rounded-full,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.primary,
+      contents: "2",
+      font-size: typography.font-size.text-xs,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: typography.line-height.leading-text-xs,
+      font-features: .tabular-figures,
+      align: .center,
+      vertical-align: .center
+    }
+  }
+
+  Main_2 = frame {
+    left: 288.75px,
+    width: 100%,
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-8
+      }
+    },
+    overflow: .clip,
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Swatches,
+
+    Swatches = frame {
+      top: 203px,
+      layout: {
+        stack: {
+          direction: .column,
+          align-items: .stretch,
+          item-gap: spacing.spacing.spacing-2
+        }
+      },
+      children: [h2, emptyState],
+
+      h2 = text {
+        left: 0px,
+        top: 88px,
+        width: .auto,
+        height: .auto,
+        fill: colors.colors.foreground,
+        contents: "Output",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-semibold,
+        line-height: typography.line-height.leading-tight
+      }
+    }
+
+    emptyState = frame : emptyLib.emptyState {
+      height: 100%,
+
+      emptyHeader {
+        emptyDescription {
+          contents: "Enter a background color and at least one foreground color, then click \"Create Translucent Colors\" to see your color palette with transparency applied.",
+          line-height: typography.line-height.leading-normal
+        }
+
+        emptyTitle {
+          font-size: typography.font-size.text-base,
+          font-style: "SemiBold"
+        }
+      }
+    }
+  }
+}
+
+shape1 = shape {
+  left: 361px,
+  top: -15px,
+  width: 0px,
+  height: 0px,
+  fill: rgb(80%, 80%, 80%),
+  type: .rect
+}
+
+export app_3 = frame {
+  meta: {code: "src/App.tsx#default"},
+  left: 1182px,
+  top: -473px,
+  width: 780.0001px,
+  height: .auto,
+  layout: {stack: {direction: .column, align-items: .stretch}},
+  fill: colors.colors.background,
+  children: ErrorBoundary,
+
+  ErrorBoundary = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Header, div]
+  }
+
+  Header = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    border: {color: colors.colors.border, sides: .bottom},
+    padding: [spacing.spacing.spacing-3, spacing.spacing.spacing-4],
+    children: [Jellyfish, span]
+  }
+
+  Jellyfish = text {
+    left: 16px,
+    top: 8px,
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.foreground,
+    contents: "Jellyfish",
+    font-size: typography.font-size.text-base,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-bold,
+    line-height: typography.line-height.leading-text-xs
+  }
+
+  span = frame {
+    width: .auto,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}}
+  }
+
+  div = frame {
+    width: .auto,
+    height: 900px,
+    layout: {stack: {align-items: .stretch}},
+    padding: spacing.spacing.spacing-0,
+    children: [Aside, Main]
+  }
+
+  Aside = frame {
+    width: 375px,
+    height: .auto,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    border: {color: colors.colors.border, sides: .right},
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: Form
+  }
+
+  Form = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-8}},
+    corner-radius: 0px,
+    overflow: .clip,
+    padding: spacing.spacing.spacing-0,
+    children: [Field, FieldSet-Background, FieldSet-Foreground, ButtonGroup],
 
     Field = frame {
       width: 100%,
@@ -206,7 +1856,7 @@ export app = frame {
       border: colors.colors.input,
       corner-radius: radius.radius.md,
       padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+      children: [InputGroupAddon, Input],
 
       Value = text {
         width: 100%,
@@ -214,11 +1864,35 @@ export app = frame {
         fill: colors.colors.muted-foreground,
         contents: "L",
         font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
+        font-family: "Inter",
         font-style: typography.font-weight.font-normal,
         line-height: typography.line-height.leading-none
       }
     }
+  }
+
+  FieldGroup-Validation = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldGroup
+  }
+
+  FieldGroup = frame {
+    width: 100%,
+    layout: {
+      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
+    },
+    children: [
+      FieldSet-Background.InputGroup-Lightness,
+      InputGroup-Chroma,
+      InputGroup-Hue
+    ]
   }
 
   InputGroupAddon = frame {
@@ -245,9 +1919,10 @@ export app = frame {
       fill: colors.colors.primary,
       contents: "100",
       font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
+      font-family: "Inter",
       font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
+      line-height: typography.line-height.leading-none,
+      font-features: .tabular-figures
     }
   }
 
@@ -260,18 +1935,7 @@ export app = frame {
     border: colors.colors.input,
     corner-radius: radius.radius.md,
     padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-    Value = text {
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.muted-foreground,
-      contents: "C",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
+    children: [Input-Group-Addon, Input],
 
     Input-Group-Addon = frame {
       layout: {
@@ -284,6 +1948,17 @@ export app = frame {
         spacing.spacing.spacing-2
       ],
       children: Value
+    }
+
+    Value = text {
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.muted-foreground,
+      contents: "C",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
     }
 
     Input = frame {
@@ -301,9 +1976,10 @@ export app = frame {
         fill: colors.colors.primary,
         contents: "0",
         font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
+        font-family: "Inter",
         font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
       }
     }
   }
@@ -317,18 +1993,7 @@ export app = frame {
     border: colors.colors.input,
     corner-radius: radius.radius.md,
     padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
-      contents: "H",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
+    children: [Input-Group-Addon, Input],
 
     Input-Group-Addon = frame {
       layout: {
@@ -341,6 +2006,17 @@ export app = frame {
         spacing.spacing.spacing-2
       ],
       children: Value
+    }
+
+    Value = text {
+      width: 100%,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.muted-foreground,
+      contents: "H",
+      font-size: typography.font-size.text-base,
+      font-family: "Inter",
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-none
     }
 
     Input = frame {
@@ -358,71 +2034,12 @@ export app = frame {
         fill: colors.colors.primary,
         contents: "0",
         font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
+        font-family: "Inter",
         font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
       }
     }
-  }
-
-  FieldGroup = frame {
-    width: 100%,
-    layout: {
-      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
-    },
-    children: [
-      FieldSet-Background.InputGroup-Lightness,
-      InputGroup-Chroma,
-      InputGroup-Hue
-    ]
-  }
-
-  FieldValidation = text {
-    top: 0px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.destructive,
-    contents: "Error Message",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-normal,
-    line-height: typography.line-height.leading-tight
-  }
-
-  InputGroupAddon-InlineEnd = frame {
-    left: 40.3333px,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: [
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-0
-    ],
-    children: exclamation-trianglesvg_2
-  }
-
-  InputGroupAddon-InlineEnd_2 = frame {
-    left: 3px,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: [
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-0
-    ],
-    children: exclamation-trianglesvg_3
-  }
-
-  InputGroupAddon-InlineEnd_3 = frame {
-    left: 3px,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: [
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-0
-    ],
-    children: exclamation-trianglesvg_4
   }
 
   FieldSet-Foreground = frame {
@@ -441,9 +2058,9 @@ export app = frame {
     children: [
       FieldLegend,
       FieldGroup-Color1-Validation,
-      FieldGroup-Color2-Validation,
+      FieldGroup-Color1-Validation_2,
       FieldGroup-Color1-Validation_3,
-      FieldGroup-Color1-Validation_2
+      FieldGroup-Color1-Validation_4
     ],
 
     FieldLegend = text {
@@ -457,6 +2074,14 @@ export app = frame {
       line-height: typography.line-height.leading-tight
     }
 
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
+
     InputGroup-Lightness = frame {
       left: 0px,
       top: 38px,
@@ -466,7 +2091,7 @@ export app = frame {
       border: colors.colors.input,
       corner-radius: radius.radius.md,
       padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
+      children: [InputGroupAddon, Input],
 
       Value = text {
         width: 100%,
@@ -474,148 +2099,9 @@ export app = frame {
         fill: colors.colors.muted-foreground,
         contents: "L",
         font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
+        font-family: "Inter",
+        font-style: "Regular",
         line-height: typography.line-height.leading-none
-      }
-    }
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [
-        frame1,
-        InputGroup-Lightness,
-        InputGroup-Chroma,
-        InputGroup-Hue
-      ]
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "Error Message",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
       }
     }
 
@@ -645,67 +2131,130 @@ export app = frame {
         width: 100%,
         height: spacing.spacing.spacing-4,
         fill: colors.colors.primary,
-        contents: "100",
+        contents: "71",
         font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
+        font-family: "Inter",
         font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
         line-height: typography.line-height.leading-none
       }
-    }
 
-    InputGroupAddon-InlineEnd = frame {
-      left: 40.3333px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_5
-    }
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
 
-    InputGroupAddon-InlineEnd_2 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_6
-    }
-
-    InputGroupAddon-InlineEnd_3 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_7
-    }
-  }
-
-  FieldGroup-Validation = frame {
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0.166",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
       }
-    },
-    children: [FieldGroup, FieldValidation]
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "22",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
   }
 
   FieldGroup-Color1-Validation = frame {
@@ -717,265 +2266,13 @@ export app = frame {
         item-gap: spacing.spacing.spacing-2
       }
     },
-    children: [
-      FieldSet-Foreground.FieldGroup-Color1,
-      FieldSet-Foreground.FieldValidation
-    ]
+    children: FieldSet-Foreground.FieldGroup-Color1
   }
 
-  FieldGroup-Color2-Validation = frame {
-    top: 46px,
+  ButtonGroup = frame {
     width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [FieldGroup-Color1, FieldValidation],
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {
-          justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-1
-        }
-      },
-      children: [
-        frame3,
-        InputGroup-Lightness,
-        InputGroup-Chroma,
-        InputGroup-Hue
-      ]
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "Error Message",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "100",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon-InlineEnd = frame {
-      left: 40.3333px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_10
-    }
-
-    InputGroupAddon-InlineEnd_2 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_9
-    }
-
-    InputGroupAddon-InlineEnd_3 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_8
-    }
+    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
+    children: [ButtonSecondary, Button, ButtonGhost]
   }
 
   ButtonSecondary = frame {
@@ -1002,7 +2299,7 @@ export app = frame {
     height: .auto,
     fill: colors.colors.primary,
     contents: "Add Foreground Color",
-    font-size: typography.font-size.text-base,
+    font-size: typography.font-size.text-sm,
     font-family: typography.font-family.font-sans,
     font-style: typography.font-weight.font-medium,
     line-height: typography.line-height.leading-none,
@@ -1032,7 +2329,7 @@ export app = frame {
       height: .auto,
       fill: colors.colors.primary-foreground,
       contents: "Create Translucent Colors",
-      font-size: typography.font-size.text-base,
+      font-size: typography.font-size.text-sm,
       font-family: typography.font-family.font-sans,
       font-style: typography.font-weight.font-medium,
       line-height: typography.line-height.leading-none,
@@ -1040,15 +2337,135 @@ export app = frame {
     }
   }
 
-  ButtonGroup = frame {
+  Main = frame {
     width: 100%,
-    layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
-    children: [ButtonSecondary, Button, ButtonGhost]
+    height: .auto,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-8
+      }
+    },
+    overflow: .clip,
+    padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
+    children: [AlertSuccess, Swatches, shape1]
+  }
+
+  ListItemSwatch = frame {
+    left: 0px,
+    top: 0px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+    children: [Container-Tag, SwatchPair]
+  }
+
+  SwatchOpaque = frame {
+    meta: {code: "src/SwatchPair/swatch.tsx#default"},
+    left: 0px,
+    top: 0px,
+    width: 32px,
+    height: 56px,
+    layout: {stack: {align-items: .end}},
+    fill: rgb(97.2549%, 44.3137%, 44.3137%),
+    corner-radius: [8px, 8px, 0px, 0px]
+  }
+
+  Tag1 = frame {
+    left: -717.5px,
+    top: -104px,
+    width: spacing.spacing.spacing-5,
+    height: spacing.spacing.spacing-5,
+    fill: colors.colors.secondary,
+    corner-radius: radius.radius.rounded-full,
+    overflow: .clip,
+    children: Value,
+
+    Value = text {
+      width: 100%,
+      height: 16px,
+      fill: colors.colors.primary,
+      contents: "1",
+      font-size: typography.font-size.text-xs,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: typography.line-height.leading-text-xs,
+      font-features: .tabular-figures,
+      align: .center,
+      vertical-align: .center
+    }
+  }
+
+  Value = text {
+    left: 0px,
+    top: 149px,
+    width: 100%,
+    height: .auto,
+    fill: colors.colors.primary,
+    contents: "oklch(71% 0.166 22)",
+    font-size: typography.font-size.text-sm,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-normal,
+    line-height: typography.line-height.leading-snug,
+    font-features: .tabular-figures
+  }
+
+  GroupedStack = frame {
+    left: 0px,
+    top: 0px,
+    width: 100%,
+    height: .auto,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    children: [SwatchOpaque, SwatchValues]
+  }
+
+  SwatchPair = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [GroupedStack, GroupedStack_11]
+  }
+
+  Container-Tag = frame {
+    height: .auto,
+    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+    padding-top: spacing.spacing.spacing-1-5,
+    padding-bottom: spacing.spacing.spacing-1-5,
+    children: Tag3
+  }
+
+  ListSwatches = frame {
+    height: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    border: colors.colors.border,
+    corner-radius: radius.radius.md,
+    padding: spacing.spacing.spacing-2,
+    children: [
+      ListItemSwatch,
+      ListItemSwatch_5,
+      ListItemSwatch_7,
+      ListItemSwatch_8
+    ]
+  }
+
+  Swatches = frame {
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: [h2, ListSwatches]
   }
 
   ButtonGhost = frame {
-    left: 0px,
-    top: 473px,
     width: 100%,
     height: spacing.spacing.spacing-8,
     layout: {
@@ -1068,7 +2485,7 @@ export app = frame {
       height: .auto,
       fill: colors.colors.primary,
       contents: "Clear Form",
-      font-size: typography.font-size.text-base,
+      font-size: typography.font-size.text-sm,
       font-family: typography.font-family.font-sans,
       font-style: typography.font-weight.font-medium,
       line-height: typography.line-height.leading-none,
@@ -1076,95 +2493,7 @@ export app = frame {
     }
   }
 
-  ErrorMessage = frame {
-    left: 8px,
-    top: 593px,
-    width: 100%,
-    height: .auto,
-    layout: {stack: {align-items: .stretch}},
-    border: colors.colors.border,
-    corner-radius: radius.radius.md,
-    padding-left: spacing.spacing.spacing-0,
-    padding-right: spacing.spacing.spacing-0,
-    children: [IconWrapper, div_2]
-  }
-
-  IconWrapper = frame {
-    left: 0px,
-    top: 0px,
-    height: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    padding: [
-      spacing.spacing.spacing-3,
-      spacing.spacing.spacing-0,
-      spacing.spacing.spacing-3,
-      spacing.spacing.spacing-2
-    ],
-    children: exclamation-trianglesvg
-  }
-
-  div_2 = frame {
-    left: 0px,
-    top: 48px,
-    width: 100%,
-    layout: {stack: {direction: .column, align-items: .center}},
-    padding: spacing.spacing.spacing-2,
-    children: [AlertTitle, AlertDescription],
-
-    AlertTitle = text {
-      doc: "a",
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "Theres a problem",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-normal
-    }
-  }
-
-  AlertDescription = text {
-    width: 100%,
-    height: .auto,
-    fill: colors.colors.primary,
-    subrange: {range: [0, 30], underline: .single},
-    contents: "Color: 'lightness' is required",
-    font-size: typography.font-size.text-base,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-normal,
-    line-height: typography.line-height.leading-normal,
-    vertical-align: .center
-  }
-
-  ListItemSwatch = frame {
-    left: 0px,
-    top: 0px,
-    width: .auto,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    children: [Container-Legend, SwatchPair, Container-Button]
-  }
-
-  SwatchBefore = frame {
-    meta: {code: "src/SwatchPair/swatch.tsx#default"},
-    left: 0px,
-    top: 0px,
-    width: 100%,
-    height: spacing.spacing.spacing-10,
-    layout: {stack: {align-items: .end}},
-    fill: rgb(97.2549%, 44.3137%, 44.3137%)
-  }
-
   AlertSuccess = frame {
-    left: 8px,
-    top: 546px,
     width: 100%,
     height: .auto,
     layout: {stack: {align-items: .stretch}},
@@ -1191,14 +2520,26 @@ export app = frame {
         spacing.spacing.spacing-3,
         spacing.spacing.spacing-2
       ],
-      children: CircleCheck_2
+      children: CircleCheck_2,
+
+      CircleCheck_2 = asset {
+        width: spacing.spacing.spacing-4,
+        height: spacing.spacing.spacing-4,
+        contents: circle-check
+      }
     }
 
     div_2 = frame {
       left: 0px,
       top: 48px,
       width: 100%,
-      layout: {stack: {direction: .column, align-items: .center}},
+      layout: {
+        stack: {
+          direction: .column,
+          justify-content: .center,
+          align-items: .center
+        }
+      },
       padding: spacing.spacing.spacing-2,
       children: AlertTitle,
 
@@ -1207,7 +2548,7 @@ export app = frame {
         height: .auto,
         fill: colors.colors.primary,
         contents: "Colors generated successfully!",
-        font-size: typography.font-size.text-base,
+        font-size: typography.font-size.text-sm,
         font-family: typography.font-family.font-sans,
         font-style: typography.font-weight.font-medium,
         line-height: typography.line-height.leading-normal
@@ -1215,652 +2556,100 @@ export app = frame {
     }
   }
 
-  CircleCheck_2 = asset {
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    contents: circle-check
-  }
-
-  frame1 = frame {
-    left: -717.5px,
-    top: -104px,
-    width: spacing.spacing.spacing-6,
-    height: spacing.spacing.spacing-6,
-    fill: colors.colors.background,
-    border: colors.colors.border,
+  Tag3 = frame {
+    left: -733.5px,
+    top: -102px,
+    width: spacing.spacing.spacing-5,
+    height: spacing.spacing.spacing-5,
+    fill: colors.colors.secondary,
     corner-radius: radius.radius.rounded-full,
     overflow: .clip,
     children: Value,
 
     Value = text {
       width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
+      height: 16px,
+      fill: colors.colors.primary,
       contents: "1",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none,
-      align: .center
+      font-size: typography.font-size.text-xs,
+      font-family: "Inter",
+      font-style: "Medium",
+      line-height: typography.line-height.leading-text-xs,
+      font-features: .tabular-figures,
+      align: .center,
+      vertical-align: .center
     }
   }
 
-  frame3 = frame {
-    left: -907.2298px,
-    top: -100px,
-    width: spacing.spacing.spacing-6,
-    height: spacing.spacing.spacing-6,
-    fill: colors.colors.background,
-    border: colors.colors.border,
-    corner-radius: radius.radius.rounded-full,
-    overflow: .clip,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
-      contents: "2",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
-  }
-
-  FieldGroup-Color1-Validation_2 = frame {
-    top: 79px,
+  SwatchValues = frame {
     width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [FieldGroup-Color1, FieldValidation],
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [
-        frame1,
-        InputGroup-Lightness,
-        InputGroup-Chroma,
-        InputGroup-Hue
-      ]
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "Error Message",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
-
-    frame1 = frame {
-      left: -717.5px,
-      top: -104px,
-      width: spacing.spacing.spacing-6,
-      height: spacing.spacing.spacing-6,
-      fill: colors.colors.background,
-      border: colors.colors.border,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "3",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        align: .center
-      }
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "100",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon-InlineEnd = frame {
-      left: 40.3333px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_14
-    }
-
-    InputGroupAddon-InlineEnd_2 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_15
-    }
-
-    InputGroupAddon-InlineEnd_3 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_16
-    }
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [Label, Value]
   }
 
-  FieldGroup-Color1-Validation_3 = frame {
+  Label = text {
     left: 0px,
-    top: 224px,
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [FieldGroup-Color1, FieldValidation],
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [
-        frame1,
-        InputGroup-Lightness,
-        InputGroup-Chroma,
-        InputGroup-Hue
-      ]
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "Error Message",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
-
-    frame1 = frame {
-      left: -717.5px,
-      top: -104px,
-      width: spacing.spacing.spacing-6,
-      height: spacing.spacing.spacing-6,
-      fill: colors.colors.background,
-      border: colors.colors.border,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "4",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        align: .center
-      }
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_3],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: typography.font-family.font-mono,
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "100",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon-InlineEnd = frame {
-      left: 40.3333px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_11
-    }
-
-    InputGroupAddon-InlineEnd_2 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_12
-    }
-
-    InputGroupAddon-InlineEnd_3 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_13
-    }
-  }
-
-  text1 = text {
-    left: 0px,
-    top: 149px,
+    top: 127px,
     width: 100%,
     height: .auto,
     fill: colors.colors.primary,
-    contents: "oklch(71% 0.166 22)",
-    font-size: typography.font-size.text-sm,
+    contents: "Opaque",
+    font-size: typography.font-size.text-xs,
     font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-normal,
-    line-height: typography.line-height.leading-normal
+    font-style: "SemiBold",
+    line-height: typography.line-height.leading-snug,
+    font-features: .tabular-figures
   }
 
-  GroupedStack = frame {
+  shape1 = shape {
+    left: 233px,
+    top: -70.5px,
+    width: 0px,
+    height: 0px,
+    fill: rgb(80%, 80%, 80%),
+    type: .ellipse
+  }
+
+  GroupedStack_11 = frame {
     left: 0px,
-    top: 0px,
+    top: -40px,
     width: 100%,
     height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}},
-    children: [SwatchBefore, text1]
-  }
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    children: [SwatchTranslucent, SwatchValues, Container-Button],
 
-  GroupedStack_3 = frame {
-    left: 369.75px,
-    top: 0px,
-    width: 100%,
-    height: 100%,
-    layout: {stack: {direction: .column, align-items: .stretch}},
-    children: [SwatchBefore, text1],
-
-    SwatchBefore = frame {
+    SwatchTranslucent = frame {
       meta: {code: "src/SwatchPair/swatch.tsx#default"},
       left: 0px,
-      top: 0px,
-      width: 100%,
-      height: spacing.spacing.spacing-10,
+      top: 85.4996px,
+      width: 32px,
+      height: 56px,
       layout: {stack: {align-items: .end}},
-      fill: rgb(97.2549%, 44.3137%, 44.3137%)
+      fill: rgb(97.2549%, 44.3137%, 44.3137%),
+      corner-radius: [0px, 0px, 8px, 8px]
     }
 
-    text1 = text {
+    SwatchValues = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [Label, Value]
+    }
+
+    Label = text {
+      left: 0px,
+      top: 127px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Translucent",
+      font-size: typography.font-size.text-xs,
+      font-family: typography.font-family.font-sans,
+      font-style: "SemiBold",
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+
+    Value = text {
       left: 0px,
       top: 149px,
       width: 100%,
@@ -1870,742 +2659,1313 @@ export app = frame {
       font-size: typography.font-size.text-sm,
       font-family: typography.font-family.font-sans,
       font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-normal
-    }
-  }
-
-  frame5 = frame {
-    left: -952px,
-    top: -71px,
-    width: spacing.spacing.spacing-6,
-    height: spacing.spacing.spacing-6,
-    fill: colors.colors.background,
-    border: colors.colors.border,
-    corner-radius: radius.radius.rounded-full,
-    overflow: .clip,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
-      contents: "1",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-mono,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
-  }
-
-  SwatchPair = frame {
-    width: 100%,
-    layout: {stack: {}},
-    children: [GroupedStack, GroupedStack_3]
-  }
-
-  Container-Legend = frame {
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    padding-top: spacing.spacing.spacing-2,
-    padding-bottom: spacing.spacing.spacing-2,
-    children: frame5
-  }
-
-  ListSwatches = frame {
-    height: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [
-      ListItemSwatch,
-      ListItemSwatch_2,
-      ListItemSwatch_3,
-      ListItemSwatch_4
-    ]
-  }
-
-  FieldLabel = text {
-    top: 372.5px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.foreground,
-    contents: "Before",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-semibold,
-    line-height: typography.line-height.leading-tight
-  }
-
-  FieldLabel_2 = text {
-    top: 442px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.foreground,
-    contents: "After",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-semibold,
-    line-height: typography.line-height.leading-tight
-  }
-
-  ListHeader = frame {
-    left: 16px,
-    top: 104px,
-    layout: {
-      grid: {
-        columns: [.auto, 1fr, 1fr],
-        align-items: .center,
-        align-content: .center
-      }
-    },
-    children: [frame7, FieldLabel_2, FieldLabel]
-  }
-
-  frame7 = frame {
-    left: -102.1667px,
-    top: -617.5px,
-    width: spacing.spacing.spacing-8,
-    height: 17.5px
-  }
-
-  Swatches = frame {
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [ListHeader, ListSwatches]
-  }
-
-  ListItemSwatch_2 = frame {
-    left: 0px,
-    top: -34.5px,
-    width: .auto,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    children: [Legend, SwatchPair, Container-Button_2],
-
-    Legend = frame {
-      height: .auto,
-      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-      padding-top: spacing.spacing.spacing-2,
-      padding-bottom: spacing.spacing.spacing-2,
-      children: frame5
-    }
-
-    SwatchPair = frame {
-      width: 100%,
-      layout: {stack: {}},
-      children: [GroupedStack, GroupedStack_3]
-    }
-
-    frame5 = frame {
-      left: -952px,
-      top: -71px,
-      width: spacing.spacing.spacing-6,
-      height: spacing.spacing.spacing-6,
-      fill: colors.colors.background,
-      border: colors.colors.border,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "2",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        align: .center
-      }
-    }
-
-    GroupedStack = frame {
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1]
-    }
-
-    GroupedStack_3 = frame {
-      left: 369.75px,
-      top: 0px,
-      width: 100%,
-      height: 100%,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1],
-
-      SwatchBefore = frame {
-        meta: {code: "src/SwatchPair/swatch.tsx#default"},
-        left: 0px,
-        top: 0px,
-        width: 100%,
-        height: spacing.spacing.spacing-10,
-        layout: {stack: {align-items: .end}},
-        fill: rgb(97.2549%, 44.3137%, 44.3137%)
-      }
-
-      text1 = text {
-        left: 0px,
-        top: 149px,
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.primary,
-        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
-        font-size: typography.font-size.text-sm,
-        font-family: typography.font-family.font-sans,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-normal
-      }
-    }
-
-    SwatchBefore = frame {
-      meta: {code: "src/SwatchPair/swatch.tsx#default"},
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: spacing.spacing.spacing-10,
-      layout: {stack: {align-items: .end}},
-      fill: rgb(97.2549%, 44.3137%, 44.3137%)
-    }
-
-    text1 = text {
-      left: 0px,
-      top: 149px,
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "oklch(71% 0.166 22)",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-normal
-    }
-  }
-
-  ListItemSwatch_3 = frame {
-    left: 0px,
-    top: -103.5px,
-    width: .auto,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    children: [Legend, SwatchPair, Container-Button_3],
-
-    Legend = frame {
-      height: .auto,
-      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-      padding-top: spacing.spacing.spacing-2,
-      padding-bottom: spacing.spacing.spacing-2,
-      children: frame5
-    }
-
-    SwatchPair = frame {
-      width: 100%,
-      layout: {stack: {}},
-      children: [GroupedStack, GroupedStack_3]
-    }
-
-    frame5 = frame {
-      left: -952px,
-      top: -71px,
-      width: spacing.spacing.spacing-6,
-      height: spacing.spacing.spacing-6,
-      fill: colors.colors.background,
-      border: colors.colors.border,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "3",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        align: .center
-      }
-    }
-
-    GroupedStack = frame {
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1]
-    }
-
-    GroupedStack_3 = frame {
-      left: 369.75px,
-      top: 0px,
-      width: 100%,
-      height: 100%,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1],
-
-      SwatchBefore = frame {
-        meta: {code: "src/SwatchPair/swatch.tsx#default"},
-        left: 0px,
-        top: 0px,
-        width: 100%,
-        height: spacing.spacing.spacing-10,
-        layout: {stack: {align-items: .end}},
-        fill: rgb(97.2549%, 44.3137%, 44.3137%)
-      }
-
-      text1 = text {
-        left: 0px,
-        top: 149px,
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.primary,
-        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
-        font-size: typography.font-size.text-sm,
-        font-family: typography.font-family.font-sans,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-normal
-      }
-    }
-
-    SwatchBefore = frame {
-      meta: {code: "src/SwatchPair/swatch.tsx#default"},
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: spacing.spacing.spacing-10,
-      layout: {stack: {align-items: .end}},
-      fill: rgb(97.2549%, 44.3137%, 44.3137%)
-    }
-
-    text1 = text {
-      left: 0px,
-      top: 149px,
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "oklch(71% 0.166 22)",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-normal
-    }
-  }
-
-  ListItemSwatch_4 = frame {
-    left: 0px,
-    top: -207px,
-    width: .auto,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    children: [Legend, SwatchPair, Container-Button_4],
-
-    Legend = frame {
-      height: .auto,
-      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-      padding-top: spacing.spacing.spacing-2,
-      padding-bottom: spacing.spacing.spacing-2,
-      children: frame5
-    }
-
-    SwatchPair = frame {
-      width: 100%,
-      layout: {stack: {}},
-      children: [GroupedStack, GroupedStack_3]
-    }
-
-    frame5 = frame {
-      left: -952px,
-      top: -71px,
-      width: spacing.spacing.spacing-6,
-      height: spacing.spacing.spacing-6,
-      fill: colors.colors.background,
-      border: colors.colors.border,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "4",
-        font-size: typography.font-size.text-base,
-        font-family: typography.font-family.font-mono,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        align: .center
-      }
-    }
-
-    GroupedStack = frame {
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: .auto,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1]
-    }
-
-    GroupedStack_3 = frame {
-      left: 369.75px,
-      top: 0px,
-      width: 100%,
-      height: 100%,
-      layout: {stack: {direction: .column, align-items: .stretch}},
-      children: [SwatchBefore, text1],
-
-      SwatchBefore = frame {
-        meta: {code: "src/SwatchPair/swatch.tsx#default"},
-        left: 0px,
-        top: 0px,
-        width: 100%,
-        height: spacing.spacing.spacing-10,
-        layout: {stack: {align-items: .end}},
-        fill: rgb(97.2549%, 44.3137%, 44.3137%)
-      }
-
-      text1 = text {
-        left: 0px,
-        top: 149px,
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.primary,
-        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
-        font-size: typography.font-size.text-sm,
-        font-family: typography.font-family.font-sans,
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-normal
-      }
-    }
-
-    SwatchBefore = frame {
-      meta: {code: "src/SwatchPair/swatch.tsx#default"},
-      left: 0px,
-      top: 0px,
-      width: 100%,
-      height: spacing.spacing.spacing-10,
-      layout: {stack: {align-items: .end}},
-      fill: rgb(97.2549%, 44.3137%, 44.3137%)
-    }
-
-    text1 = text {
-      left: 0px,
-      top: 149px,
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "oklch(71% 0.166 22)",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-normal
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
     }
   }
 
   Container-Button = frame {
-    left: 267.5px,
-    top: 10.5px,
-    height: .auto,
+    left: 310.2467px,
+    top: -361.2098px,
+    width: 32px,
+    height: 40px,
     layout: {stack: {item-gap: spacing.spacing.spacing-2}},
     padding-top: spacing.spacing.spacing-1,
     padding-bottom: spacing.spacing.spacing-1,
-    children: Button_2
+    children: Button_2,
+
+    Button_2 = frame {
+      left: -16px,
+      top: 513px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {
+        stack: {
+          justify-content: .center,
+          align-items: .center,
+          item-gap: spacing.spacing.spacing-1-5
+        }
+      },
+      fill: colors.colors.secondary,
+      border: .transparent,
+      corner-radius: radius.radius.md,
+      padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
+      children: PastedSVGsvg
+    }
+
+    PastedSVGsvg = asset {
+      left: 224.8272px,
+      top: -146.3583px,
+      width: spacing.spacing.spacing-4,
+      height: spacing.spacing.spacing-4,
+      contents: PastedSVG
+    }
   }
 
-  Button_2 = frame {
-    left: -16px,
-    top: 513px,
+  h2 = text {
+    left: 0px,
+    top: 88px,
+    width: .auto,
+    height: .auto,
+    fill: colors.colors.foreground,
+    contents: "Output",
+    font-size: typography.font-size.text-sm,
+    font-family: typography.font-family.font-sans,
+    font-style: typography.font-weight.font-semibold,
+    line-height: typography.line-height.leading-tight
+  }
+
+  ListItemSwatch_5 = frame {
+    left: 0px,
+    top: -44px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+    children: [Container-Tag, SwatchPair],
+
+    Container-Tag = frame {
+      height: .auto,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1-5,
+      padding-bottom: spacing.spacing.spacing-1-5,
+      children: Tag3
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [GroupedStack, GroupedStack_11]
+    }
+
+    Tag3 = frame {
+      left: -733.5px,
+      top: -102px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "2",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchOpaque, SwatchValues]
+    }
+
+    GroupedStack_11 = frame {
+      left: 0px,
+      top: -40px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchTranslucent, SwatchValues, Container-Button],
+
+      SwatchTranslucent = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 32px,
+        height: 56px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%),
+        corner-radius: [0px, 0px, 8px, 8px]
+      }
+
+      SwatchValues = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [Label, Value]
+      }
+
+      Label = text {
+        left: 0px,
+        top: 127px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "Translucent",
+        font-size: typography.font-size.text-xs,
+        font-family: typography.font-family.font-sans,
+        font-style: "SemiBold",
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+
+      Value = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+    }
+
+    SwatchOpaque = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 32px,
+      height: 56px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%),
+      corner-radius: [8px, 8px, 0px, 0px]
+    }
+
+    SwatchValues = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [Label, Value]
+    }
+
+    Container-Button = frame {
+      left: 310.2467px,
+      top: -361.2098px,
+      width: 32px,
+      height: 40px,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1,
+      padding-bottom: spacing.spacing.spacing-1,
+      children: Button_2,
+
+      Button_2 = frame {
+        left: -16px,
+        top: 513px,
+        width: 100%,
+        height: spacing.spacing.spacing-8,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.spacing.spacing-1-5
+          }
+        },
+        fill: colors.colors.secondary,
+        border: .transparent,
+        corner-radius: radius.radius.md,
+        padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
+        children: PastedSVGsvg
+      }
+
+      PastedSVGsvg = asset {
+        left: 224.8272px,
+        top: -146.3583px,
+        width: spacing.spacing.spacing-4,
+        height: spacing.spacing.spacing-4,
+        contents: PastedSVG
+      }
+    }
+
+    Label = text {
+      left: 0px,
+      top: 127px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Opaque",
+      font-size: typography.font-size.text-xs,
+      font-family: typography.font-family.font-sans,
+      font-style: "SemiBold",
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+
+    Value = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+  }
+
+  ListItemSwatch_7 = frame {
+    left: 0px,
+    top: -132px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+    children: [Container-Tag, SwatchPair],
+
+    Container-Tag = frame {
+      height: .auto,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1-5,
+      padding-bottom: spacing.spacing.spacing-1-5,
+      children: Tag3
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [GroupedStack, GroupedStack_11]
+    }
+
+    Tag3 = frame {
+      left: -733.5px,
+      top: -102px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "3",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchOpaque, SwatchValues]
+    }
+
+    GroupedStack_11 = frame {
+      left: 0px,
+      top: -40px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchTranslucent, SwatchValues, Container-Button],
+
+      SwatchTranslucent = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 32px,
+        height: 56px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%),
+        corner-radius: [0px, 0px, 8px, 8px]
+      }
+
+      SwatchValues = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [Label, Value]
+      }
+
+      Label = text {
+        left: 0px,
+        top: 127px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "Translucent",
+        font-size: typography.font-size.text-xs,
+        font-family: typography.font-family.font-sans,
+        font-style: "SemiBold",
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+
+      Value = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+    }
+
+    SwatchOpaque = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 32px,
+      height: 56px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%),
+      corner-radius: [8px, 8px, 0px, 0px]
+    }
+
+    SwatchValues = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [Label, Value]
+    }
+
+    Container-Button = frame {
+      left: 310.2467px,
+      top: -361.2098px,
+      width: 32px,
+      height: 40px,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1,
+      padding-bottom: spacing.spacing.spacing-1,
+      children: Button_2,
+
+      Button_2 = frame {
+        left: -16px,
+        top: 513px,
+        width: 100%,
+        height: spacing.spacing.spacing-8,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.spacing.spacing-1-5
+          }
+        },
+        fill: colors.colors.secondary,
+        border: .transparent,
+        corner-radius: radius.radius.md,
+        padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
+        children: PastedSVGsvg
+      }
+
+      PastedSVGsvg = asset {
+        left: 224.8272px,
+        top: -146.3583px,
+        width: spacing.spacing.spacing-4,
+        height: spacing.spacing.spacing-4,
+        contents: PastedSVG
+      }
+    }
+
+    Label = text {
+      left: 0px,
+      top: 127px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Opaque",
+      font-size: typography.font-size.text-xs,
+      font-family: typography.font-family.font-sans,
+      font-style: "SemiBold",
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+
+    Value = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+  }
+
+  ListItemSwatch_8 = frame {
+    left: 0px,
+    top: -264px,
+    width: .auto,
+    height: .auto,
+    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+    children: [Container-Tag, SwatchPair],
+
+    Container-Tag = frame {
+      height: .auto,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1-5,
+      padding-bottom: spacing.spacing.spacing-1-5,
+      children: Tag3
+    }
+
+    SwatchPair = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [GroupedStack, GroupedStack_11]
+    }
+
+    Tag3 = frame {
+      left: -733.5px,
+      top: -102px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "4",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
+
+    GroupedStack = frame {
+      left: 0px,
+      top: 0px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchOpaque, SwatchValues]
+    }
+
+    GroupedStack_11 = frame {
+      left: 0px,
+      top: -40px,
+      width: 100%,
+      height: .auto,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      children: [SwatchTranslucent, SwatchValues, Container-Button],
+
+      SwatchTranslucent = frame {
+        meta: {code: "src/SwatchPair/swatch.tsx#default"},
+        left: 0px,
+        top: 0px,
+        width: 32px,
+        height: 56px,
+        layout: {stack: {align-items: .end}},
+        fill: rgb(97.2549%, 44.3137%, 44.3137%),
+        corner-radius: [0px, 0px, 8px, 8px]
+      }
+
+      SwatchValues = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, align-items: .stretch}},
+        children: [Label, Value]
+      }
+
+      Label = text {
+        left: 0px,
+        top: 127px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "Translucent",
+        font-size: typography.font-size.text-xs,
+        font-family: typography.font-family.font-sans,
+        font-style: "SemiBold",
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+
+      Value = text {
+        left: 0px,
+        top: 149px,
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.primary,
+        contents: "oklch(60.38% 0.2475 29.206 / 0.56)",
+        font-size: typography.font-size.text-sm,
+        font-family: typography.font-family.font-sans,
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-snug,
+        font-features: .tabular-figures
+      }
+    }
+
+    SwatchOpaque = frame {
+      meta: {code: "src/SwatchPair/swatch.tsx#default"},
+      left: 0px,
+      top: 0px,
+      width: 32px,
+      height: 56px,
+      layout: {stack: {align-items: .end}},
+      fill: rgb(97.2549%, 44.3137%, 44.3137%),
+      corner-radius: [8px, 8px, 0px, 0px]
+    }
+
+    SwatchValues = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, align-items: .stretch}},
+      children: [Label, Value]
+    }
+
+    Container-Button = frame {
+      left: 310.2467px,
+      top: -361.2098px,
+      width: 32px,
+      height: 40px,
+      layout: {stack: {item-gap: spacing.spacing.spacing-2}},
+      padding-top: spacing.spacing.spacing-1,
+      padding-bottom: spacing.spacing.spacing-1,
+      children: Button_2,
+
+      Button_2 = frame {
+        left: -16px,
+        top: 513px,
+        width: 100%,
+        height: spacing.spacing.spacing-8,
+        layout: {
+          stack: {
+            justify-content: .center,
+            align-items: .center,
+            item-gap: spacing.spacing.spacing-1-5
+          }
+        },
+        fill: colors.colors.secondary,
+        border: .transparent,
+        corner-radius: radius.radius.md,
+        padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
+        children: PastedSVGsvg
+      }
+
+      PastedSVGsvg = asset {
+        left: 224.8272px,
+        top: -146.3583px,
+        width: spacing.spacing.spacing-4,
+        height: spacing.spacing.spacing-4,
+        contents: PastedSVG
+      }
+    }
+
+    Label = text {
+      left: 0px,
+      top: 127px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "Opaque",
+      font-size: typography.font-size.text-xs,
+      font-family: typography.font-family.font-sans,
+      font-style: "SemiBold",
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+
+    Value = text {
+      left: 0px,
+      top: 149px,
+      width: 100%,
+      height: .auto,
+      fill: colors.colors.primary,
+      contents: "oklch(71% 0.166 22)",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-normal,
+      line-height: typography.line-height.leading-snug,
+      font-features: .tabular-figures
+    }
+  }
+
+  FieldGroup-Color1-Validation_2 = frame {
+    top: 33px,
     width: 100%,
-    height: spacing.spacing.spacing-8,
     layout: {
       stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
       }
     },
-    fill: colors.colors.secondary,
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
-    children: PastedSVGsvg
-  }
+    children: FieldGroup-Color1,
 
-  PastedSVGsvg = asset {
-    left: 224.8272px,
-    top: -146.3583px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    contents: PastedSVG
-  }
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
 
-  Container-Button_2 = frame {
-    left: 4px,
-    top: 31.5px,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    padding-top: spacing.spacing.spacing-1,
-    padding-bottom: spacing.spacing.spacing-1,
-    children: Button_2,
+    Tag1 = frame {
+      left: -717.5px,
+      top: -104px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
 
-    Button_2 = frame {
-      left: -16px,
-      top: 513px,
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "2",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
       width: 100%,
       height: spacing.spacing.spacing-8,
-      layout: {
-        stack: {
-          justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-1-5
-        }
-      },
-      fill: colors.colors.secondary,
-      border: .transparent,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
       corner-radius: radius.radius.md,
-      padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
-      children: PastedSVGsvg
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
     }
 
-    PastedSVGsvg = asset {
-      left: 224.8272px,
-      top: -146.3583px,
-      width: spacing.spacing.spacing-4,
-      height: spacing.spacing.spacing-4,
-      contents: PastedSVG
-    }
-  }
-
-  Container-Button_3 = frame {
-    left: 4px,
-    top: 31.5px,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    padding-top: spacing.spacing.spacing-1,
-    padding-bottom: spacing.spacing.spacing-1,
-    children: Button_2,
-
-    Button_2 = frame {
-      left: -16px,
-      top: 513px,
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
       width: 100%,
       height: spacing.spacing.spacing-8,
-      layout: {
-        stack: {
-          justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-1-5
-        }
-      },
-      fill: colors.colors.secondary,
-      border: .transparent,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
       corner-radius: radius.radius.md,
-      padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
-      children: PastedSVGsvg
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0.166",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
     }
 
-    PastedSVGsvg = asset {
-      left: 224.8272px,
-      top: -146.3583px,
-      width: spacing.spacing.spacing-4,
-      height: spacing.spacing.spacing-4,
-      contents: PastedSVG
-    }
-  }
-
-  Container-Button_4 = frame {
-    left: 4px,
-    top: 31.5px,
-    height: .auto,
-    layout: {stack: {item-gap: spacing.spacing.spacing-2}},
-    padding-top: spacing.spacing.spacing-1,
-    padding-bottom: spacing.spacing.spacing-1,
-    children: Button_2,
-
-    Button_2 = frame {
-      left: -16px,
-      top: 513px,
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
       width: 100%,
       height: spacing.spacing.spacing-8,
-      layout: {
-        stack: {
-          justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-1-5
-        }
-      },
-      fill: colors.colors.secondary,
-      border: .transparent,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
       corner-radius: radius.radius.md,
-      padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-2],
-      children: PastedSVGsvg
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "22",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
     }
 
-    PastedSVGsvg = asset {
-      left: 224.8272px,
-      top: -146.3583px,
-      width: spacing.spacing.spacing-4,
-      height: spacing.spacing.spacing-4,
-      contents: PastedSVG
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "71",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
     }
   }
 
-  exclamation-trianglesvg = asset {
-    left: -329.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
+  FieldGroup-Color1-Validation_3 = frame {
+    top: -20px,
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldGroup-Color1,
+
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
+
+    Tag1 = frame {
+      left: -717.5px,
+      top: -104px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "3",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
+
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+    }
+
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0.166",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
+
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "22",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "71",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
   }
 
-  exclamation-trianglesvg_2 = asset {
-    left: -337.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+  FieldGroup-Color1-Validation_4 = frame {
+    top: -93px,
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .stretch,
+        item-gap: spacing.spacing.spacing-2
+      }
+    },
+    children: FieldGroup-Color1,
 
-  exclamation-trianglesvg_3 = asset {
-    left: -337.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+    FieldGroup-Color1 = frame {
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
+      },
+      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
+    }
 
-  exclamation-trianglesvg_4 = asset {
-    left: -337.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+    Tag1 = frame {
+      left: -717.5px,
+      top: -104px,
+      width: spacing.spacing.spacing-5,
+      height: spacing.spacing.spacing-5,
+      fill: colors.colors.secondary,
+      corner-radius: radius.radius.rounded-full,
+      overflow: .clip,
+      children: Value,
 
-  exclamation-trianglesvg_5 = asset {
-    left: -337.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Value = text {
+        width: 100%,
+        height: 16px,
+        fill: colors.colors.primary,
+        contents: "4",
+        font-size: typography.font-size.text-xs,
+        font-family: "Inter",
+        font-style: "Medium",
+        line-height: typography.line-height.leading-text-xs,
+        font-features: .tabular-figures,
+        align: .center,
+        vertical-align: .center
+      }
+    }
 
-  exclamation-trianglesvg_6 = asset {
-    left: -345.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+    InputGroup-Lightness = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [InputGroupAddon, Input],
 
-  exclamation-trianglesvg_7 = asset {
-    left: -365.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "L",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
+    }
 
-  exclamation-trianglesvg_8 = asset {
-    left: -373.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+    InputGroup-Chroma = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
 
-  exclamation-trianglesvg_9 = asset {
-    left: -373.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
 
-  exclamation-trianglesvg_10 = asset {
-    left: -373.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Value = text {
+        width: 100%,
+        height: .auto,
+        fill: colors.colors.muted-foreground,
+        contents: "C",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
 
-  exclamation-trianglesvg_11 = asset {
-    left: -381.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
 
-  exclamation-trianglesvg_12 = asset {
-    left: -381.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "0.166",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
 
-  exclamation-trianglesvg_13 = asset {
-    left: -381.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+    InputGroup-Hue = frame {
+      left: 0px,
+      top: 38px,
+      width: 100%,
+      height: spacing.spacing.spacing-8,
+      layout: {stack: {align-items: .center}},
+      border: colors.colors.input,
+      corner-radius: radius.radius.md,
+      padding: spacing.spacing.spacing-0,
+      children: [Input-Group-Addon, Input],
 
-  exclamation-trianglesvg_14 = asset {
-    left: -401.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Input-Group-Addon = frame {
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: [
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-0,
+          spacing.spacing.spacing-2,
+          spacing.spacing.spacing-2
+        ],
+        children: Value
+      }
 
-  exclamation-trianglesvg_15 = asset {
-    left: -409.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
-  }
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.muted-foreground,
+        contents: "H",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: "Regular",
+        line-height: typography.line-height.leading-none
+      }
 
-  exclamation-trianglesvg_16 = asset {
-    left: -417.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: exclamation-triangle
+      Input = frame {
+        left: 0px,
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+        },
+        padding: spacing.spacing.spacing-2,
+        children: Value,
+
+        Value = text {
+          width: 100%,
+          height: spacing.spacing.spacing-4,
+          fill: colors.colors.primary,
+          contents: "22",
+          font-size: typography.font-size.text-base,
+          font-family: "Inter",
+          font-style: typography.font-weight.font-normal,
+          line-height: typography.line-height.leading-none,
+          font-features: .tabular-figures
+        }
+      }
+    }
+
+    InputGroupAddon = frame {
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: [
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-0,
+        spacing.spacing.spacing-2,
+        spacing.spacing.spacing-2
+      ],
+      children: InputGroup-Lightness.Value
+    }
+
+    Input = frame {
+      left: 0px,
+      width: 100%,
+      layout: {
+        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
+      },
+      padding: spacing.spacing.spacing-2,
+      children: Value,
+
+      Value = text {
+        width: 100%,
+        height: spacing.spacing.spacing-4,
+        fill: colors.colors.primary,
+        contents: "71",
+        font-size: typography.font-size.text-base,
+        font-family: "Inter",
+        font-style: typography.font-weight.font-normal,
+        line-height: typography.line-height.leading-none,
+        font-features: .tabular-figures
+      }
+    }
   }
 }
