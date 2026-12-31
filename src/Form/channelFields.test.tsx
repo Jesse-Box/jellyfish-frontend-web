@@ -41,7 +41,7 @@ const channel = (colorName: string, label: string) =>
 	});
 
 const submitButton = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(screen.getByRole('combobox'));

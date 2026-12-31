@@ -41,7 +41,7 @@ const channel = (colorName: string, label: string) =>
 	});
 
 const submitButton = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(screen.getByRole('combobox'));
@@ -107,7 +107,7 @@ it('distinguishes the same channel across different foreground colours', async (
 
 	await chooseFormat(user, 'RGB');
 	await user.click(
-		screen.getByRole('button', { name: 'Add foreground color' })
+		screen.getByRole('button', { name: 'Add Foreground Color' })
 	);
 
 	await user.type(channel('Color 1', 'green'), '11');

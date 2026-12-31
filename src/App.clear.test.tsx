@@ -56,13 +56,13 @@ it('keeps the results panel when the form is cleared', async () => {
 	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'white');
 	await user.type(screen.getByRole('textbox', { name: 'Color 1' }), 'red');
 	await user.click(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	);
 
 	const swatch = await screen.findByRole('img', { name: 'Original: red' });
 	expect(swatch).toBeInTheDocument();
 
-	await user.click(screen.getByRole('button', { name: 'Clear the form' }));
+	await user.click(screen.getByRole('button', { name: 'Clear Form' }));
 
 	await waitFor(() =>
 		expect(screen.getByRole('textbox', { name: 'Color hex' })).toHaveValue(

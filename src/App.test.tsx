@@ -17,6 +17,6 @@ it('renders the heading and the submit control', () => {
 		screen.getByRole('heading', { level: 1, name: 'Jellyfish' })
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('button', { name: 'Create Transparent Colors' })
+		screen.getByRole('button', { name: 'Create Translucent Colors' })
 	).toBeInTheDocument();
 });

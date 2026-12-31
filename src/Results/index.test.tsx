@@ -42,10 +42,14 @@ it('renders one swatch pair per result', () => {
 	).not.toBeInTheDocument();
 });
 
-it('paints the preview background from the response', () => {
+it('paints the response background behind each translucent colour', () => {
 	render(<Results response={response} backgroundColor="#FFFFFF" />);
 
-	expect(screen.getByRole('region', { name: 'Color preview' })).toHaveStyle({
+	const translucent = screen.getByRole('img', {
+		name: 'Transparent: rgba(255, 0, 0, 0.5)',
+	});
+
+	expect(translucent.parentElement).toHaveStyle({
 		backgroundColor: 'rgb(10, 20, 30)',
 	});
 });

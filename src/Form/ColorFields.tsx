@@ -129,7 +129,7 @@ function ColorFields({
 		) : (
 			<CompositeItem
 				tag="h3"
-				className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-sm font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="flex size-5 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-xs font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 				props={[{ id: headingId }]}
 			>
 				<span className="sr-only">{colorName}</span>
@@ -144,7 +144,7 @@ function ColorFields({
 	const controls =
 		!shape || only ? (
 			<div className="flex flex-1 items-center gap-2">
-				<InputGroup>
+				<InputGroup className="rounded-md">
 					{leadingMarker(only)}
 					<InputGroupInput
 						id={singleId}
@@ -171,7 +171,7 @@ function ColorFields({
 
 						return (
 							<div key={definition.key} className="flex-1">
-								<InputGroup>
+								<InputGroup className="rounded-md">
 									{leadingMarker(definition)}
 									<InputGroupInput
 										id={channelId}
@@ -207,16 +207,16 @@ function ColorFields({
 		);
 
 	return (
-		<div className="flex items-start gap-2">
-			{heading}
-			<div className="flex flex-1 flex-col gap-1">
+		<div className="flex flex-col gap-2">
+			<div className="flex items-center gap-1">
+				{heading}
 				{controls}
-				{error && (
-					<p id={errorId} className="text-sm text-destructive">
-						{error}
-					</p>
-				)}
 			</div>
+			{error && (
+				<p id={errorId} className="text-sm text-destructive">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 }

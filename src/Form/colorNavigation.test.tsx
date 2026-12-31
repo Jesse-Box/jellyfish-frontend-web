@@ -33,13 +33,12 @@ const channel = (colorName: string, label: string, glyph: string) =>
 	});
 
 const addButton = () =>
-	screen.getByRole('button', { name: 'Add foreground color' });
+	screen.getByRole('button', { name: 'Add Foreground Color' });
 
 const submit = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
-const clearButton = () =>
-	screen.getByRole('button', { name: 'Clear the form' });
+const clearButton = () => screen.getByRole('button', { name: 'Clear Form' });
 
 const foregroundHeadings = () =>
 	screen.getAllByRole('heading', { level: 3 }).slice(1);

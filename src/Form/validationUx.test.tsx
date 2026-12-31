@@ -42,11 +42,11 @@ const background = () =>
 
 const errorSummary = () =>
 	screen
-		.getByRole('heading', { name: 'There is a problem' })
+		.getByRole('heading', { name: "There's a problem" })
 		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submit = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 async function chooseNamed(user: UserEvent) {
 	await user.click(screen.getByRole('combobox'));
@@ -56,7 +56,7 @@ async function chooseNamed(user: UserEvent) {
 async function addForegrounds(user: UserEvent, count: number) {
 	for (let added = 1; added < count; added += 1) {
 		await user.click(
-			screen.getByRole('button', { name: 'Add foreground color' })
+			screen.getByRole('button', { name: 'Add Foreground Color' })
 		);
 	}
 }
@@ -330,7 +330,7 @@ it('clears a card error once its own input is edited', async () => {
 
 	await waitFor(() =>
 		expect(
-			screen.queryByRole('heading', { name: 'There is a problem' })
+			screen.queryByRole('heading', { name: "There's a problem" })
 		).not.toBeInTheDocument()
 	);
 });

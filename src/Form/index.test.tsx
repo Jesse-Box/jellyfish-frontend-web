@@ -57,23 +57,21 @@ const foreground = (position: number) =>
 
 const errorSummary = () =>
 	screen
-		.getByRole('heading', { name: 'There is a problem' })
+		.getByRole('heading', { name: "There's a problem" })
 		.closest('[tabindex="-1"]') as HTMLElement;
 
 const submitButton = () =>
-	screen.getByRole('button', { name: /Create Transparent Colors|Sending/ });
+	screen.getByRole('button', { name: /Create Translucent Colors|Sending/ });
 
 async function chooseFormat(user: UserEvent, label: string) {
 	await user.click(formatControl());
 	await user.click(await screen.findByRole('option', { name: label }));
 }
 
-it('names the format control for the whole request', () => {
+it('names the format control', () => {
 	renderForm();
 
-	expect(formatControl()).toHaveAccessibleName(
-		'Color format for every color in this request'
-	);
+	expect(formatControl()).toHaveAccessibleName('Format');
 });
 
 it('offers exactly the nine formats and never rgba', async () => {
@@ -228,7 +226,7 @@ it('adds and removes foreground entries', async () => {
 	).not.toBeInTheDocument();
 
 	await user.click(
-		screen.getByRole('button', { name: 'Add foreground color' })
+		screen.getByRole('button', { name: 'Add Foreground Color' })
 	);
 	await user.type(foreground(2), '#abcdef');
 	await user.click(screen.getByRole('button', { name: 'Remove Color 1' }));
@@ -277,7 +275,7 @@ it('disables the control and reads Sending... while in flight', async () => {
 
 	await waitFor(() =>
 		expect(
-			screen.getByRole('button', { name: 'Create Transparent Colors' })
+			screen.getByRole('button', { name: 'Create Translucent Colors' })
 		).toBeEnabled()
 	);
 });

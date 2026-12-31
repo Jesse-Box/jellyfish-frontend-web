@@ -29,16 +29,16 @@ const channel = (colorName: string, label: string, glyph: string) =>
 	screen.getByLabelText(`${colorName} channel ${label} ${glyph}`);
 
 const submit = () =>
-	screen.getByRole('button', { name: 'Create Transparent Colors' });
+	screen.getByRole('button', { name: 'Create Translucent Colors' });
 
 const summaryHeading = () =>
-	screen.getByRole('heading', { level: 2, name: 'There is a problem' });
+	screen.getByRole('heading', { level: 2, name: "There's a problem" });
 
 const summary = () =>
 	summaryHeading().closest('[tabindex="-1"]') as HTMLElement;
 
 const noSummary = () =>
-	screen.queryByRole('heading', { name: 'There is a problem' });
+	screen.queryByRole('heading', { name: "There's a problem" });
 
 const warningIconFor = (input: HTMLElement) =>
 	input.closest('[role="group"]')?.querySelector('svg') ?? null;
