@@ -22,6 +22,17 @@
 		"typescript/no-unsafe-declaration-merging": "error",
 		"typescript/no-wrapper-object-types": "error",
 		"typescript/prefer-as-const": "error",
+		"no-restricted-imports": [
+			"error",
+			{
+				"patterns": [
+					{
+						"group": ["../*", "../**"],
+						"message": "Import across directories with the @/ alias"
+					}
+				]
+			}
+		],
 		"react/react-in-jsx-scope": "off"
 	},
 	"overrides": [

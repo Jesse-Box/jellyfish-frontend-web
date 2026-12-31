@@ -4,8 +4,8 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
-import { COLOR_FORMATS } from '../api/colorFormat';
-import { colorFormatsUrl } from '../api/useColorFormats';
+import { COLOR_FORMATS } from '@/colors/colorFormat';
+import { colorFormatsUrl } from '@/colors/useColorFormats';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 

@@ -5,15 +5,15 @@ import type { DeepKeys } from '@tanstack/react-form';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import Select from '../Select';
+import Select from '@/components/Select';
 import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
 import type { ErrorSummaryProblem } from './ErrorSummary';
-import { errorMessage } from '../errorMessage';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
-import type { ColorFormat } from '../api/colorFormat';
-import { useColorFormats } from '../api/useColorFormats';
+import { errorMessage } from '@/lib/errorMessage';
+import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
+import type { ColorFormat } from '@/colors/colorFormat';
+import { useColorFormats } from '@/colors/useColorFormats';
 import {
 	assembleColor,
 	emptyChannelValues,
@@ -22,8 +22,8 @@ import {
 	knownChannelKeys,
 	type BlankChannelFault,
 	type ColorChannelValues,
-} from '../api/channels';
-import type { ColorError } from '../api/types';
+} from '@/colors/channels';
+import type { ColorError } from '@/colors/types';
 
 export interface ForegroundColorEntry {
 	id: string;

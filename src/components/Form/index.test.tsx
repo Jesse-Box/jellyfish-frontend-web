@@ -4,7 +4,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { SubmitResult } from './index';
-import { COLOR_FORMAT_SHAPES } from '../api/channels';
+import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
 
 const HEX_REQUIRED = 'A hex value is required';
 

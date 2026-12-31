@@ -13,14 +13,7 @@
   },
   "code": {
     "include": [
-      "src/components/ui",
-      "src/EmptyState",
-      "src/Header",
-      "src/Form",
-      "src/Results",
-      "src/Select",
-      "src/SwatchPair",
-      "src/ThemeToggle"
+      "src/components"
     ]
   },
   "git": {
