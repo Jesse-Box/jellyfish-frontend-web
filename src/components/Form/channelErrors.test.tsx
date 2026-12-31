@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '@/App';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
-import { COLOR_FORMAT_SHAPES } from '@/api/channels';
-import type { ColorError } from '@/api/types';
+import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
+import type { ColorError } from '@/colors/types';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 

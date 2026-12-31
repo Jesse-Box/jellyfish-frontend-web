@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
-import { COLOR_FORMAT_SHAPES } from './api/channels';
+import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
 
 const singleFieldName = (colorName: string) => (name: string) =>
 	name === colorName || name === `${colorName} hex`;

@@ -11,9 +11,9 @@ import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
 import type { ErrorSummaryProblem } from './ErrorSummary';
 import { errorMessage } from '@/lib/errorMessage';
-import { COLOR_FORMAT_SHAPES } from '@/api/channels';
-import type { ColorFormat } from '@/api/colorFormat';
-import { useColorFormats } from '@/api/useColorFormats';
+import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
+import type { ColorFormat } from '@/colors/colorFormat';
+import { useColorFormats } from '@/colors/useColorFormats';
 import {
 	assembleColor,
 	emptyChannelValues,
@@ -22,8 +22,8 @@ import {
 	knownChannelKeys,
 	type BlankChannelFault,
 	type ColorChannelValues,
-} from '@/api/channels';
-import type { ColorError } from '@/api/types';
+} from '@/colors/channels';
+import type { ColorError } from '@/colors/types';
 
 export interface ForegroundColorEntry {
 	id: string;

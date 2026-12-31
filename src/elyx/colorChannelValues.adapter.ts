@@ -1,4 +1,4 @@
-import type { ColorChannelValues } from '@/api/channels';
+import type { ColorChannelValues } from '@/colors/channels';
 
 interface ColorChannelValuesProps {
 	/** What's typed in the field: one value, or one per channel, as "255 99 71". */

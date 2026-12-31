@@ -6,8 +6,8 @@ import Form from '@/components/Form';
 import Header from '@/components/Header';
 import type { ColorFormValues, SubmitResult } from '@/components/Form';
 import Results from '@/components/Results';
-import type { ColorError, ColorsResponse } from './api/types';
-import { readColorErrors } from './api/types';
+import type { ColorError, ColorsResponse } from '@/colors/types';
+import { readColorErrors } from '@/colors/types';
 import { errorMessage } from '@/lib/errorMessage';
 
 interface BackendFailure {

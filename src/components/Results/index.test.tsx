@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import Results from './index';
-import type { ColorsResponse } from '@/api/types';
+import type { ColorsResponse } from '@/colors/types';
 
 const SUBMITTED_COLOR = 'rgb(255, 0, 0)';
 

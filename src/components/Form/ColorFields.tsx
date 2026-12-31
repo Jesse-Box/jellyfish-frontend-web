@@ -16,8 +16,8 @@ import {
 	channelMarker,
 	type ChannelDefinition,
 	type ColorChannelValues,
-} from '@/api/channels';
-import type { ColorFormat } from '@/api/colorFormat';
+} from '@/colors/channels';
+import type { ColorFormat } from '@/colors/colorFormat';
 
 function leadingMarker(definition: ChannelDefinition | undefined) {
 	const glyph = definition ? channelMarker(definition) : '';
