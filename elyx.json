@@ -18,7 +18,7 @@
       "src/Header",
       "src/Form",
       "src/Results",
-      "src/Select",
+      "src/components/Select",
       "src/components/SwatchPair",
       "src/components/ThemeToggle"
     ]

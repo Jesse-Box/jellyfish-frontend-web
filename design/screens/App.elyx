@@ -9,7 +9,7 @@ import "src/Form/index.tsx" as form
 import "src/EmptyState/index.tsx" as emptyCode
 import "src/Form/ColorFields.tsx" as colorFields
 import "src/Header/index.tsx" as header
-import "src/Select/index.tsx" as select
+import "src/components/Select/index.tsx" as select
 import "src/Form/ErrorSummary.tsx" as errorSummaryCode
 
 export app = frame {

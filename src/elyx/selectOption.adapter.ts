@@ -1,4 +1,4 @@
-import type { SelectOption } from '@/Select';
+import type { SelectOption } from '@/components/Select';
 import { FALLBACK_COLOR_FORMAT_OPTIONS } from '@/api/useColorFormats';
 
 /**

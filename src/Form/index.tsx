@@ -5,7 +5,7 @@ import type { DeepKeys } from '@tanstack/react-form';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import Select from '@/Select';
+import Select from '@/components/Select';
 import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
