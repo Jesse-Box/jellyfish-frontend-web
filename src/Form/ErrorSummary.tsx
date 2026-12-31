@@ -25,12 +25,12 @@ function ErrorSummary({ problems, summaryRef }: ErrorSummaryProps) {
 			className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
 			{/* The summary is announced by focus, so it takes no alert role. */}
-			<Alert role={undefined}>
-				<TriangleAlert className="destructive" />
+			<Alert variant="destructive" role={undefined}>
+				<TriangleAlert />
 				<AlertTitle>
 					<h2 className="font-medium">There&apos;s a problem</h2>
 				</AlertTitle>
-				<AlertDescription className="text-destructive">
+				<AlertDescription>
 					<ul className="flex flex-col gap-0.5">
 						{problems.map(problem => (
 							<li key={problem.id}>

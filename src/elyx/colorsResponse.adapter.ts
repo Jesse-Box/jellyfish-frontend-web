@@ -47,7 +47,7 @@ function translucentResult(color: Rgb, background: Rgb): ColorResult {
 
 	return {
 		original: `rgb(${color.join(', ')})`,
-		rgba: `rgba(${r}, ${g}, ${b}, ${a})`,
+		translucent: `rgba(${r}, ${g}, ${b}, ${a})`,
 		rgbaValues: { r, g, b, a },
 	};
 }

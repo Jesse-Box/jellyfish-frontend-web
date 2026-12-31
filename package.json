@@ -9,7 +9,8 @@
 		"adapters": [
 			"./src/elyx/colorsResponse.adapter.ts",
 			"./src/elyx/colorChannelValues.adapter.ts",
-			"./src/elyx/selectOption.adapter.ts"
+			"./src/elyx/selectOption.adapter.ts",
+			"./src/elyx/errorSummaryProblem.adapter.ts"
 		]
 	},
 	"scripts": {

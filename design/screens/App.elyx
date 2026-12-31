@@ -1,15 +1,14 @@
 import "src/Results/index.tsx" as resultsCode
 import "design/tokens/colors.elyx" as colors
-import "design/tokens/radius.elyx" as radius
 import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
 import "src/components/ui/button.tsx" as button
-import "design/assets/triangle-alert.svg" as triangle-alert
 import "src/Form/index.tsx" as form
 import "src/EmptyState/index.tsx" as emptyCode
 import "src/Form/ColorFields.tsx" as colorFields
 import "src/Header/index.tsx" as header
 import "src/Select/index.tsx" as select
+import "src/Form/ErrorSummary.tsx" as errorSummaryCode
 
 export app = frame {
   meta: {code: "src/App.tsx#default"},
@@ -137,7 +136,7 @@ export app_2 = frame {
     overflow: .clip,
     padding: spacing.spacing.spacing-0,
     children: [
-      ErrorMessage,
+      errorSummary,
       Field,
       FieldSet-Background,
       FieldSet-Foreground,
@@ -169,73 +168,6 @@ export app_2 = frame {
         line-height: typography.line-height.leading-tight
       }
     }
-  }
-
-  ErrorMessage = frame {
-    left: 8px,
-    top: 593px,
-    width: 100%,
-    height: .auto,
-    layout: {stack: {align-items: .stretch}},
-    border: colors.colors.border,
-    corner-radius: radius.radius.md,
-    padding-left: spacing.spacing.spacing-0,
-    padding-right: spacing.spacing.spacing-0,
-    children: [IconWrapper, div_2]
-  }
-
-  IconWrapper = frame {
-    left: 0px,
-    top: 0px,
-    height: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    padding: [
-      spacing.spacing.spacing-3,
-      spacing.spacing.spacing-0,
-      spacing.spacing.spacing-3,
-      spacing.spacing.spacing-2
-    ],
-    children: exclamation-trianglesvg
-  }
-
-  div_2 = frame {
-    left: 0px,
-    top: 48px,
-    width: 100%,
-    layout: {stack: {direction: .column, align-items: .center}},
-    padding: spacing.spacing.spacing-2,
-    children: [AlertTitle, AlertDescription],
-
-    AlertTitle = text {
-      doc: "a",
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "Theres a problem",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-normal
-    }
-  }
-
-  AlertDescription = text {
-    width: 100%,
-    height: .auto,
-    fill: colors.colors.destructive,
-    subrange: {range: [0, 32], underline: .single},
-    contents: "Color 1: 'lightness' is required",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-normal,
-    line-height: typography.line-height.leading-normal,
-    vertical-align: .center
   }
 
   FieldSet-Background = frame {
@@ -296,15 +228,6 @@ export app_2 = frame {
     width: 100%,
     layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
     children: [addColor, createColors, clearForm]
-  }
-
-  exclamation-trianglesvg = asset {
-    left: -329.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: triangle-alert
   }
 
   Main_2 = frame {
@@ -417,6 +340,17 @@ export app_2 = frame {
 
   clearForm = frame : button.Button {
     props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+    width: 100%
+  }
+
+  errorSummary = frame : errorSummaryCode.ErrorSummary {
+    props: {
+      problems: {
+        fieldId: "fg1",
+        length: 1,
+        message: "Color 1: 'lightness' is required"
+      }
+    },
     width: 100%
   }
 }
