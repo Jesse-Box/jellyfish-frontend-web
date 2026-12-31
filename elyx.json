@@ -20,7 +20,7 @@
       "src/Results",
       "src/Select",
       "src/SwatchPair",
-      "src/ThemeToggle"
+      "src/components/ThemeToggle"
     ]
   },
   "git": {
