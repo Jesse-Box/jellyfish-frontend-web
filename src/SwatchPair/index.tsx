@@ -22,12 +22,12 @@ function SwatchPair({
 	backdrop,
 }: SwatchPairProps) {
 	return (
-		<div className="flex items-start gap-2">
+		<div role="listitem" className="flex items-start gap-2">
 			{position !== undefined && (
 				<Badge
 					variant="secondary"
 					aria-hidden="true"
-					className="mt-1.5 size-5 rounded-full p-0 tabular-nums"
+					className="mt-2 size-5 rounded-full p-0 tabular-nums"
 				>
 					{position}
 				</Badge>
@@ -37,7 +37,7 @@ function SwatchPair({
 				<div className="flex h-14 items-center gap-2">
 					<Swatch
 						color={original}
-						label="Original"
+						label="Opaque"
 						value={original}
 						position="top"
 					/>
@@ -54,7 +54,7 @@ function SwatchPair({
 				<div className="flex h-14 items-center gap-2">
 					<Swatch
 						color={translucent}
-						label="Transparent"
+						label="Translucent"
 						value={translucent}
 						position="bottom"
 						backdrop={backdrop}
@@ -71,7 +71,7 @@ function SwatchPair({
 						type="button"
 						variant="secondary"
 						size="icon"
-						aria-label={`Copy ${translucent}`}
+						aria-label={`Copy Translucent Color`}
 						onClick={() => copyToClipboard(translucent)}
 					>
 						<Copy />

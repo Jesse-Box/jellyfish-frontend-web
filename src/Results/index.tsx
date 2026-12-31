@@ -1,5 +1,3 @@
-import { CircleCheck } from 'lucide-react';
-import { Alert, AlertTitle } from '@/components/ui/alert';
 import SwatchPair from '../SwatchPair';
 import EmptyState from '../EmptyState';
 import type { ColorsResponse } from '../api/types';
@@ -16,25 +14,18 @@ function Results({ response, backgroundColor }: ResultsProps) {
 
 	return (
 		<>
-			{hasResults && (
-				<Alert>
-					<CircleCheck />
-					<AlertTitle>Colors generated successfully!</AlertTitle>
-				</Alert>
-			)}
-
 			<section className="flex flex-col gap-2">
 				<h2 className="text-sm leading-tight font-semibold">Output</h2>
 
 				{hasResults && response ? (
-					<div
-						role="region"
+					<section
+						role="list"
 						aria-label="Color preview"
 						className="flex flex-col gap-2 rounded-md border border-border p-2"
 					>
 						{response.results.map((result, index) => (
 							<SwatchPair
-								key={index}
+                key={index}
 								position={index + 1}
 								original={result.original}
 								translucent={result.translucent}
@@ -43,7 +34,7 @@ function Results({ response, backgroundColor }: ResultsProps) {
 								}
 							/>
 						))}
-					</div>
+					</section>
 				) : (
 					<EmptyState />
 				)}

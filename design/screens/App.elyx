@@ -1,12 +1,12 @@
 import "design/tokens/colors.elyx" as colors
 import "design/assets/chevron-down.svg" as chevron-down
 import "design/tokens/radius.elyx" as radius
-import "design/assets/circle-check.svg" as circle-check
 import "design/assets/Pasted SVG.svg" as PastedSVG
 import "design/assets/exclamation-triangle.svg" as exclamation-triangle
 import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
 import "design/components/EmptyState.elyx" as emptyLib
+import "design/assets/git-commit-horizontal.svg" as git-commit-horizontal
 
 export app = frame {
   meta: {code: "src/App.tsx#default"},
@@ -49,7 +49,8 @@ export app = frame {
   span = frame {
     width: .auto,
     height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}}
+    layout: {stack: {align-items: .center}},
+    children: commitLink
   }
 
   div = frame {
@@ -544,6 +545,31 @@ export app = frame {
       }
     }
   }
+
+  commitLink = frame {
+    width: .auto,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    corner-radius: radius.radius.md,
+    padding: [0px, 12px],
+    children: [commitIcon, commitHash],
+
+    commitIcon = asset {
+      width: spacing.spacing.spacing-4,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.foreground,
+      contents: git-commit-horizontal
+    }
+
+    commitHash = text {
+      fill: colors.colors.foreground,
+      contents: "c2b0486",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none
+    }
+  }
 }
 
 export app_2 = frame {
@@ -588,7 +614,8 @@ export app_2 = frame {
   span = frame {
     width: .auto,
     height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}}
+    layout: {stack: {align-items: .center}},
+    children: commitLink
   }
 
   div = frame {
@@ -1679,6 +1706,31 @@ export app_2 = frame {
       }
     }
   }
+
+  commitLink = frame {
+    width: .auto,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    corner-radius: radius.radius.md,
+    padding: [0px, 12px],
+    children: [commitIcon, commitHash],
+
+    commitIcon = asset {
+      width: spacing.spacing.spacing-4,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.foreground,
+      contents: git-commit-horizontal
+    }
+
+    commitHash = text {
+      fill: colors.colors.foreground,
+      contents: "c2b0486",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none
+    }
+  }
 }
 
 shape1 = shape {
@@ -1732,7 +1784,8 @@ export app_3 = frame {
   span = frame {
     width: .auto,
     height: .auto,
-    layout: {stack: {direction: .column, align-items: .stretch}}
+    layout: {stack: {align-items: .center}},
+    children: commitLink
   }
 
   div = frame {
@@ -2349,7 +2402,7 @@ export app_3 = frame {
     },
     overflow: .clip,
     padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
-    children: [AlertSuccess, Swatches, shape1]
+    children: [Swatches, shape1]
   }
 
   ListItemSwatch = frame {
@@ -2490,69 +2543,6 @@ export app_3 = frame {
       font-style: typography.font-weight.font-medium,
       line-height: typography.line-height.leading-none,
       align: .center
-    }
-  }
-
-  AlertSuccess = frame {
-    width: 100%,
-    height: .auto,
-    layout: {stack: {align-items: .stretch}},
-    border: colors.colors.border,
-    corner-radius: radius.radius.md,
-    padding-left: spacing.spacing.spacing-0,
-    padding-right: spacing.spacing.spacing-0,
-    children: [IconWrapper, div_2],
-
-    IconWrapper = frame {
-      left: 0px,
-      top: 0px,
-      height: 100%,
-      layout: {
-        stack: {
-          direction: .column,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-2
-        }
-      },
-      padding: [
-        spacing.spacing.spacing-3,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-3,
-        spacing.spacing.spacing-2
-      ],
-      children: CircleCheck_2,
-
-      CircleCheck_2 = asset {
-        width: spacing.spacing.spacing-4,
-        height: spacing.spacing.spacing-4,
-        contents: circle-check
-      }
-    }
-
-    div_2 = frame {
-      left: 0px,
-      top: 48px,
-      width: 100%,
-      layout: {
-        stack: {
-          direction: .column,
-          justify-content: .center,
-          align-items: .center
-        }
-      },
-      padding: spacing.spacing.spacing-2,
-      children: AlertTitle,
-
-      AlertTitle = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.primary,
-        contents: "Colors generated successfully!",
-        font-size: typography.font-size.text-sm,
-        font-family: typography.font-family.font-sans,
-        font-style: typography.font-weight.font-medium,
-        line-height: typography.line-height.leading-normal
-      }
     }
   }
 
@@ -3966,6 +3956,31 @@ export app_3 = frame {
         line-height: typography.line-height.leading-none,
         font-features: .tabular-figures
       }
+    }
+  }
+
+  commitLink = frame {
+    width: .auto,
+    height: 32px,
+    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
+    corner-radius: radius.radius.md,
+    padding: [0px, 12px],
+    children: [commitIcon, commitHash],
+
+    commitIcon = asset {
+      width: spacing.spacing.spacing-4,
+      height: spacing.spacing.spacing-4,
+      fill: colors.colors.foreground,
+      contents: git-commit-horizontal
+    }
+
+    commitHash = text {
+      fill: colors.colors.foreground,
+      contents: "c2b0486",
+      font-size: typography.font-size.text-sm,
+      font-family: typography.font-family.font-sans,
+      font-style: typography.font-weight.font-medium,
+      line-height: typography.line-height.leading-none
     }
   }
 }

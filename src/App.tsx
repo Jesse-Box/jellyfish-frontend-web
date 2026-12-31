@@ -1,5 +1,9 @@
 import { useState } from 'react';
+import { GitCommitHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import * as Sentry from '@sentry/react';
+import { Button } from '@/components/ui/button';
 import Form from './Form';
 import type { ColorFormValues, SubmitResult } from './Form';
 import Results from './Results';
@@ -72,6 +76,7 @@ function App() {
 			const data: ColorsResponse = await apiResponse.json();
 			setResponse(data);
 			setBackgroundColor(formData.backgroundColor);
+			toast.success('Colors generated successfully!');
 
 			return { success: true };
 		} catch (error) {
@@ -88,6 +93,22 @@ function App() {
 		<div className="flex min-h-screen flex-col">
 			<header className="flex items-center justify-between border-b border-border px-4 py-3">
 				<h1 className="text-base font-bold">Jellyfish</h1>
+				<Button
+					variant="ghost"
+					size="sm"
+					className="font-mono"
+					aria-label={`Head commit ${__GIT_COMMIT__} on GitHub`}
+					render={
+						<a
+							href="https://github.com/Jesse-Box/jellyfish-frontend-web"
+							target="_blank"
+							rel="noopener noreferrer"
+						/>
+					}
+				>
+					<GitCommitHorizontal />
+					{__GIT_COMMIT__}
+				</Button>
 			</header>
 
 			<div className="flex flex-1 flex-col lg:flex-row">
@@ -104,6 +125,8 @@ function App() {
 					/>
 				</main>
 			</div>
+
+			<Toaster />
 		</div>
 	);
 }
