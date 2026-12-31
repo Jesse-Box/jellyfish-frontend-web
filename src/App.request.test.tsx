@@ -239,11 +239,11 @@ it('renders the transparent swatch from the translucent key', async () => {
 
 	expect(
 		await screen.findByRole('img', {
-			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+			name: 'Translucent: rgba(255, 0, 0, 0.5)',
 		})
 	).toBeInTheDocument();
 	expect(
-		screen.getByRole('img', { name: 'Original: #ff0000' })
+		screen.getByRole('img', { name: 'Opaque: #ff0000' })
 	).toBeInTheDocument();
 });
 
@@ -277,11 +277,11 @@ it('renders no colour for a response carrying only the old rgba key', async () =
 	await submitColors(user, 'Hex', '#ff0000');
 
 	expect(
-		await screen.findByRole('img', { name: 'Original: #ff0000' })
+		await screen.findByRole('img', { name: 'Opaque: #ff0000' })
 	).toBeInTheDocument();
 	expect(
 		screen.queryByRole('img', {
-			name: 'Transparent: rgba(255, 0, 0, 0.5)',
+			name: 'Translucent: rgba(255, 0, 0, 0.5)',
 		})
 	).not.toBeInTheDocument();
 });
