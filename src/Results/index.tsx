@@ -1,4 +1,4 @@
-import SwatchPair from '@/SwatchPair';
+import SwatchPair from '@/components/SwatchPair';
 import EmptyState from '@/EmptyState';
 import type { ColorsResponse } from '@/api/types';
 

@@ -19,7 +19,7 @@
       "src/Form",
       "src/Results",
       "src/Select",
-      "src/SwatchPair",
+      "src/components/SwatchPair",
       "src/components/ThemeToggle"
     ]
   },
