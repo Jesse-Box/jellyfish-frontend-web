@@ -5,10 +5,10 @@ import "design/tokens/radius.elyx" as radius
 import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
 import "src/components/ui/button.tsx" as button
-import "design/components/EmptyState.elyx" as emptyLib
 import "design/assets/triangle-alert.svg" as triangle-alert
 import "src/Form/index.tsx" as form
 import "src/EmptyState/index.tsx" as emptyCode
+import "src/Form/ColorFields.tsx" as colorFields
 
 export app = frame {
   meta: {code: "src/App.tsx#default"},
@@ -339,7 +339,7 @@ export app_2 = frame {
     },
     padding-left: spacing.spacing.spacing-0,
     padding-right: spacing.spacing.spacing-0,
-    children: [FieldLegend, FieldGroup-Validation],
+    children: [FieldLegend, bgRow],
 
     FieldLegend = text {
       width: .auto,
@@ -350,200 +350,6 @@ export app_2 = frame {
       font-family: typography.font-family.font-sans,
       font-style: typography.font-weight.font-semibold,
       line-height: typography.line-height.leading-tight
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-  }
-
-  FieldGroup-Validation = frame {
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldGroup
-  }
-
-  FieldGroup = frame {
-    width: 100%,
-    layout: {
-      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
-    },
-    children: [
-      FieldSet-Background.InputGroup-Lightness,
-      InputGroup-Chroma,
-      InputGroup-Hue
-    ]
-  }
-
-  InputGroupAddon = frame {
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: [
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-0,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2
-    ],
-    children: FieldSet-Background.InputGroup-Lightness.Value
-  }
-
-  Input = frame {
-    left: 0px,
-    width: 100%,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: spacing.spacing.spacing-2,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.primary,
-      contents: "100",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none,
-      font-features: .tabular-figures
-    }
-  }
-
-  InputGroup-Chroma = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.md,
-    padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input],
-
-    Input-Group-Addon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: Value
-    }
-
-    Value = text {
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.muted-foreground,
-      contents: "C",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "0",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
-  InputGroup-Hue = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.md,
-    padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input],
-
-    Input-Group-Addon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: Value
-    }
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
-      contents: "H",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "0",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
     }
   }
 
@@ -560,11 +366,7 @@ export app_2 = frame {
     },
     padding-left: spacing.spacing.spacing-0,
     padding-right: spacing.spacing.spacing-0,
-    children: [
-      FieldLegend,
-      FieldGroup-Color1-Validation,
-      FieldGroup-Color2-Validation
-    ],
+    children: [FieldLegend, fg1, fg2],
 
     FieldLegend = text {
       width: .auto,
@@ -576,547 +378,12 @@ export app_2 = frame {
       font-style: typography.font-weight.font-semibold,
       line-height: typography.line-height.leading-tight
     }
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input, InputGroupAddon-InlineEnd],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: " ",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-
-    InputGroupAddon-InlineEnd = frame {
-      left: 40.3333px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_5
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "'lightness' is required",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
-  }
-
-  FieldGroup-Color1-Validation = frame {
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [
-      FieldSet-Foreground.FieldGroup-Color1,
-      FieldSet-Foreground.FieldValidation
-    ]
-  }
-
-  FieldGroup-Color2-Validation = frame {
-    top: 46px,
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: [FieldGroup-Color1, FieldValidation],
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {
-          justify-content: .center,
-          align-items: .center,
-          item-gap: spacing.spacing.spacing-1
-        }
-      },
-      children: [Tag2, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "100",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input, InputGroupAddon-InlineEnd_2],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "Hello",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroupAddon-InlineEnd_2 = frame {
-      left: 3px,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0
-      ],
-      children: exclamation-trianglesvg_9
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    FieldValidation = text {
-      top: 0px,
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.destructive,
-      contents: "'chroma' must be a number, but string \"Hello\" was sent.",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-tight
-    }
   }
 
   ButtonGroup = frame {
     width: 100%,
     layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
-    children: [ButtonSecondary, Button, ButtonGhost]
-  }
-
-  ButtonSecondary = frame {
-    left: 0px,
-    top: 513px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    fill: colors.colors.secondary,
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors
-  }
-
-  CreateTransparentColors = text {
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.primary,
-    contents: "Add Foreground Color",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-medium,
-    line-height: typography.line-height.leading-none,
-    align: .center
-  }
-
-  Button = frame {
-    left: 0px,
-    top: 513px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    fill: colors.colors.primary,
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors,
-
-    CreateTransparentColors = text {
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.primary-foreground,
-      contents: "Create Translucent Colors",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
-  }
-
-  Tag1 = frame {
-    left: -717.5px,
-    top: -104px,
-    width: spacing.spacing.spacing-5,
-    height: spacing.spacing.spacing-5,
-    fill: colors.colors.secondary,
-    corner-radius: radius.radius.rounded-full,
-    overflow: .clip,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: 16px,
-      fill: colors.colors.primary,
-      contents: "1",
-      font-size: typography.font-size.text-xs,
-      font-family: "Inter",
-      font-style: "Medium",
-      line-height: typography.line-height.leading-text-xs,
-      font-features: .tabular-figures,
-      align: .center,
-      vertical-align: .center
-    }
+    children: [addColor, createColors, clearForm]
   }
 
   exclamation-trianglesvg = asset {
@@ -1126,77 +393,6 @@ export app_2 = frame {
     height: spacing.spacing.spacing-4,
     fill: colors.colors.destructive,
     contents: triangle-alert
-  }
-
-  exclamation-trianglesvg_5 = asset {
-    left: -337.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: triangle-alert
-  }
-
-  exclamation-trianglesvg_9 = asset {
-    left: -373.1232px,
-    top: -334.1711px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    fill: colors.colors.destructive,
-    contents: triangle-alert
-  }
-
-  ButtonGhost = frame {
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors,
-
-    CreateTransparentColors = text {
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "Clear Form",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
-  }
-
-  Tag2 = frame {
-    left: -879px,
-    top: -104px,
-    width: spacing.spacing.spacing-5,
-    height: spacing.spacing.spacing-5,
-    fill: colors.colors.secondary,
-    corner-radius: radius.radius.rounded-full,
-    overflow: .clip,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: 16px,
-      fill: colors.colors.primary,
-      contents: "2",
-      font-size: typography.font-size.text-xs,
-      font-family: "Inter",
-      font-style: "Medium",
-      line-height: typography.line-height.leading-text-xs,
-      font-features: .tabular-figures,
-      align: .center,
-      vertical-align: .center
-    }
   }
 
   Main_2 = frame {
@@ -1238,27 +434,65 @@ export app_2 = frame {
         line-height: typography.line-height.leading-tight
       }
     }
-
-    emptyState = frame : emptyLib.emptyState {
-      height: 100%,
-
-      emptyHeader {
-        emptyDescription {
-          contents: "Enter a background color and at least one foreground color, then click \"Create Translucent Colors\" to see your color palette with transparency applied.",
-          line-height: typography.line-height.leading-normal
-        }
-
-        emptyTitle {
-          font-size: typography.font-size.text-base,
-          font-style: "SemiBold"
-        }
-      }
-    }
   }
 
   commitButton = frame : button.Button {
     props: {size: "sm", variant: "ghost", children: "c2b0486"}
   }
+
+  addColor = frame : button.Button {
+    props: {
+      className: "w-full",
+      variant: "secondary",
+      children: "Add Foreground Color"
+    },
+    width: 100%
+  }
+
+  createColors = frame : button.Button {
+    props: {className: "w-full", children: "Create Translucent Colors"},
+    width: 100%
+  }
+
+  bgRow = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Background",
+      error: "",
+      format: "oklch",
+      idPrefix: "bg",
+      invalid: .false,
+      showRemoveButton: .false,
+      value: {typed: "100 0 0"}
+    }
+  }
+
+  fg1 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 1",
+      error: "'lightness' is required",
+      format: "oklch",
+      idPrefix: "fg1",
+      invalid: .true,
+      marker: 1,
+      showRemoveButton: .true,
+      value: {typed: ""}
+    }
+  }
+
+  fg2 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 2",
+      error: "'chroma' must be a number, but string \"Hello\" was sent.",
+      format: "oklch",
+      idPrefix: "fg2",
+      invalid: .true,
+      marker: 2,
+      showRemoveButton: .true,
+      value: {typed: "100 Hello 0"}
+    }
+  }
+
+  emptyState = frame : emptyCode.EmptyState {}
 }
 
 shape1 = shape {
@@ -1415,7 +649,7 @@ export app_3 = frame {
     },
     padding-left: spacing.spacing.spacing-0,
     padding-right: spacing.spacing.spacing-0,
-    children: [FieldLegend, FieldGroup-Validation],
+    children: [FieldLegend, bgRow],
 
     FieldLegend = text {
       width: .auto,
@@ -1426,200 +660,6 @@ export app_3 = frame {
       font-family: typography.font-family.font-sans,
       font-style: typography.font-weight.font-semibold,
       line-height: typography.line-height.leading-tight
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none
-      }
-    }
-  }
-
-  FieldGroup-Validation = frame {
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldGroup
-  }
-
-  FieldGroup = frame {
-    width: 100%,
-    layout: {
-      stack: {align-items: .stretch, item-gap: spacing.spacing.spacing-1}
-    },
-    children: [
-      FieldSet-Background.InputGroup-Lightness,
-      InputGroup-Chroma,
-      InputGroup-Hue
-    ]
-  }
-
-  InputGroupAddon = frame {
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: [
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-0,
-      spacing.spacing.spacing-2,
-      spacing.spacing.spacing-2
-    ],
-    children: FieldSet-Background.InputGroup-Lightness.Value
-  }
-
-  Input = frame {
-    left: 0px,
-    width: 100%,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    padding: spacing.spacing.spacing-2,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.primary,
-      contents: "100",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none,
-      font-features: .tabular-figures
-    }
-  }
-
-  InputGroup-Chroma = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.md,
-    padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input],
-
-    Input-Group-Addon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: Value
-    }
-
-    Value = text {
-      width: 100%,
-      height: .auto,
-      fill: colors.colors.muted-foreground,
-      contents: "C",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "0",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
-  InputGroup-Hue = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.md,
-    padding: spacing.spacing.spacing-0,
-    children: [Input-Group-Addon, Input],
-
-    Input-Group-Addon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: Value
-    }
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.muted-foreground,
-      contents: "H",
-      font-size: typography.font-size.text-base,
-      font-family: "Inter",
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "0",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
     }
   }
 
@@ -1636,13 +676,7 @@ export app_3 = frame {
     },
     padding-left: spacing.spacing.spacing-0,
     padding-right: spacing.spacing.spacing-0,
-    children: [
-      FieldLegend,
-      FieldGroup-Color1-Validation,
-      FieldGroup-Color1-Validation_2,
-      FieldGroup-Color1-Validation_3,
-      FieldGroup-Color1-Validation_4
-    ],
+    children: [FieldLegend, fg1, fg2, fg3, fg4],
 
     FieldLegend = text {
       width: .auto,
@@ -1654,268 +688,12 @@ export app_3 = frame {
       font-style: typography.font-weight.font-semibold,
       line-height: typography.line-height.leading-tight
     }
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "71",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0.166",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "22",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-  }
-
-  FieldGroup-Color1-Validation = frame {
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldSet-Foreground.FieldGroup-Color1
   }
 
   ButtonGroup = frame {
     width: 100%,
     layout: {stack: {direction: .column, item-gap: spacing.spacing.spacing-2}},
-    children: [ButtonSecondary, Button, ButtonGhost]
-  }
-
-  ButtonSecondary = frame {
-    left: 0px,
-    top: 513px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    fill: colors.colors.secondary,
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors
-  }
-
-  CreateTransparentColors = text {
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.primary,
-    contents: "Add Foreground Color",
-    font-size: typography.font-size.text-sm,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-medium,
-    line-height: typography.line-height.leading-none,
-    align: .center
-  }
-
-  Button = frame {
-    left: 0px,
-    top: 513px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    fill: colors.colors.primary,
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors,
-
-    CreateTransparentColors = text {
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.primary-foreground,
-      contents: "Create Translucent Colors",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
+    children: [addColor, createColors, clearForm]
   }
 
   Main = frame {
@@ -1933,719 +711,6 @@ export app_3 = frame {
     children: results
   }
 
-  Tag1 = frame {
-    left: -717.5px,
-    top: -104px,
-    width: spacing.spacing.spacing-5,
-    height: spacing.spacing.spacing-5,
-    fill: colors.colors.secondary,
-    corner-radius: radius.radius.rounded-full,
-    overflow: .clip,
-    children: Value,
-
-    Value = text {
-      width: 100%,
-      height: 16px,
-      fill: colors.colors.primary,
-      contents: "1",
-      font-size: typography.font-size.text-xs,
-      font-family: "Inter",
-      font-style: "Medium",
-      line-height: typography.line-height.leading-text-xs,
-      font-features: .tabular-figures,
-      align: .center,
-      vertical-align: .center
-    }
-  }
-
-  ButtonGhost = frame {
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {
-      stack: {
-        justify-content: .center,
-        align-items: .center,
-        item-gap: spacing.spacing.spacing-1-5
-      }
-    },
-    border: .transparent,
-    corner-radius: radius.radius.md,
-    padding: [spacing.spacing.spacing-px, spacing.spacing.spacing-3],
-    children: CreateTransparentColors,
-
-    CreateTransparentColors = text {
-      width: .auto,
-      height: .auto,
-      fill: colors.colors.primary,
-      contents: "Clear Form",
-      font-size: typography.font-size.text-sm,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-medium,
-      line-height: typography.line-height.leading-none,
-      align: .center
-    }
-  }
-
-  FieldGroup-Color1-Validation_2 = frame {
-    top: 33px,
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldGroup-Color1,
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    Tag1 = frame {
-      left: -717.5px,
-      top: -104px,
-      width: spacing.spacing.spacing-5,
-      height: spacing.spacing.spacing-5,
-      fill: colors.colors.secondary,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: 16px,
-        fill: colors.colors.primary,
-        contents: "2",
-        font-size: typography.font-size.text-xs,
-        font-family: "Inter",
-        font-style: "Medium",
-        line-height: typography.line-height.leading-text-xs,
-        font-features: .tabular-figures,
-        align: .center,
-        vertical-align: .center
-      }
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0.166",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "22",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "71",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
-  FieldGroup-Color1-Validation_3 = frame {
-    top: -20px,
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldGroup-Color1,
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    Tag1 = frame {
-      left: -717.5px,
-      top: -104px,
-      width: spacing.spacing.spacing-5,
-      height: spacing.spacing.spacing-5,
-      fill: colors.colors.secondary,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: 16px,
-        fill: colors.colors.primary,
-        contents: "3",
-        font-size: typography.font-size.text-xs,
-        font-family: "Inter",
-        font-style: "Medium",
-        line-height: typography.line-height.leading-text-xs,
-        font-features: .tabular-figures,
-        align: .center,
-        vertical-align: .center
-      }
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0.166",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "22",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "71",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
-  FieldGroup-Color1-Validation_4 = frame {
-    top: -93px,
-    width: 100%,
-    layout: {
-      stack: {
-        direction: .column,
-        align-items: .stretch,
-        item-gap: spacing.spacing.spacing-2
-      }
-    },
-    children: FieldGroup-Color1,
-
-    FieldGroup-Color1 = frame {
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-1}
-      },
-      children: [Tag1, InputGroup-Lightness, InputGroup-Chroma, InputGroup-Hue]
-    }
-
-    Tag1 = frame {
-      left: -717.5px,
-      top: -104px,
-      width: spacing.spacing.spacing-5,
-      height: spacing.spacing.spacing-5,
-      fill: colors.colors.secondary,
-      corner-radius: radius.radius.rounded-full,
-      overflow: .clip,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: 16px,
-        fill: colors.colors.primary,
-        contents: "4",
-        font-size: typography.font-size.text-xs,
-        font-family: "Inter",
-        font-style: "Medium",
-        line-height: typography.line-height.leading-text-xs,
-        font-features: .tabular-figures,
-        align: .center,
-        vertical-align: .center
-      }
-    }
-
-    InputGroup-Lightness = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [InputGroupAddon, Input],
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "L",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-    }
-
-    InputGroup-Chroma = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: .auto,
-        fill: colors.colors.muted-foreground,
-        contents: "C",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "0.166",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroup-Hue = frame {
-      left: 0px,
-      top: 38px,
-      width: 100%,
-      height: spacing.spacing.spacing-8,
-      layout: {stack: {align-items: .center}},
-      border: colors.colors.input,
-      corner-radius: radius.radius.md,
-      padding: spacing.spacing.spacing-0,
-      children: [Input-Group-Addon, Input],
-
-      Input-Group-Addon = frame {
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: [
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-0,
-          spacing.spacing.spacing-2,
-          spacing.spacing.spacing-2
-        ],
-        children: Value
-      }
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.muted-foreground,
-        contents: "H",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: "Regular",
-        line-height: typography.line-height.leading-none
-      }
-
-      Input = frame {
-        left: 0px,
-        width: 100%,
-        layout: {
-          stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-        },
-        padding: spacing.spacing.spacing-2,
-        children: Value,
-
-        Value = text {
-          width: 100%,
-          height: spacing.spacing.spacing-4,
-          fill: colors.colors.primary,
-          contents: "22",
-          font-size: typography.font-size.text-base,
-          font-family: "Inter",
-          font-style: typography.font-weight.font-normal,
-          line-height: typography.line-height.leading-none,
-          font-features: .tabular-figures
-        }
-      }
-    }
-
-    InputGroupAddon = frame {
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: [
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-0,
-        spacing.spacing.spacing-2,
-        spacing.spacing.spacing-2
-      ],
-      children: InputGroup-Lightness.Value
-    }
-
-    Input = frame {
-      left: 0px,
-      width: 100%,
-      layout: {
-        stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}
-      },
-      padding: spacing.spacing.spacing-2,
-      children: Value,
-
-      Value = text {
-        width: 100%,
-        height: spacing.spacing.spacing-4,
-        fill: colors.colors.primary,
-        contents: "71",
-        font-size: typography.font-size.text-base,
-        font-family: "Inter",
-        font-style: typography.font-weight.font-normal,
-        line-height: typography.line-height.leading-none,
-        font-features: .tabular-figures
-      }
-    }
-  }
-
   commitButton = frame : button.Button {
     props: {size: "sm", variant: "ghost", children: "c2b0486"}
   }
@@ -2653,4 +718,92 @@ export app_3 = frame {
   results = frame : resultsCode.Results {
     props: {backgroundColor: "#ffffff", response: {count: 4}}
   }
+
+  addColor = frame : button.Button {
+    props: {
+      className: "w-full",
+      variant: "secondary",
+      children: "Add Foreground Color"
+    },
+    width: 100%
+  }
+
+  createColors = frame : button.Button {
+    props: {className: "w-full", children: "Create Translucent Colors"},
+    width: 100%
+  }
+
+  clearForm = frame : button.Button {
+    props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+    width: 100%
+  }
+
+  bgRow = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Background",
+      error: "",
+      format: "oklch",
+      idPrefix: "bg",
+      invalid: .false,
+      showRemoveButton: .false,
+      value: {typed: "100 0 0"}
+    }
+  }
+
+  fg1 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 1",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg1",
+      invalid: .false,
+      marker: 1,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg2 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 2",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg2",
+      invalid: .false,
+      marker: 2,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg3 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 3",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg3",
+      invalid: .false,
+      marker: 3,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+
+  fg4 = frame : colorFields.ColorFields {
+    props: {
+      colorName: "Foreground 4",
+      error: "",
+      format: "oklch",
+      idPrefix: "fg4",
+      invalid: .false,
+      marker: 4,
+      showRemoveButton: .true,
+      value: {typed: "71 0.166 22"}
+    }
+  }
+}
+
+export clearForm = frame : button.Button {
+  props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+  width: 100%
 }

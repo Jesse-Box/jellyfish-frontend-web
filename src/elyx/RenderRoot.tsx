@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CompositeRoot } from '@base-ui/react/internals/composite';
 // Compiled from src/index.css. Elyx doesn't run Tailwind, so build it again
 // after styles change:
 // npx @tailwindcss/cli@4 -i src/index.css -o src/elyx/tailwind.min.css --minify
@@ -18,6 +19,16 @@ export function RenderRoot({ children, contexts }: RenderRootProps) {
 	const theme = contexts.appearance === 'dark' ? 'dark' : '';
 
 	return (
-		<div className={`${theme} font-sans text-foreground`}>{children}</div>
+		<div className={`${theme} font-sans text-foreground`}>
+			{/* The app's Form supplies this to its colour rows. */}
+			<CompositeRoot
+				orientation="vertical"
+				loopFocus={false}
+				enableHomeAndEndKeys
+				className="contents"
+			>
+				{children}
+			</CompositeRoot>
+		</div>
 	);
 }
