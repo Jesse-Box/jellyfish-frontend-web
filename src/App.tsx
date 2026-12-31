@@ -6,37 +6,9 @@ import Form from '@/components/Form';
 import Header from '@/components/Header';
 import type { ColorFormValues, SubmitResult } from '@/components/Form';
 import Results from '@/components/Results';
-import type { ColorError, ColorsResponse } from '@/colors/types';
-import { readColorErrors } from '@/colors/types';
+import type { ColorsResponse } from '@/colors/types';
+import { generateColors } from '@/colors/generateColors';
 import { errorMessage } from '@/lib/errorMessage';
-
-interface BackendFailure {
-	message: string;
-	errors: ColorError[];
-}
-
-async function readBackendFailure(response: Response): Promise<BackendFailure> {
-	const fallback = `HTTP error! status: ${response.status}`;
-
-	try {
-		const body: unknown = await response.json();
-		const errors = readColorErrors(body);
-
-		if (
-			typeof body === 'object' &&
-			body !== null &&
-			'error' in body &&
-			typeof body.error === 'string' &&
-			body.error
-		) {
-			return { message: body.error, errors };
-		}
-
-		return { message: fallback, errors };
-	} catch {
-		return { message: fallback, errors: [] };
-	}
-}
 
 function App() {
 	const [response, setResponse] = useState<ColorsResponse | null>(null);
@@ -50,30 +22,21 @@ function App() {
 				.filter(entry => entry.value.trim())
 				.map(entry => ({ id: entry.id, value: entry.value }));
 
-			const apiResponse = await fetch(import.meta.env.VITE_API_BASE_URL, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					colorFormat: formData.colorFormat,
-					backgroundColor: formData.backgroundColor,
-					foregroundColor,
-				}),
+			const result = await generateColors({
+				colorFormat: formData.colorFormat,
+				backgroundColor: formData.backgroundColor,
+				foregroundColor,
 			});
 
-			if (!apiResponse.ok) {
-				const failure = await readBackendFailure(apiResponse);
-
+			if (!result.ok) {
 				return {
 					success: false,
-					error: `Failed to send colors to backend: ${failure.message}`,
-					errors: failure.errors,
+					error: `Failed to send colors to backend: ${result.message}`,
+					errors: result.errors,
 				};
 			}
 
-			const data: ColorsResponse = await apiResponse.json();
-			setResponse(data);
+			setResponse(result.colors);
 			setBackgroundColor(formData.backgroundColor);
 			toast.success('Colors generated successfully!');
 
