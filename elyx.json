@@ -15,9 +15,12 @@
     "include": [
       "src/components/ui",
       "src/EmptyState",
+      "src/Header",
       "src/Form",
       "src/Results",
-      "src/SwatchPair"
+      "src/Select",
+      "src/SwatchPair",
+      "src/ThemeToggle"
     ]
   },
   "git": {

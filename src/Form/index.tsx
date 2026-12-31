@@ -5,13 +5,7 @@ import type { DeepKeys } from '@tanstack/react-form';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select';
+import Select from '../Select';
 import { CompositeRoot } from '@base-ui/react/internals/composite';
 import ColorFields from './ColorFields';
 import ErrorSummary from './ErrorSummary';
@@ -586,37 +580,20 @@ function Form({ onSubmit }: FormProps) {
 								Format
 							</Label>
 							<Select
+								id="colorFormat"
 								value={field.state.value}
-								onValueChange={value => {
-									field.handleChange(value);
-									clearChannelsForFormat(value);
-								}}
-								items={formatOptions.map(option => ({
+								placeholder="Choose a color format"
+								invalid={Boolean(error)}
+								describedBy={error ? 'colorFormat-error' : undefined}
+								options={formatOptions.map(option => ({
 									value: option.name,
 									label: option.label,
 								}))}
-							>
-								<SelectTrigger
-									id="colorFormat"
-									className="w-full"
-									aria-invalid={Boolean(error)}
-									aria-describedby={
-										error ? 'colorFormat-error' : undefined
-									}
-								>
-									<SelectValue placeholder="Choose a color format" />
-								</SelectTrigger>
-								<SelectContent>
-									{formatOptions.map(option => (
-										<SelectItem
-											key={option.name}
-											value={option.name}
-										>
-											{option.label}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+								onValueChange={value => {
+									field.handleChange(value as ColorFormat);
+									clearChannelsForFormat(value as ColorFormat);
+								}}
+							/>
 							{error && (
 								<p
 									id="colorFormat-error"

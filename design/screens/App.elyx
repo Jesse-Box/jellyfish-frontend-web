@@ -1,6 +1,5 @@
 import "src/Results/index.tsx" as resultsCode
 import "design/tokens/colors.elyx" as colors
-import "design/assets/chevron-down.svg" as chevron-down
 import "design/tokens/radius.elyx" as radius
 import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
@@ -9,6 +8,8 @@ import "design/assets/triangle-alert.svg" as triangle-alert
 import "src/Form/index.tsx" as form
 import "src/EmptyState/index.tsx" as emptyCode
 import "src/Form/ColorFields.tsx" as colorFields
+import "src/Header/index.tsx" as header
+import "src/Select/index.tsx" as select
 
 export app = frame {
   meta: {code: "src/App.tsx#default"},
@@ -24,35 +25,6 @@ export app = frame {
     height: .auto,
     layout: {stack: {direction: .column, align-items: .stretch}},
     children: [Header, div]
-  }
-
-  Header = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {justify-content: .space-between, align-items: .center}},
-    border: {color: colors.colors.border, sides: .bottom},
-    padding: [spacing.spacing.spacing-3, spacing.spacing.spacing-4],
-    children: [Jellyfish, span]
-  }
-
-  Jellyfish = text {
-    left: 16px,
-    top: 8px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.foreground,
-    contents: "Jellyfish",
-    font-size: typography.font-size.text-base,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-bold,
-    line-height: typography.line-height.leading-text-xs
-  }
-
-  span = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {align-items: .center}},
-    children: commitButton
   }
 
   div = frame {
@@ -112,13 +84,13 @@ export app = frame {
     }
   }
 
-  commitButton = frame : button.Button {
-    props: {size: "sm", variant: "ghost", children: "c2b0486"}
-  }
-
   Form = frame : form.Form {}
 
   emptyState = frame : emptyCode.EmptyState {}
+
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
 }
 
 export app_2 = frame {
@@ -136,35 +108,6 @@ export app_2 = frame {
     height: .auto,
     layout: {stack: {direction: .column, align-items: .stretch}},
     children: [Header, div]
-  }
-
-  Header = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {justify-content: .space-between, align-items: .center}},
-    border: {color: colors.colors.border, sides: .bottom},
-    padding: [spacing.spacing.spacing-3, spacing.spacing.spacing-4],
-    children: [Jellyfish, span]
-  }
-
-  Jellyfish = text {
-    left: 16px,
-    top: 8px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.foreground,
-    contents: "Jellyfish",
-    font-size: typography.font-size.text-base,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-bold,
-    line-height: typography.line-height.leading-text-xs
-  }
-
-  span = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {align-items: .center}},
-    children: commitButton
   }
 
   div = frame {
@@ -273,7 +216,7 @@ export app_2 = frame {
       doc: "a",
       width: 100%,
       height: .auto,
-      fill: colors.colors.destructive,
+      fill: colors.colors.primary,
       contents: "Theres a problem",
       font-size: typography.font-size.text-sm,
       font-family: typography.font-family.font-sans,
@@ -285,7 +228,7 @@ export app_2 = frame {
   AlertDescription = text {
     width: 100%,
     height: .auto,
-    fill: colors.colors.primary,
+    fill: colors.colors.destructive,
     subrange: {range: [0, 32], underline: .single},
     contents: "Color 1: 'lightness' is required",
     font-size: typography.font-size.text-sm,
@@ -293,37 +236,6 @@ export app_2 = frame {
     font-style: typography.font-weight.font-normal,
     line-height: typography.line-height.leading-normal,
     vertical-align: .center
-  }
-
-  Select = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.lg,
-    padding: spacing.spacing.spacing-2,
-    children: [Value, chevron-downsvg],
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.foreground,
-      contents: "oklch()",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-  }
-
-  chevron-downsvg = asset {
-    left: -322.6885px,
-    top: -263.6482px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    contents: chevron-down
   }
 
   FieldSet-Background = frame {
@@ -436,10 +348,6 @@ export app_2 = frame {
     }
   }
 
-  commitButton = frame : button.Button {
-    props: {size: "sm", variant: "ghost", children: "c2b0486"}
-  }
-
   addColor = frame : button.Button {
     props: {
       className: "w-full",
@@ -493,6 +401,24 @@ export app_2 = frame {
   }
 
   emptyState = frame : emptyCode.EmptyState {}
+
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
+
+  Select = frame : select.Select {
+    props: {
+      id: "colorFormat",
+      options: {length: 9},
+      placeholder: "Choose a color format",
+      value: "oklch"
+    }
+  }
+
+  clearForm = frame : button.Button {
+    props: {className: "w-full", variant: "ghost", children: "Clear Form"},
+    width: 100%
+  }
 }
 
 shape1 = shape {
@@ -519,35 +445,6 @@ export app_3 = frame {
     height: .auto,
     layout: {stack: {direction: .column, align-items: .stretch}},
     children: [Header, div]
-  }
-
-  Header = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {justify-content: .space-between, align-items: .center}},
-    border: {color: colors.colors.border, sides: .bottom},
-    padding: [spacing.spacing.spacing-3, spacing.spacing.spacing-4],
-    children: [Jellyfish, span]
-  }
-
-  Jellyfish = text {
-    left: 16px,
-    top: 8px,
-    width: .auto,
-    height: .auto,
-    fill: colors.colors.foreground,
-    contents: "Jellyfish",
-    font-size: typography.font-size.text-base,
-    font-family: typography.font-family.font-sans,
-    font-style: typography.font-weight.font-bold,
-    line-height: typography.line-height.leading-text-xs
-  }
-
-  span = frame {
-    width: .auto,
-    height: .auto,
-    layout: {stack: {align-items: .center}},
-    children: commitButton
   }
 
   div = frame {
@@ -603,37 +500,6 @@ export app_3 = frame {
         line-height: typography.line-height.leading-tight
       }
     }
-  }
-
-  Select = frame {
-    left: 0px,
-    top: 38px,
-    width: 100%,
-    height: spacing.spacing.spacing-8,
-    layout: {stack: {align-items: .center, item-gap: spacing.spacing.spacing-2}},
-    border: colors.colors.input,
-    corner-radius: radius.radius.lg,
-    padding: spacing.spacing.spacing-2,
-    children: [Value, chevron-downsvg],
-
-    Value = text {
-      width: 100%,
-      height: spacing.spacing.spacing-4,
-      fill: colors.colors.foreground,
-      contents: "oklch()",
-      font-size: typography.font-size.text-base,
-      font-family: typography.font-family.font-sans,
-      font-style: typography.font-weight.font-normal,
-      line-height: typography.line-height.leading-none
-    }
-  }
-
-  chevron-downsvg = asset {
-    left: -322.6885px,
-    top: -263.6482px,
-    width: spacing.spacing.spacing-4,
-    height: spacing.spacing.spacing-4,
-    contents: chevron-down
   }
 
   FieldSet-Background = frame {
@@ -709,10 +575,6 @@ export app_3 = frame {
     overflow: .clip,
     padding: [spacing.spacing.spacing-8, spacing.spacing.spacing-4],
     children: results
-  }
-
-  commitButton = frame : button.Button {
-    props: {size: "sm", variant: "ghost", children: "c2b0486"}
   }
 
   results = frame : resultsCode.Results {
@@ -801,9 +663,17 @@ export app_3 = frame {
       value: {typed: "71 0.166 22"}
     }
   }
-}
 
-export clearForm = frame : button.Button {
-  props: {className: "w-full", variant: "ghost", children: "Clear Form"},
-  width: 100%
+  Header = frame : header.Header {
+    props: {commit: "c2b0486"}
+  }
+
+  Select = frame : select.Select {
+    props: {
+      id: "colorFormat",
+      options: {length: 9},
+      placeholder: "Choose a color format",
+      value: "oklch"
+    }
+  }
 }
