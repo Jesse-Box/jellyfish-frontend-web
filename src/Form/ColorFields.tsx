@@ -7,6 +7,8 @@ import {
 	InputGroupInput,
 } from '@/components/ui/input-group';
 import { CompositeItem } from '@base-ui/react/internals/composite';
+import { badgeVariants } from '@/components/ui/badge';
+import { cn } from 'cn';
 import {
 	COLOR_FORMAT_SHAPES,
 	channelLabel,
@@ -129,7 +131,10 @@ function ColorFields({
 		) : (
 			<CompositeItem
 				tag="h3"
-				className="flex size-5 shrink-0 items-center justify-center rounded-full border border-transparent bg-secondary text-xs font-medium tabular-nums text-secondary-foreground transition-all outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				className={cn(
+					badgeVariants({ variant: 'secondary' }),
+					'size-5 rounded-full p-0 tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+				)}
 				props={[{ id: headingId }]}
 			>
 				<span className="sr-only">{colorName}</span>

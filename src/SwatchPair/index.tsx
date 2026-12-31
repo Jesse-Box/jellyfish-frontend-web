@@ -1,4 +1,5 @@
 import { Copy } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Swatch from './swatch';
 
@@ -23,12 +24,13 @@ function SwatchPair({
 	return (
 		<div className="flex items-start gap-2">
 			{position !== undefined && (
-				<span
+				<Badge
+					variant="secondary"
 					aria-hidden="true"
-					className="mt-1.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium tabular-nums text-secondary-foreground"
+					className="mt-1.5 size-5 rounded-full p-0 tabular-nums"
 				>
 					{position}
-				</span>
+				</Badge>
 			)}
 
 			<div className="flex min-w-0 flex-1 flex-col">
