@@ -1,5 +1,5 @@
 import SwatchPair from '@/components/SwatchPair';
-import EmptyState from '@/EmptyState';
+import EmptyState from '@/components/EmptyState';
 import type { ColorsResponse } from '@/api/types';
 
 interface ResultsProps {

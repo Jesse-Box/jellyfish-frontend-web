@@ -6,7 +6,7 @@ import "design/tokens/spacing.elyx" as spacing
 import "design/tokens/typography.elyx" as typography
 import "src/components/ui/button.tsx" as button
 import "src/Form/index.tsx" as form
-import "src/EmptyState/index.tsx" as emptyCode
+import "src/components/EmptyState/index.tsx" as emptyCode
 import "src/Form/ColorFields.tsx" as colorFields
 import "src/Header/index.tsx" as header
 import "src/components/Select/index.tsx" as select

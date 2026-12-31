@@ -14,7 +14,7 @@
   "code": {
     "include": [
       "src/components/ui",
-      "src/EmptyState",
+      "src/components/EmptyState",
       "src/Header",
       "src/Form",
       "src/Results",
