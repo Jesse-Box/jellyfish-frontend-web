@@ -2,11 +2,11 @@ import { Plus } from 'lucide-react';
 
 function EmptyState() {
 	return (
-		<div className="flex w-full flex-col items-center gap-6 rounded-lg border border-dashed border-border p-6">
+		<div className="flex w-full flex-col items-center gap-4 rounded-lg border border-dashed border-border p-6">
 			<div className="flex size-10 items-center justify-center rounded-lg bg-muted">
 				<Plus aria-hidden="true" className="size-6 text-foreground" />
 			</div>
-			<div className="flex w-full flex-col items-center gap-2 text-center">
+			<div className="flex w-full flex-col items-center gap-2 text-center max-w-md">
 				<h3 className="text-lg leading-tight font-medium text-foreground">
 					No colors generated yet
 				</h3>
