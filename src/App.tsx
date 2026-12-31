@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import * as Sentry from '@sentry/react';
 import Form from './Form';
-import Header from './Header';
+import Header from '@/components/Header';
 import type { ColorFormValues, SubmitResult } from './Form';
 import Results from './Results';
 import type { ColorError, ColorsResponse } from './api/types';

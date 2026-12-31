@@ -15,7 +15,7 @@
     "include": [
       "src/components/ui",
       "src/components/EmptyState",
-      "src/Header",
+      "src/components/Header",
       "src/Form",
       "src/Results",
       "src/components/Select",
