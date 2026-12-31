@@ -1,3 +1,5 @@
+use "node_modules/@fontsource-variable/inter/files/inter-cyrillic-ext-opsz-normal.woff2"
+
 import "src/Results/index.tsx" as resultsCode
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/spacing.elyx" as spacing
