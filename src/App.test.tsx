@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
+import { renderApp } from '@/test/renderApp';
 
 beforeEach(() => {
 	vi.stubGlobal('fetch', vi.fn());
@@ -11,7 +12,7 @@ afterEach(() => {
 });
 
 it('renders the heading and the submit control', () => {
-	render(<App />);
+	renderApp(<App />);
 
 	expect(
 		screen.getByRole('heading', { level: 1, name: 'Jellyfish' })

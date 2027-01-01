@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
+import { renderApp } from '@/test/renderApp';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -49,7 +50,7 @@ it('keeps the results panel when the form is cleared', async () => {
 	});
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await user.click(screen.getByRole('combobox'));
 	await user.click(await screen.findByRole('option', { name: 'Named' }));

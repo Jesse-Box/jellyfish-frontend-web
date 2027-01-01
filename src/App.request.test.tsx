@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
+import { renderApp } from '@/test/renderApp';
 import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
 
 const singleFieldName = (colorName: string) => (name: string) =>
@@ -86,7 +87,7 @@ it('sends the selected colorFormat in the request body', async () => {
 	);
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await submitColors(user, 'Hex', '#ff0000');
 
@@ -107,7 +108,7 @@ it('sends the value exactly as typed, without prepending a hash', async () => {
 	);
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await chooseFormat(user, 'Named');
 	await user.type(screen.getByRole('textbox', { name: 'Color' }), 'red');
@@ -136,7 +137,7 @@ it('renders a backend 400 at form level, not as a field validation error', async
 	);
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await submitColors(user, 'Hex', '#ff0000');
 
@@ -174,7 +175,7 @@ it('sends the assembled channel string and the declared format', async () => {
 	});
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await chooseFormat(user, 'OKLCH');
 
@@ -233,7 +234,7 @@ it('renders the transparent swatch from the translucent key', async () => {
 	});
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await submitColors(user, 'Hex', '#ff0000');
 
@@ -272,7 +273,7 @@ it('renders no colour for a response carrying only the old rgba key', async () =
 	});
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await submitColors(user, 'Hex', '#ff0000');
 
