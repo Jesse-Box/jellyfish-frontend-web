@@ -2,9 +2,6 @@ import * as Sentry from '@sentry/react';
 Sentry.init({
 	dsn: 'https://54ffbd70c0712ecd3f5ad49dfddbe8f3@o925438.ingest.us.sentry.io/4509871141683200',
 	environment: import.meta.env.MODE,
-	// Adds request headers and IP for users, for more info visit:
-	// https://docs.sentry.io/platforms/javascript/guides/react/configuration/options/#sendDefaultPii
-	sendDefaultPii: true,
 	integrations: [
 		// If you're using react router, use the integration for your react router version instead.
 		// Learn more at
