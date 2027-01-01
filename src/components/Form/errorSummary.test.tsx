@@ -5,13 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
 import type { ColorError } from '@/colors/types';
+import { siteMeta } from '@/head/siteMeta';
 
 const onSubmit = vi.fn<(values: ColorFormValues) => Promise<SubmitResult>>();
 
-const PAGE_TITLE = 'Jellyfish Frontend';
-
 beforeEach(() => {
-	document.title = PAGE_TITLE;
+	document.title = siteMeta.title;
 	onSubmit.mockReset();
 	onSubmit.mockResolvedValue({ success: true });
 	vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
@@ -19,7 +18,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	document.title = PAGE_TITLE;
+	document.title = siteMeta.title;
 });
 
 function renderForm() {
@@ -328,12 +327,12 @@ it('resets the colour list entry point when focus moves to the summary', async (
 it('prefixes the page title while a summary is shown', async () => {
 	const { user } = renderForm();
 
-	expect(document.title).toBe(PAGE_TITLE);
+	expect(document.title).toBe(siteMeta.title);
 
 	await user.click(submit());
 
 	await waitFor(() => expect(summaryHeading()).toBeInTheDocument());
-	expect(document.title).toBe(`Error: ${PAGE_TITLE}`);
+	expect(document.title).toBe(`Error: ${siteMeta.title}`);
 });
 
 it('changes nothing at all on a successful submit', async () => {
@@ -349,7 +348,7 @@ it('changes nothing at all on a successful submit', async () => {
 	expect(
 		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
-	expect(document.title).toBe(PAGE_TITLE);
+	expect(document.title).toBe(siteMeta.title);
 	expect(submit()).toHaveFocus();
 	expect(screen.getByLabelText('Color 1')).toHaveAccessibleDescription('');
 });
@@ -367,7 +366,7 @@ it('shows no summary before any submit attempt', async () => {
 	expect(
 		screen.queryByRole('heading', { name: "There's a problem" })
 	).not.toBeInTheDocument();
-	expect(document.title).toBe(PAGE_TITLE);
+	expect(document.title).toBe(siteMeta.title);
 });
 
 it('shows a summary even when only one thing is wrong', async () => {
