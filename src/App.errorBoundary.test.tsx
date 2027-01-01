@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
+import { renderApp } from '@/test/renderApp';
 
 vi.mock('@/components/Form', () => ({
 	default: () => {
@@ -19,7 +20,7 @@ afterEach(() => {
 });
 
 it('renders the Sentry fallback when a child throws', () => {
-	render(<App />);
+	renderApp(<App />);
 
 	expect(
 		screen.getByRole('heading', { name: 'Something went wrong' })

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '@/App';
+import { renderApp } from '@/test/renderApp';
 import Form from './index';
 import type { ColorFormValues, SubmitResult } from './index';
 import { COLOR_FORMAT_SHAPES } from '@/colors/channels';
@@ -429,7 +430,7 @@ it('sends no request at all when a channel is blank', async () => {
 	});
 
 	const user = userEvent.setup();
-	render(<App />);
+	renderApp(<App />);
 
 	await chooseFormat(user, 'OKLCH');
 	await fillChannels(user, 'Color', [

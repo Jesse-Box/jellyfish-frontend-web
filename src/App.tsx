@@ -8,11 +8,14 @@ import type { ColorFormValues, SubmitResult } from '@/components/Form';
 import Results from '@/components/Results';
 import type { ColorsResponse } from '@/colors/types';
 import { generateColors } from '@/colors/generateColors';
+import { useAppHead } from '@/head/useAppHead';
 import { errorMessage } from '@/lib/errorMessage';
 
 function App() {
 	const [response, setResponse] = useState<ColorsResponse | null>(null);
 	const [backgroundColor, setBackgroundColor] = useState('');
+
+	useAppHead({ resultCount: response?.results.length ?? 0 });
 
 	const handleFormSubmit = async (
 		formData: ColorFormValues
