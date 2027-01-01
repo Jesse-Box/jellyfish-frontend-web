@@ -60,7 +60,7 @@ function App() {
 
 			<div className="flex flex-1 flex-col lg:flex-row">
 				{/* Form Sidebar */}
-				<aside className="border-b border-border px-4 pt-8 pb-8 lg:w-93.7 lg:shrink-0 lg:border-r lg:border-b-0">
+				<aside className="border-b border-border px-4 pt-8 pb-8 lg:w-93.75 lg:shrink-0 lg:border-r lg:border-b-0">
 					<Form onSubmit={handleFormSubmit} />
 				</aside>
 
